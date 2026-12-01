@@ -1,0 +1,127 @@
+<?php
+declare(strict_types=1);
+
+namespace Kho;
+
+use stdClass;
+
+final class TraCuuKhoController
+{
+    private const TON_KHO = [
+        '0' => ['Tồn theo lô/vị trí', '/inventory', 'q', 'warehouseId,locationId,itemName,lotCode,qualityBucket,onHand,reserved,available,expiresOn'],
+        'ledger' => ['Sổ biến động', '/inventory/ledger', 'ledger', 'createdAt,warehouseId,locationId,lotId,qualityBucket,quantityDelta,qtyBefore,qtyAfter,postingId,transferId,reason'],
+    ];
+
+    private const BAO_CAO = [
+        '0' => ['Hàng lỗi', '/reports/inventory', '', 'warehouseId,itemKind,itemId,unitId,qualityBucket,onHand'],
+        '1' => ['Tồn theo kỳ', '/reports/inventory', 'requiredDates', 'warehouseId,itemKind,itemId,unitId,qualityBucket,openingBase,increasesBase,decreasesBase,closingBase'],
+        '2' => ['Tổng hợp tồn', '/reports/inventory', '', 'warehouseId,itemKind,itemId,unitId,qualityBucket,onHand,reserved,available'],
+        'movements' => ['Nhập / xuất / điều chỉnh', '/reports/movements', 'dates', 'createdAt,warehouseId,quantityDelta,qtyBefore,qtyAfter,receiptId,issueId,returnReceptionId,adjustmentId,dispositionId,transferId,reason'],
+        'expiry' => ['Hạn sử dụng', '/reports/expiry', 'dates', 'warehouseId,locationId,lotCode,expiresOn,daysRemaining,qtyOnHand,qualityBucket'],
+        '5' => ['Chênh lệch kiểm kê', '/reports/stocktake-variances', 'dates', 'stocktakeCode,warehouseId,locationId,itemId,lotId,qtySystem,qtyCounted,delta,varianceRatio,reason,status'],
+        'alerts' => ['Cảnh báo', '/reports/alerts', 'type', 'type,warehouseId,itemKind,itemId,lotId,quantityBase,availableBase,thresholdBase,daysRemaining,idleDays'],
+    ];
+
+    private const LOAI_CANH_BAO = [
+        'LOW_STOCK' => 'Tồn dưới ngưỡng', 'NEAR_EXPIRY' => 'Lô cận hạn',
+        'EXPIRED' => 'Lô hết hạn', 'SLOW_MOVING' => 'Chậm luân chuyển',
+    ];
+
+    public function __construct(private readonly XacThuc $xacThuc)
+    {
+    }
+
+    public function tonKho(YeuCau $request): PhanHoi
+    {
+        return $this->hienThi($request, 'inventory', 'Tra cứu kho', 'inventory.search', self::TON_KHO);
+    }
+
+    public function baoCao(YeuCau $request): PhanHoi
+    {
+        return $this->hienThi($request, 'reports', 'Báo cáo & Cảnh báo', 'reports.read', self::BAO_CAO);
+    }
+
+    private function hienThi(YeuCau $request, string $pagePath, string $title, string $permission, array $tabs): PhanHoi
+    {
+        try {
+            $principal = $this->xacThuc->kiemTra($request);
+        } catch (LoiHttp $error) {
+            if ($error->status === 401) {
+                return PhanHoi::chuyenHuong(CauHinh::duongDanGoc() . '/login');
+            }
+            throw $error;
+        }
+        XacThuc::requirePermission($principal, $permission);
+        $request->docDuLieu();
+        return $this->traCuu($request, $principal, $pagePath, $title, $tabs);
+    }
+
+    private function traCuu(YeuCau $request, stdClass $principal, string $pagePath, string $title, array $tabs): PhanHoi
+    {
+        $view = (string) ($request->query['view'] ?? '0');
+        if (!isset($tabs[$view])) {
+            $view = '0';
+        }
+        [, $endpoint, $filter, $columnList] = $tabs[$view];
+        $columns = explode(',', $columnList);
+        $alertTypes = self::LOAI_CANH_BAO;
+
+        $filterFields = match ($filter) {
+            'q' => ['q'],
+            'dates', 'requiredDates' => ['from', 'to'],
+            'ledger' => ['lotCode', 'from', 'to'],
+            'type' => ['type'],
+            default => [],
+        };
+        $values = array_intersect_key($request->query, array_flip(['warehouseId', ...$filterFields]));
+        foreach (['q', 'lotCode'] as $search) {
+            if (isset($values[$search])) {
+                $values[$search] = trim($values[$search]);
+            }
+        }
+        $values = array_filter($values, static fn (string $value): bool => $value !== '');
+        $page = $request->query['page'] ?? '1';
+        $pageSize = 20;
+        $query = $values + ['page' => $page, 'pageSize' => (string) $pageSize];
+        if ($pagePath === 'reports' && $view === '0') {
+            $query['status'] = 'FAILED';
+        }
+
+        $operations = new TruyVanGiaoDien();
+        $warehouses = $operations->doc('/lookups/warehouses', [], $request, $principal)->data;
+        $names = [];
+        foreach ($warehouses as $warehouse) {
+            $names[(string) $warehouse->id] = $warehouse->name;
+        }
+        $data = [];
+        $missing = [];
+        $total = 0;
+        $message = null;
+        $status = 200;
+        if ($filter === 'requiredDates' && !isset($values['from'], $values['to'])) {
+            $message = 'Chọn đủ ngày bắt đầu và kết thúc để xem tồn theo kỳ.';
+        } else {
+            try {
+                $result = $operations->doc($endpoint, $query, $request, $principal);
+                $data = $result->data;
+                $total = $result->meta->total ?? count($data);
+                $missing = $result->configurationRequired ?? [];
+            } catch (LoiHttp $error) {
+                if ($error->status !== 422) {
+                    throw $error;
+                }
+                $message = $error->getMessage();
+                $status = 422;
+            }
+        }
+        $page = max(1, (int) $page);
+        $last = max(1, (int) ceil($total / $pageSize));
+        $logoutKey = YeuCau::maNgauNhien();
+        $references = TenThamChieuGiaoDien::cho($request, $principal, $operations);
+        $statusLabels = (new HopDongBieuMau())->statusLabels();
+        return GiaoDienController::hienThi('inventory/tra_cuu', compact(
+            'pagePath', 'title', 'principal', 'tabs', 'view', 'columns', 'filter', 'alertTypes', 'values',
+            'warehouses', 'names', 'data', 'missing', 'total', 'message', 'page', 'last', 'logoutKey', 'references', 'statusLabels',
+        ), $status);
+    }
+}

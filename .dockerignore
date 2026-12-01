@@ -1,0 +1,10 @@
+.git
+.agents
+.artifacts
+.codex
+.env
+.env.*
+infra/secrets
+storage
+tests
+infra/environments/

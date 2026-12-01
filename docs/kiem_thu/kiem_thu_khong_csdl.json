@@ -1,0 +1,8 @@
+[
+  {"lenh": "php tests/giao_dien.php", "ketQua": "PASS", "ghiChu": "View PHP, tài nguyên tĩnh và route bảo vệ"},
+  {"lenh": "php tests/hop_dong.php", "ketQua": "PASS", "ghiChu": "Hợp đồng body, tham chiếu, đường dẫn, header, phiên bản, phân trang"},
+  {"lenh": "php tests/bang_chung.php", "ketQua": "PASS", "ghiChu": "MIME, chữ ký tệp, base64, giới hạn 64 KiB"},
+  {"lenh": "php tests/bieu_mau.php", "ketQua": "PASS", "ghiChu": "113 thao tác ghi dựng đúng nhãn, ô chọn, ô cha, transient, chuẩn hóa"},
+  {"lenh": "php tests/xac_thuc.php --sqlsrv", "ketQua": "PASS", "ghiChu": "Đăng nhập, phân quyền, xoay phiên, khóa tạm, CSRF, thu hồi trên quan_ly_kho_test"},
+  {"lenh": "php tests/nghiep_vu.php --sqlsrv", "ketQua": "BLOCKED", "ghiChu": "Đăng ký 173 thao tác API PASS; phần tích hợp cần tài khoản demo.customer không có trong quan_ly_kho_test"}
+]

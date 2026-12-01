@@ -1,0 +1,262 @@
+<?php
+require __DIR__ . '/duong_dan.php';
+$columns = $isPrimary ? $resource['columns'] : [];
+$standardList = $isPrimary && $columns !== [];
+$showRequestAssignments = in_array($selection, ['materialRequests.list', 'productRequests.list'], true);
+$materialIssueList = $pagePath === 'materials/issues' && $isPrimary;
+$assignmentList = $pagePath === 'materials/issues' && $selection === 'materialAssignments.list';
+$buttons = [];
+$readId = null;
+foreach ($allowed as $opId => [$operationPath, $verb]) {
+    if ($operationPath === $resource['endpoint'] . '/{id}' && $verb === 'GET') {
+        $readId = $opId;
+    }
+}
+$evidenceId = $_GET['evidenceId'] ?? null;
+$detailRows = static function (mixed $value, ?string $collection = null) use (&$detailRows, $e, $heading, $presentation, $url, $workflowUrl, $allowed, $contextId): void {
+    if (!is_array($value) && !is_object($value)) {
+        echo $e($presentation->value($value));
+        return;
+    }
+    if ((array) $value === []) {
+        echo '—';
+        return;
+    }
+    echo '<dl class="wms-record">';
+    foreach ((array) $value as $key => $entry) {
+        if ($key === 'hasHistory') continue;
+        echo '<div><dt>', $e(is_int($key) ? $key + 1 : $heading($key)), '</dt><dd>';
+        if (in_array($key, ['evidenceId', 'confirmationEvidenceId'], true) && is_scalar($entry) && ctype_digit((string) $entry)) {
+            echo '<a class="underline" href="', $url('api/v1/evidence/' . $entry), '">Tải bằng chứng</a>';
+        } else {
+            $detailRows($entry, is_string($key) ? $key : null);
+            if (is_object($entry) && isset($entry->id, $entry->version)) {
+                [$op, $params] = match ($collection) {
+                    'counts', 'countSessions' => ['stocktakes.submitCount', ['id' => $contextId, 'countId' => $entry->id]],
+                    'variances' => ['variances.verify', ['id' => $entry->id, 'stocktakeId' => $contextId]],
+                    'adjustments' => ['adjustments.decide', ['id' => $entry->id]],
+                    default => [null, []],
+                };
+                if ($op !== null && isset($allowed[$op])) {
+                    echo '<a class="wms-button" href="', $workflowUrl(['op' => $op, 'version' => $entry->version] + $params), '">', $e($allowed[$op][3]), '</a>';
+                }
+            }
+        }
+        echo '</dd></div>';
+    }
+    echo '</dl>';
+};
+ob_start();
+?>
+<?php if (is_string($evidenceId) && ctype_digit($evidenceId)): ?>
+    <p class="wms-notice"><a class="underline" href="<?= $url('api/v1/evidence/' . $evidenceId) ?>">Tải tệp bằng chứng vừa lưu</a> · Mã <?= $e($evidenceId) ?></p>
+<?php endif ?>
+<?php if ($pagePath === 'lots'): ?>
+<nav class="flex flex-wrap gap-2">
+    <?php if (in_array('materialLots.read', $principal->permissions, true)): ?><a class="wms-button" href="<?= $workflowUrl(['type' => 'material']) ?>">Lô nguyên liệu</a><?php endif ?>
+    <?php if (in_array('productLots.read', $principal->permissions, true)): ?><a class="wms-button" href="<?= $workflowUrl(['type' => 'product']) ?>">Lô thành phẩm</a><?php endif ?>
+</nav>
+<?php endif ?>
+<?php if (!empty($inbox)): ?>
+    <?php require __DIR__ . '/hang_doi.php'; ?>
+<?php endif ?>
+<?php if (!empty($locationOverview)): ?>
+    <?php require __DIR__ . '/tong_quan_vi_tri.php'; ?>
+<?php endif ?>
+<?php if (isset($issueQueue)): require __DIR__ . '/phieu_xuong_xuat.php'; endif ?>
+<?php if (!empty($productRequestReminders)): require __DIR__ . '/nhac_han_giao.php'; endif ?>
+<?php if (!empty($pendingOrders)): ?>
+<section class="wms-panel space-y-3 p-4">
+    <h2 class="wms-section-title">Đơn hàng chờ lập kế hoạch</h2>
+    <ul class="space-y-2">
+        <?php foreach ($pendingOrders as $order): ?>
+            <li class="flex flex-wrap items-center justify-between gap-2">
+                <span><strong><?= $e($order->code) ?></strong> · Giao ngày <?= $e($order->dueDate) ?></span>
+                <a class="wms-button wms-button--primary" href="<?= $workflowUrl(['op' => 'plans.create', 'orderId' => $order->id]) ?>">Lập kế hoạch</a>
+            </li>
+        <?php endforeach ?>
+    </ul>
+</section>
+<?php endif ?>
+<?php
+$filters = array_diff_key($filterFields, ['page' => true, 'pageSize' => true]);
+if (isset($filters['status'])) {
+    $states = $filters['status']['enum'] ?? $resource['statuses'] ?? (empty($resource['document'])
+        ? ['ACTIVE', 'LOCKED'] : ['NHAP', 'XAC_NHAN', 'DANG_GIAO', 'DA_GIAO', 'HUY']);
+    $filters['status']['options'] = [];
+    foreach ($states as $state) {
+        $filters['status']['options'][$state] = $resource['statusLabels'][$state] ?? $presentation->value($state);
+    }
+    if (isset($query['status']) && !isset($filters['status']['options'][$query['status']])) {
+        $filters['status']['options'][$query['status']] = $presentation->value($query['status']);
+    }
+    $filters['status']['emptyLabel'] = 'Tất cả trạng thái';
+}
+?>
+<?php if (!$assignmentList): ?>
+<div class="wms-toolbar wms-search-toolbar<?= $materialIssueList ? ' wms-material-issue-toolbar' : '' ?>">
+    <?php if (!$isPrimary && $selection !== null): ?><a class="wms-button" href="<?= $workflowUrl($listQuery) ?>">Quay lại danh sách</a><?php endif ?>
+    <?php if (isset($label) && !$isPrimary && $detail === null): ?><h2 class="wms-section-title"><?= $e($label) ?></h2><?php endif ?>
+    <?php if ($materialIssueList): ?>
+        <form method="get" action="<?= $url($pagePath) ?>" class="wms-search-fields">
+            <input type="search" class="wms-input" name="q" maxlength="100" value="<?= $e($query['q'] ?? '') ?>" aria-label="Tìm kiếm" placeholder="Tìm theo mã hoặc tên">
+            <button class="wms-button" type="submit">Tìm</button>
+            <label class="wms-material-issue-status"><span class="sr-only">Lọc trạng thái</span>
+                <?php $schemaInput('status', $filters['status'], $query['status'] ?? ''); ?>
+            </label>
+        </form>
+    <?php elseif ($standardList && $filters): ?>
+        <form method="get" action="<?= $url($pagePath) ?>" class="wms-search-fields">
+            <?php foreach ($choices as $key => $value): ?><input type="hidden" name="<?= $e($key) ?>" value="<?= $e($value) ?>"><?php endforeach ?>
+            <?php foreach ($filters as $key => $schema): ?>
+                <?php if ($key === 'q'): ?>
+                    <input type="search" class="wms-input" name="q" maxlength="100" value="<?= $e($query['q'] ?? '') ?>" aria-label="Tìm kiếm" placeholder="<?= $pagePath === 'orders' ? 'Tìm theo mã đơn hàng' : 'Tìm theo mã hoặc tên' ?>">
+                <?php else: ?>
+                    <label class="wms-search-field"><span class="<?= $key === 'status' ? 'sr-only' : '' ?>"><?= $e($key === 'status' ? 'Lọc trạng thái' : $heading($key)) ?></span>
+                        <?php $schemaInput($key, $schema, $query[$key] ?? '', $schema['requiredField'] ?? false); ?>
+                    </label>
+                <?php endif ?>
+            <?php endforeach ?>
+            <button class="wms-button" type="submit"><?= isset($filters['q']) ? 'Tìm' : 'Lọc' ?></button>
+        </form>
+    <?php endif ?>
+    <?php foreach ($allowed as $opId => [$operationPath, $verb, $operation, $name]): ?>
+        <?php if ($operationPath === $resource['endpoint'] && $verb === 'POST'): ?>
+            <a <?= $opId === 'plans.create' ? '' : 'data-workflow-open' ?> href="<?= $workflowUrl(['op' => $opId] + $listQuery) ?>" class="wms-button wms-button--primary"><span aria-hidden="true">+</span><?= $e($name) ?></a>
+        <?php endif ?>
+    <?php endforeach ?>
+    <?php if ($selection === 'locations.list' && isset($allowed['warehouses.createLocation'], $params['id']) && $rows !== null): ?>
+        <a class="wms-button wms-button--primary" data-workflow-open href="<?= $workflowUrl(['op' => 'warehouses.createLocation', 'id' => $params['id']]) ?>"><span aria-hidden="true">+</span>Thêm vị trí</a>
+    <?php endif ?>
+    <?php if ($detail === null && !$materialIssueList): require __DIR__ . '/thao_tac.php'; endif ?>
+</div>
+<?php endif ?>
+<?php if ($materialIssueList): ?>
+    <p class="wms-notice wms-tone-info"><?= in_array('issues.allocate', $principal->permissions, true)
+        ? 'Lập và gửi phiếu để giữ tồn và chuyển cho nhân viên. Nhân viên tiếp nhận thành công thì hệ thống tự động trừ tồn kho.'
+        : 'Mở Chi tiết để kiểm tra nguyên liệu, lô, vị trí và số lượng. Bấm Tiếp nhận phiếu để xuất kho và trừ tồn theo phiếu được giao.' ?></p>
+<?php endif ?>
+<?php if ($message !== null): ?><p role="alert" class="wms-notice wms-tone-danger"><?= $e($message) ?></p><?php endif ?>
+<?php if (!$assignmentList && !$standardList && ($filters || (!empty($paramFields) && count($params) < count($paramFields)))): ?>
+<form method="get" action="<?= $url($pagePath) ?>" class="wms-toolbar wms-search-fields">
+    <input type="hidden" name="op" value="<?= $e($selection) ?>">
+    <?php foreach ($choices as $key => $value): ?><input type="hidden" name="<?= $e($key) ?>" value="<?= $e($value) ?>"><?php endforeach ?>
+    <?php foreach (($paramFields ?? []) as $key => $schema): ?>
+        <label class="wms-search-field"><span><?= $e($heading($key)) ?></span><?php $schemaInput($key, $schema, $params[$key] ?? '', true); ?></label>
+    <?php endforeach ?>
+    <?php foreach ($filters as $key => $schema): ?>
+        <label class="wms-search-field"><span><?= $e(['q' => 'Tìm kiếm', 'status' => 'Trạng thái', 'from' => 'Từ ngày', 'to' => 'Đến ngày', 'audience' => 'Bộ phận tiếp nhận'][$key] ?? $heading($key)) ?></span>
+            <?php $schemaInput($key, $schema, $query[$key] ?? '', $schema['requiredField'] ?? false); ?>
+        </label>
+    <?php endforeach ?>
+    <button class="wms-button" type="submit">Xem</button>
+</form>
+<?php endif ?>
+<?php if ($rows !== null): ?>
+    <?php if ($columns !== []): ?>
+        <div class="wms-panel"><div class="overflow-x-auto">
+            <table class="wms-table responsive-records" aria-label="<?= $e($title) ?>">
+                <thead><tr><?php foreach ($columns as $column): ?><th scope="col"><?= $e($heading($column)) ?></th><?php endforeach ?><th scope="col">Thao tác</th></tr></thead>
+                <tbody>
+                <?php if ($rows === []): ?>
+                    <tr><td colspan="<?= count($columns) + 1 ?>" class="wms-table-message"><?= $listQuery !== []
+                        ? 'Không có bản ghi phù hợp với bộ lọc.'
+                        : ($selection === 'productLots.list' ? 'Chưa có lô thành phẩm. Lô sẽ xuất hiện trong Tra cứu tồn sau khi ghi sổ nhập kho.' : 'Chưa có bản ghi.') ?></td></tr>
+                <?php endif ?>
+                <?php foreach ($rows as $row): ?>
+                    <?php $assignment = $requestAssignments[(string) ($row->id ?? '')] ?? null; ?>
+                    <tr class="responsive-record hover:bg-slate-50/60">
+                        <?php foreach ($columns as $index => $column): ?>
+                            <?php $value = $row->{$column} ?? null; ?>
+                            <td data-label="<?= $e($heading($column)) ?>" class="<?= $index === 0 ? 'responsive-key font-semibold' : '' ?>"><?php if (in_array($column, ['status', 'materialStatus'], true)): ?>
+                                <?php if ($column === 'status' && $selection === 'materialRequests.list') $value = $row->receiptStatus ?? $value; ?>
+                                <span class="orders-badge <?= $e(match ($value) {
+                                    'ACTIVE', 'HOAN_THANH', 'DA_NHAN_NGUYEN_LIEU' => 'orders-success',
+                                    'DA_DUYET', 'DA_GUI', 'DA_XAC_NHAN', 'DANG_NHAP', 'DANG_CAP' => 'orders-info',
+                                    'TU_CHOI', 'HUY', 'HET_HAN' => 'orders-danger',
+                                    'CHO_DUYET', 'CHO_XAC_NHAN', 'THIEU_NGUYEN_VAT_LIEU', 'CHO_XAC_NHAN_NGUYEN_LIEU' => 'workflow-warning',
+                                    default => 'orders-neutral',
+                                }) ?>"><?= $e($resource['statusLabels'][$value] ?? $presentation->value($value)) ?></span>
+                            <?php else: ?>
+                                <?php $display = match (true) {
+                                    $value === null || $value === '' => null,
+                                    $column === 'orderId' => $row->orderCode ?? '#' . $value,
+                                    $column === 'planId' => $row->planCode ?? '#' . $value,
+                                    $column === 'sourceId' => $row->sourceCode ?? '#' . $value,
+                                    $column === 'reworkBatchId' => $row->reworkBatchCode ?? Kho\MaChungTu::theoId('DotTaiXuLy', (string) $value),
+                                    $column === 'returnRequestId' => $row->returnRequestCode ?? '#' . $value,
+                                    $column === 'purchaseId' => $row->purchaseCode ?? '#' . $value,
+                                    $column === 'planLineId' => $showRequestAssignments ? Kho\ThamChieuYeuCauGiaoDien::nhanPhanCong($assignment, $value) : ($row->planLineName ?? '#' . $value),
+                                    $column === 'workshopId' => $assignment->workshopName ?? $row->workshopName ?? $names->resolve('workshopId', $value, $row),
+                                    $column === 'baseUnitId' => $row->unitName ?? $names->resolve('unitId', $value, $row),
+                                    Kho\TenThamChieuGiaoDien::laKhoaThamChieu($column) => $names->resolve($column, $value, $row),
+                                    in_array($column, ['capacity', 'volumeMl', 'quantityBase', 'quantity', 'occupiedCapacity', 'totalAmount', 'lowStockBase'], true) => Kho\SoLuongHienThi::dinhDang((string) $value),
+                                    $column === 'storageLocations' && is_array($value) => implode(', ', array_map(static fn ($location): string => is_object($location)
+                                        ? (string) ($location->name ?? $location->locationName ?? $location->code ?? '') : (string) $location, $value)),
+                                    default => $value,
+                                }; ?>
+                                <?= $e($presentation->value($display)) ?>
+                            <?php endif ?></td>
+                        <?php endforeach ?>
+                        <td class="responsive-actions">
+                            <?php $showDetail = false; require __DIR__ . '/nut_ban_ghi.php'; ?>
+                            <?php if ($readId === null): ?><details><summary>Chi tiết</summary><?php $detailRows($row); ?></details><?php endif ?>
+                        </td>
+                    </tr>
+                <?php endforeach ?></tbody>
+            </table>
+        </div>
+        <?php require __DIR__ . '/phan_trang.php'; ?>
+        </div>
+    <?php elseif ($rows === []): ?>
+        <p class="wms-table-message">Không có dữ liệu.</p>
+    <?php else: ?>
+        <?php foreach ($rows as $row): ?>
+        <section class="wms-web-card">
+            <?php $detailRows($row); ?>
+            <?php if ($selection === 'warehouses.createLocation' || $selection === 'locations.list'): ?>
+                <?php foreach (['warehouses.updateLocation', 'warehouses.lockLocation', 'warehouses.unlockLocation'] as $op): ?>
+                    <?php if (isset($allowed[$op], $row->id, $params['id']) && match ($op) {
+                        'warehouses.lockLocation' => ($row->status ?? '') === 'ACTIVE',
+                        'warehouses.unlockLocation' => ($row->status ?? '') === 'LOCKED',
+                        default => true,
+                    }): ?>
+                        <a class="wms-button orders-action <?= $op === 'warehouses.lockLocation' ? 'orders-danger' : 'orders-secondary' ?>" data-workflow-open href="<?= $workflowUrl(['op' => $op, 'id' => $params['id'], 'locationId' => $row->id, 'version' => $row->version ?? '']) ?>"><?= $e($allowed[$op][3]) ?></a>
+                    <?php endif ?>
+                <?php endforeach ?>
+            <?php endif ?>
+            <?php if (isset($row->id)): ?>
+                <?php foreach ($allowed as $id => [$route, $verb, $definition, $name]): ?>
+                    <?php if ($route === $resource['endpoint'] . '/{id}' && $verb === 'GET'): ?>
+                        <a class="wms-button" href="<?= $workflowUrl(['op' => $id, 'id' => $row->id]) ?>"><?= $e($name) ?></a>
+                    <?php endif ?>
+                <?php endforeach ?>
+            <?php endif ?>
+        </section>
+        <?php endforeach ?>
+    <?php endif ?>
+<?php elseif ($detail !== null): ?>
+<?php if ($selection === 'plans.read'): ?>
+    <?php require __DIR__ . '/chi_tiet_ke_hoach.php'; ?>
+<?php elseif ($selection === 'materialRequests.read'): ?>
+    <?php require __DIR__ . '/chi_tiet_yeu_cau_cap_nguyen_lieu.php'; ?>
+<?php elseif (!empty($resource['document'])): ?>
+    <?php require __DIR__ . '/chi_tiet_chung_tu.php'; ?>
+<?php else: ?>
+<dialog open class="wms-dialog workflow-dialog" aria-labelledby="workflow-title" data-workflow-return="<?= $workflowUrl($listQuery) ?>">
+    <section class="wms-dialog-panel space-y-4">
+        <div class="wms-dialog-header"><div>
+            <h2 class="wms-section-title" id="workflow-title"><?= $e('Chi tiết ' . mb_strtolower($title, 'UTF-8')) ?></h2>
+            <?php if (isset($detail->code)): ?><p class="font-semibold"><?= $e($detail->code) ?></p><?php endif ?>
+        </div><a class="wms-button wms-button--icon" href="<?= $workflowUrl($listQuery) ?>" data-workflow-close aria-label="Đóng chi tiết">×</a></div>
+        <?php $detailRows($detail); ?>
+        <?php $row = $detail; $showDetail = true; require __DIR__ . '/nut_ban_ghi.php'; ?>
+        <?php require __DIR__ . '/thao_tac.php'; ?>
+    </section>
+</dialog>
+<?php endif ?>
+<?php endif ?>
+<?php if (!$standardList && !$assignmentList): require __DIR__ . '/phan_trang.php'; endif ?>
+<?php
+$noiDung = (string) ob_get_clean();
+require __DIR__ . '/../layouts/trang_web.php';

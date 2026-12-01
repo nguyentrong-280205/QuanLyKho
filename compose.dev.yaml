@@ -1,0 +1,8 @@
+services:
+  web:
+    volumes:
+      - ./app:/var/www/wms/app:ro
+      - ./core:/var/www/wms/core:ro
+      - ./public:/var/www/wms/public:ro
+      - ./routes:/var/www/wms/routes:ro
+      - ./scripts:/var/www/wms/scripts:ro

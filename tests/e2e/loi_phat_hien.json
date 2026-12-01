@@ -1,0 +1,24 @@
+[
+    {
+        "ma": "L01",
+        "ca": "UC19-T10",
+        "mucDo": "Trung bình",
+        "moTa": "Ô số kiểu Việt Nam hiểu \"1.500\" là 1500 (dấu chấm hàng nghìn), trong khi căn cứ quy định ô nhập nhận dấu chấm thập phân nên \"1.500\" là 1,5.",
+        "buoc": "1. Đăng nhập quản lý kho. 2. Vị trí lưu kho → Vị trí của một kho → Thêm vị trí. 3. Nhập sức chứa 1.500, đơn vị kg, lưu (không cần JS). 4. Đọc sức chứa của vị trí vừa tạo.",
+        "mongMuon": "Sức chứa 1,5 kg (docs/quantity_display.md: ô nhập nhận dấu phẩy hoặc dấu chấm thập phân; QuantityInput.jsx chỉ đổi ',' thành '.').",
+        "thucTe": "Sức chứa lưu 1500 kg. Cùng hành vi khi bật JS vì bieu_mau.js bỏ mọi dấu chấm trước khi gửi.",
+        "file": "app/helpers/HopDongBieuMau.php (chuanHoa); public/assets/js/bieu_mau.js (sự kiện formdata)",
+        "anh": ""
+    },
+    {
+        "ma": "L02",
+        "ca": "UC27-T02",
+        "mucDo": "Trung bình",
+        "moTa": "PO bị Ban giám đốc từ chối có lý do, nhưng người mua không xem được lý do: dữ liệu chi tiết PO không trả lý do từ chối.",
+        "buoc": "1. muahang01 lập PO từ KHSX thiếu và gửi duyệt. 2. giamdoc01 Từ chối, nhập lý do \"Giá vượt ngân sách\". 3. muahang01 mở chi tiết PO.",
+        "mongMuon": "PO TU_CHOI và người mua thấy lý do (test_cases_wms.md UC27-T02).",
+        "thucTe": "PO TU_CHOI; GET /purchases/{id} chỉ có notes, planCode, supplierName, supplierCode, id, code, version, status, planId, supplierId, currency, totalAmount, lines — không có lý do; trang chi tiết không hiện lý do.",
+        "file": "app/services/MuaNguyenLieuService.php (DTO đọc PO); app/views/workflows/chi_tiet_chung_tu.php",
+        "anh": ""
+    }
+]

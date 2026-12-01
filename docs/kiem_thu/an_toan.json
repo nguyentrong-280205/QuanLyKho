@@ -1,0 +1,12 @@
+{
+    "thoiDiem": "2026-11-30T14:47:34+00:00",
+    "a_boChanTest": {
+        "ketQua": "QUA",
+        "database": "quan_ly_kho_test",
+        "login": "warehouse_test_app"
+    },
+    "b_docKho": {
+        "ketQua": "BỊ TỪ CHỐI (đúng)",
+        "loi": "SQLSTATE[42000]: Syntax error or access violation: 1142 SELECT command denied to user 'warehouse_test_app'@'localhost' for table `kho_xampp`.`taikhoan`"
+    }
+}

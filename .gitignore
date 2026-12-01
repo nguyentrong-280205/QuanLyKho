@@ -1,0 +1,70 @@
+# Dependencies and generated build output. Keep package.json and lockfiles.
+node_modules/
+dist/
+dist-ssr/
+build/
+generated/
+.vite/
+.cache/
+.npm/
+*.tsbuildinfo
+/.tools-runtime/
+
+# Locally installed AI skills and Codex hooks.
+/.agents/skills/
+/.codex/
+
+# Local environment files and credentials. Track blank .env templates, including Docker templates.
+.env
+.env.*
+!.env.example
+!.env.*.example
+!/infra/environments/.env.docker-db.example
+!/infra/environments/.env.docker-web.example
+*.local
+*.local.*
+/infra/secrets/
+.artifacts/
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Runtime files, private exports and backups. Track schema and synthetic SQL fixtures.
+/storage/
+uploads/
+logs/
+*.log
+*.dump
+*.sql.dump
+*.sql.gz
+nap_phpmyadmin.sql
+nap_hosting.sql
+nap_mau.sql
+*.bak
+*.bacpac
+*.trn
+*.mdf
+*.ndf
+*.ldf
+
+# Test output and coverage; keep test source and configuration.
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+*.har
+
+# Generated bundle; the editable docs/ directory remains in Git.
+/docs.zip
+
+# Editor and operating-system files.
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~

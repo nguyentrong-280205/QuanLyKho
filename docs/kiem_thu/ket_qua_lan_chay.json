@@ -1,0 +1,890 @@
+{
+    "lanChay": "T1130-214034",
+    "batDau": "2026-11-30T14:40:34+00:00",
+    "moiTruong": "PHP 8.2.12 php -S loopback, SQL Server quan_ly_kho_test",
+    "ca": {
+        "UC01-T01": {
+            "trangThai": "PASS",
+            "thucTe": "Đăng nhập 303 → /kho/; trang chủ 200 có menu Tổng quan kho.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:34+00:00",
+            "giay": 0.41
+        },
+        "UC01-T02": {
+            "trangThai": "PASS",
+            "thucTe": "HTTP 401, thông báo \"không hợp lệ\", ô mật khẩu trống, vẫn ở trang Đăng nhập.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:35+00:00",
+            "giay": 0.31
+        },
+        "UC01-T03": {
+            "trangThai": "PASS",
+            "thucTe": "/dashboard 303 → /kho/login, trang hiện \"Đăng nhập hệ thống\".",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:35+00:00",
+            "giay": 0.11
+        },
+        "UC01-T04": {
+            "trangThai": "PASS",
+            "thucTe": "Tài khoản LOCKED (uc01.workshop, mật khẩu đúng) → HTTP 401; trạng thái vẫn LOCKED.",
+            "cach": "Form",
+            "ghiChu": "Bộ fixture không có tài khoản QC bị khóa; dùng tài khoản xưởng bị khóa uc01.workshop cho cùng hành vi.",
+            "thoiDiem": "2026-11-30T14:40:35+00:00",
+            "giay": 0.11
+        },
+        "UC01-T05": {
+            "trangThai": "PASS",
+            "thucTe": "Edge: sau tải lại vẫn có menu Tổng quan kho; cookie warehouse_session HttpOnly=true; localStorage trống, sessionStorage không chứa phiên/CSRF; document.cookie không lộ token.",
+            "cach": "Trình duyệt",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:38+00:00",
+            "giay": 3.09
+        },
+        "UC01-T06": {
+            "trangThai": "PASS",
+            "thucTe": "Đăng xuất qua menu tài khoản → 303 /kho/login; dùng lại cookie cũ gọi /auth/me → 401.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:39+00:00",
+            "giay": 0.52
+        },
+        "UC01-T07": {
+            "trangThai": "PASS",
+            "thucTe": "5 lần sai: HTTP 401,401,401,401,429; lần đúng ngay sau đó HTTP 429 \"tạm khóa\".",
+            "cach": "Form",
+            "ghiChu": "Sau ca đã đặt lại bộ đếm khóa của uc01.board (quyết định 1.2).",
+            "thoiDiem": "2026-11-30T14:40:40+00:00",
+            "giay": 1.27
+        },
+        "UC01-T08": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1370 execute command denied to user 'warehouse_test_app'@'localhost' for routine 'quan_ly_kho_test.DATEADD'",
+            "cach": "Form",
+            "ghiChu": "UPDATE PhienDangNhap SET created_at/last_seen_at/idle_expires_at = DATEADD(minute,-31,…) WHERE token_hash = <phiên của ca>",
+            "thoiDiem": "2026-11-30T14:40:40+00:00",
+            "giay": 0.29
+        },
+        "UC01-T09": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1370 execute command denied to user 'warehouse_test_app'@'localhost' for routine 'quan_ly_kho_test.DATEADD'",
+            "cach": "Trình duyệt",
+            "ghiChu": "UPDATE PhienDangNhap SET idle_expires_at = absolute_expires_at = DATEADD(second,12,SYSUTCDATETIME()) WHERE token_hash = <phiên của ca> (đặt cả mốc tuyệt đối để tải trang không gia hạn được; ràng buộc idle <= absolute).",
+            "thoiDiem": "2026-11-30T14:40:40+00:00",
+            "giay": 0.3
+        },
+        "UC01-T10": {
+            "trangThai": "PASS",
+            "thucTe": "Quản lý: ô tìm có phạm vi /inventory, gửi → 303 /kho/inventory?q=LO-. Khách: không có phạm vi /inventory, gửi thẳng → về trang chủ; mở /inventory → 403.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:42+00:00",
+            "giay": 1.09
+        },
+        "UC01-T11": {
+            "trangThai": "BLOCKED",
+            "thucTe": "Không đăng nhập được fixture nhanvienkho01 (HTTP 401).",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:42+00:00",
+            "giay": 0.47
+        },
+        "UC10-T01": {
+            "trangThai": "PASS",
+            "thucTe": "Form 303 → /kho/materials/catalog; DB/API: mã, tên, đơn vị kg (7), yêu cầu HSD đúng; danh sách có dòng.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:42+00:00",
+            "giay": 0.34
+        },
+        "UC10-T02": {
+            "trangThai": "PASS",
+            "thucTe": "HTTP 409 \"Mã hoặc phiên bản đã tồn tại.\"; vẫn đúng 1 bản ghi, tên gốc giữ nguyên.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:43+00:00",
+            "giay": 0.21
+        },
+        "UC10-T03": {
+            "trangThai": "PASS",
+            "thucTe": "HTTP 422 \"Một hoặc nhiều trường chưa hợp lệ.\"; không có bản ghi T1130214034BAD.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:43+00:00",
+            "giay": 0.19
+        },
+        "UC10-T04": {
+            "trangThai": "PASS",
+            "thucTe": "Sửa bảo quản → 303; ID và mã giữ nguyên, chi tiết hiện \"Khô ráo\".",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:43+00:00",
+            "giay": 0.32
+        },
+        "UC10-T06": {
+            "trangThai": "PASS",
+            "thucTe": "Khóa qua form → LOCKED; mở khóa qua form → ACTIVE (cùng ID 25).",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:44+00:00",
+            "giay": 0.5
+        },
+        "UC30-T01": {
+            "trangThai": "PASS",
+            "thucTe": "Ô mã chỉ đọc; lưu → 303, mã sinh LO-DUONG-THU-T1130214034-25-01 thuộc nguyên liệu T1130214034NL.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:44+00:00",
+            "giay": 0.42
+        },
+        "UC30-T02": {
+            "trangThai": "PASS",
+            "thucTe": "Form sửa không có ô mã/vật tư; gửi kèm itemId giả: trường cho phép (HSD) đã đổi; mã và vật tư giữ nguyên.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:44+00:00",
+            "giay": 0.36
+        },
+        "UC30-T03": {
+            "trangThai": "PASS",
+            "thucTe": "HTTP 422 \"Lô phải có hạn sử dụng.\"; số lô không đổi.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:45+00:00",
+            "giay": 0.23
+        },
+        "UC10-T05": {
+            "trangThai": "PASS",
+            "thucTe": "Đổi kg→lít: HTTP 409 \"Không sửa định danh/quy đổi đã phát sinh lịch sử.\"; đơn vị vẫn kg.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:45+00:00",
+            "giay": 0.27
+        },
+        "UC10-T07": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '1 m.id, m.code FROM NguyenLieu m WHERE EXISTS (SELECT 1 FROM LoNguyenLieu l J...' at line 1",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:45+00:00",
+            "giay": 0
+        },
+        "UC10-T08": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '1 id FROM NguyenLieu ORDER BY id' at line 1",
+            "cach": "Form",
+            "ghiChu": "Fixture tài khoản chỉ đọc tạo trong quan_ly_kho_test (xem danh sách dữ liệu thử).",
+            "thoiDiem": "2026-11-30T14:40:45+00:00",
+            "giay": 0.54
+        },
+        "UC10-T09": {
+            "trangThai": "PASS",
+            "thucTe": "Danh sách hiện \"Kilogram\"; ô đơn vị cơ sở là <select>.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:46+00:00",
+            "giay": 0.21
+        },
+        "UC19-T01": {
+            "trangThai": "PASS",
+            "thucTe": "Form (sức chứa \"6.000\") → 303; kho MATERIAL, 6000 kg, người tạo có scope kho 4.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:46+00:00",
+            "giay": 0.32
+        },
+        "UC19-T02": {
+            "trangThai": "PASS",
+            "thucTe": "Vị trí T1130214034VT xuất hiện dưới kho T1130214034KHO, sức chứa 2000 kg.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:46+00:00",
+            "giay": 0.23
+        },
+        "UC19-T03": {
+            "trangThai": "PASS",
+            "thucTe": "Gửi đơn vị Lon: HTTP 422 \"FS05 chỉ cho KG/M3 tương thích.\"; không tạo kho; ô chọn không có đơn vị đếm.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:46+00:00",
+            "giay": 0.29
+        },
+        "UC19-T04": {
+            "trangThai": "PASS",
+            "thucTe": "Vị trí VITRi-A chiếm 540.000000000000000, đặt 539.000000 → HTTP 409 \"Không được giảm sức chứa thấp hơn phần chiếm chỗ thực tế.\"; sức chứa giữ 2000.000000.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:47+00:00",
+            "giay": 0.56
+        },
+        "UC19-T05": {
+            "trangThai": "PASS",
+            "thucTe": "Khóa qua form → LOCKED.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:47+00:00",
+            "giay": 0.35
+        },
+        "UC19-T06": {
+            "trangThai": "PASS",
+            "thucTe": "Mở khóa qua form → ACTIVE; vị trí T1130214034VT vẫn còn với lịch sử.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:48+00:00",
+            "giay": 0.29
+        },
+        "UC19-T07": {
+            "trangThai": "PASS",
+            "thucTe": "Mở khóa VT_NVL_KHOITAO: HTTP 409 \"Vị trí cũ đã ngưng sử dụng sau chuyển tồn; giữ khóa để bảo toàn lịch sử.\"; vẫn LOCKED; lịch sử biến động còn 40 dòng.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:48+00:00",
+            "giay": 0.27
+        },
+        "UC19-T08": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '1 id, version FROM ViTriLuuKho WHERE warehouse_id=2 AND status='ACTIVE' ORDER...' at line 1",
+            "cach": "Form",
+            "ghiChu": "Fixture quản lý kho chỉ scope kho 1 tạo trong quan_ly_kho_test.",
+            "thoiDiem": "2026-11-30T14:40:48+00:00",
+            "giay": 0.46
+        },
+        "UC19-T09": {
+            "trangThai": "PASS",
+            "thucTe": "Tổng quan có thẻ từng kho, cột sức chứa/đã sử dụng/trạng thái tiếng Việt; lọc từ khóa giữ đúng 1 vị trí; lọc Đã khóa loại vị trí ACTIVE; có nút Vị trí.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:49+00:00",
+            "giay": 0.4
+        },
+        "UC19-T10": {
+            "trangThai": "FAIL",
+            "thucTe": "Sai với: 1.500. \"1,5\" → HTTP 303 lưu 1.5; \"1.5\" → HTTP 303 lưu 1.5; \"abc\" → HTTP 422 không lưu; \"-5\" → HTTP 422 không lưu; \"1.500\" → HTTP 303 lưu 1500",
+            "cach": "Form",
+            "ghiChu": "Gửi form không qua JavaScript (đúng hành vi khi tắt JS).",
+            "thoiDiem": "2026-11-30T14:40:50+00:00",
+            "giay": 1.44
+        },
+        "UC20-T01": {
+            "trangThai": "PASS",
+            "thucTe": "Bỏ trống HSD → lô T1130214034LOT HSD 2027-11-30 (NSX + 365), giữ quy cách 5.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:51+00:00",
+            "giay": 0.47
+        },
+        "UC20-T02": {
+            "trangThai": "PASS",
+            "thucTe": "Lô T1130214034EXP lưu HSD thực tế 2027-09-26.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:51+00:00",
+            "giay": 0.33
+        },
+        "UC20-T03": {
+            "trangThai": "PASS",
+            "thucTe": "HTTP 422 \"HSD phải từ ngày sản xuất trở đi.\"; không tạo lô.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:51+00:00",
+            "giay": 0.26
+        },
+        "UC20-T04": {
+            "trangThai": "PASS",
+            "thucTe": "HTTP 409 \"Mã hoặc phiên bản đã tồn tại.\"; lô gốc giữ nguyên.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:52+00:00",
+            "giay": 0.32
+        },
+        "UC20-T05": {
+            "trangThai": "PASS",
+            "thucTe": "Đổi mặc định TP001 365→540: lô A giữ 2027-11-30; lô B mới 2028-05-23.",
+            "cach": "Form",
+            "ghiChu": "Sau ca đã trả HSD mặc định TP001 về 365 ngày qua form sửa.",
+            "thoiDiem": "2026-11-30T14:40:53+00:00",
+            "giay": 0.96
+        },
+        "UC20-T06": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '1 l.id FROM LoThanhPham l JOIN TonKho t ON t.product_lot_id=l.id JOIN LichSuB...' at line 1",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:53+00:00",
+            "giay": 0
+        },
+        "UC20-T07": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '1 l.code FROM LoThanhPham l JOIN TonKho t ON t.product_lot_id=l.id WHERE t.qt...' at line 1",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:53+00:00",
+            "giay": 0
+        },
+        "UC20-T08": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '1 l.id FROM LoThanhPham l JOIN TonKho t ON t.product_lot_id=l.id JOIN LichSuB...' at line 1",
+            "cach": "Form",
+            "ghiChu": "Lô fixture được mở khóa lại sau ca.",
+            "thoiDiem": "2026-11-30T14:40:53+00:00",
+            "giay": 0
+        },
+        "UC20-T09": {
+            "trangThai": "PASS",
+            "thucTe": "Ô quy cách là <select data-packaging=\"itemId\">; 64 lựa chọn gắn data-product, 4 thuộc TP001 (JS lọc theo SKU đã chọn).",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:53+00:00",
+            "giay": 0.14
+        },
+        "UC25-T01": {
+            "trangThai": "PASS",
+            "thucTe": "SKU T1130214034TPA: CAN, 330 ml, đơn vị Lon, HSD 365; chi tiết hiện tiếng Việt.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:53+00:00",
+            "giay": 0.42
+        },
+        "UC25-T02": {
+            "trangThai": "PASS",
+            "thucTe": "{\"code\":\"T1130214034TPA\"} → 409 \"Mã hoặc phiên bản đã tồn tại.\"; {\"code\":\"T1130214034TPB\",\"name\":\"\"} → 422 \"Invalid request\"; {\"code\":\"T1130214034TPC\",\"volumeMl\":\"0\"} → 422 \"Số thập phân không hợp lệ hoặc vượt độ chính xác cho phép.\"; {\"code\":\"T1130214034TPD\",\"volumeMl\":\"-330\"} → 422 \"Invalid request\"",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:54+00:00",
+            "giay": 0.86
+        },
+        "UC25-T03": {
+            "trangThai": "PASS",
+            "thucTe": "TP001: lốc 6, thùng 24, pallet 1440; TP015: lốc 6, thùng 24, pallet 1920. Đối chiếu dữ liệu quy cách và chi tiết SKU; chưa kiểm form chứng từ (xem UC11).",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:54+00:00",
+            "giay": 0.48
+        },
+        "UC25-T04": {
+            "trangThai": "PASS",
+            "thucTe": "Sửa v1 thành 30: HTTP 409, v1 vẫn 24; thêm v2 → 303; quy cách: CAN v1=1, PACK v1=6, CARTON v1=24, CARTON v2=30.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:55+00:00",
+            "giay": 0.63
+        },
+        "UC25-T05": {
+            "trangThai": "PASS",
+            "thucTe": "Lô 1 (trống HSD) 2027-11-30, lô 2 (HSD thực tế) 2027-09-26; đổi mặc định 365→400 không đổi hai lô.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:56+00:00",
+            "giay": 1.15
+        },
+        "UC25-T06": {
+            "trangThai": "BLOCKED",
+            "thucTe": "Cần đơn khách hàng đã xác nhận và đơn nháp cho SKU có giá; dựng ở nhóm 2 (UC11) rồi chạy lại.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:56+00:00",
+            "giay": 0
+        },
+        "UC25-T07": {
+            "trangThai": "BLOCKED",
+            "thucTe": "Cần SKU có chứng từ đã xác nhận; dựng ở nhóm 2 (UC11) rồi chạy lại.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:56+00:00",
+            "giay": 0
+        },
+        "UC25-T08": {
+            "trangThai": "PASS",
+            "thucTe": "Chỉ đọc: danh sách 200, không có nút Thêm, mở thẳng form → 403. Khách hàng (ngoài chức năng) → 403.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:57+00:00",
+            "giay": 0.62
+        },
+        "UC25-T09": {
+            "trangThai": "PASS",
+            "thucTe": "Danh sách và ô chọn loại bao bì hiện Chai nhựa PET / Chai thủy tinh / Lon.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:57+00:00",
+            "giay": 0.19
+        },
+        "UC30-T04": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '1 l.id, l.code FROM LoNguyenLieu l JOIN TonKho t ON t.material_lot_id=l.id WH...' at line 1",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:57+00:00",
+            "giay": 0.25
+        },
+        "UC30-T05": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '1 l.code, w.id wid FROM LoNguyenLieu l JOIN TonKho t ON t.material_lot_id=l.i...' at line 1",
+            "cach": "Form",
+            "ghiChu": "Fixture nhân viên kho chỉ scope kho 2 tạo trong quan_ly_kho_test.",
+            "thoiDiem": "2026-11-30T14:40:57+00:00",
+            "giay": 0
+        },
+        "UC30-T06": {
+            "trangThai": "PASS",
+            "thucTe": "Hai quản lý gửi song song (curl_multi): HTTP 303,303; không có mã lô trùng cho nguyên liệu.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:58+00:00",
+            "giay": 0.71
+        },
+        "UC30-T07": {
+            "trangThai": "FAIL",
+            "thucTe": "Lỗi khi chạy ca: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '1 l.id FROM LoNguyenLieu l JOIN TonKho t ON t.material_lot_id=l.id JOIN LichS...' at line 1",
+            "cach": "Form",
+            "ghiChu": "Lô fixture được mở khóa lại sau ca.",
+            "thoiDiem": "2026-11-30T14:40:58+00:00",
+            "giay": 0
+        },
+        "UC30-T08": {
+            "trangThai": "PASS",
+            "thucTe": "Chỉ đọc: danh sách 200, không có Thêm, mở thẳng form → 403; khách hàng → 403.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:59+00:00",
+            "giay": 0.53
+        },
+        "UC30-T09": {
+            "trangThai": "PASS",
+            "thucTe": "Dòng lô LO-DUONG-THU-T1130214034-25-01 hiện tên \"Đường thử T1130214034\".",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:59+00:00",
+            "giay": 0.11
+        },
+        "UC11-T01": {
+            "trangThai": "PASS",
+            "thucTe": "Form tự điền hồ sơ giao; lưu → đơn DH-2251aeed-3cb8-4644-9b70-a8921effba56 NHAP, đúng khách, 2 thùng = 48 lon cơ sở, giao 2026-12-07.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:40:59+00:00",
+            "giay": 0.59
+        },
+        "UC11-T02": {
+            "trangThai": "PASS",
+            "thucTe": "Hồ sơ thiếu SĐT: người nhận/địa chỉ tự điền, ô SĐT trống; bổ sung 0900000001 và lưu → đơn DH-973f59c6-3602-49ad-849f-b2fafcf64058.",
+            "cach": "Form",
+            "ghiChu": "Tạm đặt KhachHang.phone=NULL cho khách test rồi trả lại giá trị cũ sau ca.",
+            "thoiDiem": "2026-11-30T14:41:00+00:00",
+            "giay": 0.53
+        },
+        "UC11-T03": {
+            "trangThai": "PASS",
+            "thucTe": "Đơn DH-60525127-90cd-4e06-803a-41b5a4def974 lưu địa chỉ B; hồ sơ vẫn \"Quận Gò Vấp Thành Phố HCM\".",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:00+00:00",
+            "giay": 0.48
+        },
+        "UC11-T04": {
+            "trangThai": "PASS",
+            "thucTe": "Gửi D+6: Tạo đơn qua form HTTP 422 Ngày giao phải cách ngày đặt hàng ít nhất 7 ngày. Ngày giao sớm nhất là 07/12/2026.; số đơn không đổi; ô ngày có min = D+7.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:01+00:00",
+            "giay": 0.54
+        },
+        "UC11-T05": {
+            "trangThai": "PASS",
+            "thucTe": "Xác nhận qua form → XAC_NHAN; đơn giá 240000.000000, tổng 480000 VND (bằng tạm tính).",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:01+00:00",
+            "giay": 0.24
+        },
+        "UC11-T06": {
+            "trangThai": "PASS",
+            "thucTe": "Đơn nháp giao còn 6 ngày: xác nhận → HTTP 422 \"Ngày giao phải cách ngày đặt hàng ít nhất 7 ngày. Ngày giao sớm nhất là 07/12/2026. Hãy lập đơn mới với ngày giao phù hợp.\"; vẫn NHAP.",
+            "cach": "Form",
+            "ghiChu": "Mô phỏng \"sang D+1\" bằng UPDATE DonHang SET due_date = D+6 cho chính đơn nháp của ca.",
+            "thoiDiem": "2026-11-30T14:41:02+00:00",
+            "giay": 0.8
+        },
+        "UC11-T07": {
+            "trangThai": "PASS",
+            "thucTe": "Khách B: tìm mã DH-2251aeed-3cb8-4644-9b70-a8921effba56 không có dòng; mở thẳng chi tiết → HTTP 404.",
+            "cach": "Form",
+            "ghiChu": "Fixture khách B (khách hàng mới + tài khoản) tạo trong quan_ly_kho_test.",
+            "thoiDiem": "2026-11-30T14:41:02+00:00",
+            "giay": 0.56
+        },
+        "UC11-T08": {
+            "trangThai": "BLOCKED",
+            "thucTe": "Chưa có kịch bản trình duyệt cho UC11-T08",
+            "cach": "Trình duyệt",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:03+00:00",
+            "giay": 0.33
+        },
+        "UC02-T02": {
+            "trangThai": "PASS",
+            "thucTe": "Ô chọn đơn có DH-2251aeed-3cb8-4644-9b70-a8921effba56 (XAC_NHAN), không có đơn nháp DH-785b6bde-f663-4a92-9a9c-83846f0ef8e6.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:04+00:00",
+            "giay": 0.78
+        },
+        "UC02-T03": {
+            "trangThai": "PASS",
+            "thucTe": "Form hiện đơn, SKU TP001, lượng và bảng nhu cầu vật tư; tổng tồn/giữ/đặt giữ không đổi.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:04+00:00",
+            "giay": 0.19
+        },
+        "UC02-T01": {
+            "trangThai": "PASS",
+            "thucTe": "Form lập KHSX → 303; KH-bb52c9e7-d36d-4756-9d9c-300eb5d09982 CHO_DUYET, dòng đơn 3, xưởng Xưởng nước giải khát, 24 lon, lịch 2026-12-01.",
+            "cach": "Form",
+            "ghiChu": "Đơn 2 thùng (48 lon) phân công 24 lon thay cho 2.000/1.200 lon của dữ liệu mẫu.",
+            "thoiDiem": "2026-11-30T14:41:05+00:00",
+            "giay": 1.12
+        },
+        "UC02-T05": {
+            "trangThai": "PASS",
+            "thucTe": "Còn 24 lon chưa lập, gửi 25 → HTTP 409 \"Tổng KHSX vượt lượng đơn hàng còn hiệu lực.\"; không tạo kế hoạch.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:05+00:00",
+            "giay": 0.55
+        },
+        "UC02-T04": {
+            "trangThai": "PASS",
+            "thucTe": "Đơn 9.624 lon, xưởng còn 9576.000000 trong một ngày: gửi 9.624 → HTTP 409 \"Lịch xưởng chưa cấu hình hoặc không đủ năng lực còn lại.\"; không tạo phân công.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:07+00:00",
+            "giay": 1.22
+        },
+        "UC02-T06": {
+            "trangThai": "PASS",
+            "thucTe": "Sửa vật tư 6: 24.000000 → 25.000000; KHSX KH-e5eb8f1b-2e8f-4f43-bccb-29978b066b5d lưu định mức riêng (override), định mức chung giữ hệ số 24.000000.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:08+00:00",
+            "giay": 1.72
+        },
+        "UC02-T07": {
+            "trangThai": "PASS",
+            "thucTe": "Sửa lịch qua form sửa → 303, vẫn CHO_DUYET, lịch 2026-12-02; KHSX Đã duyệt KH-06c81f37-04ab-41b5-9604-e6a17f72d090 không có nút Sửa (mở thẳng HTTP 200).",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:10+00:00",
+            "giay": 1.84
+        },
+        "UC02-T08": {
+            "trangThai": "PASS",
+            "thucTe": "Người lập chỉ scope Xưởng 3: danh sách xưởng sẵn sàng chỉ gồm [3]; ô chọn không có xưởng 4/5.",
+            "cach": "Form",
+            "ghiChu": "Fixture người lập kế hoạch chỉ scope xưởng 3 tạo trong quan_ly_kho_test.",
+            "thoiDiem": "2026-11-30T14:41:11+00:00",
+            "giay": 0.77
+        },
+        "UC03-T04": {
+            "trangThai": "PASS",
+            "thucTe": "Từ chối với \"   \" → HTTP 422 \"Từ chối phải có lý do.\"; KHSX vẫn CHO_DUYET.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:12+00:00",
+            "giay": 0.75
+        },
+        "UC03-T07": {
+            "trangThai": "PASS",
+            "thucTe": "Tab 1 duyệt → DA_DUYET; tab 2 (phiên bản cũ) duyệt → HTTP 409 \"Dữ liệu đã thay đổi. Hãy tải lại.\"; số nhu cầu vật tư giữ 7.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:13+00:00",
+            "giay": 1.73
+        },
+        "UC03-T01": {
+            "trangThai": "PASS",
+            "thucTe": "KHSX KH-bb52c9e7-d36d-4756-9d9c-300eb5d09982 DA_DUYET (tình trạng vật tư DU_NGUYEN_VAT_LIEU); xuất hiện trong hàng đợi tiếp nhận của xưởng.",
+            "cach": "Form",
+            "ghiChu": "Duyệt thực hiện ở UC03-T07 (tab 1).",
+            "thoiDiem": "2026-11-30T14:41:14+00:00",
+            "giay": 0.86
+        },
+        "UC03-T03": {
+            "trangThai": "PASS",
+            "thucTe": "Từ chối qua form → TU_CHOI; người lập mở chi tiết thấy lý do \"Cần điều chỉnh lịch xưởng\".",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:17+00:00",
+            "giay": 2.55
+        },
+        "UC03-T05": {
+            "trangThai": "PASS",
+            "thucTe": "Tài khoản có cả quyền lập và duyệt tự duyệt KHSX của mình → HTTP 403 \"Người lập không được tự duyệt.\"; vẫn CHO_DUYET.",
+            "cach": "Form",
+            "ghiChu": "Fixture vai trò riêng (plans.create + plans.decide) tạo trong quan_ly_kho_test.",
+            "thoiDiem": "2026-11-30T14:41:20+00:00",
+            "giay": 2.73
+        },
+        "UC03-T06": {
+            "trangThai": "BLOCKED",
+            "thucTe": "TP001 chỉ có Xưởng 3 sẵn sàng; không tạo được KHSX ở xưởng ngoài scope.",
+            "cach": "Form",
+            "ghiChu": "Fixture BGĐ chỉ scope xưởng 3 tạo trong quan_ly_kho_test.",
+            "thoiDiem": "2026-11-30T14:41:22+00:00",
+            "giay": 2.06
+        },
+        "UC03-T02": {
+            "trangThai": "PASS",
+            "thucTe": "KHSX KH-6b12f194-aa68-48af-8a5c-b7b29b93c342 thiếu vật tư → duyệt → DA_DUYET; hàng đợi mua của muahang01 có KHSX này.",
+            "cach": "Form",
+            "ghiChu": "Ngày phân công D+5 để không trùng năng lực đã dùng ở D+1.",
+            "thoiDiem": "2026-11-30T14:41:25+00:00",
+            "giay": 3.37
+        },
+        "UC03-T08": {
+            "trangThai": "BLOCKED",
+            "thucTe": "Cần khóa mọi tài khoản mua hàng ACTIVE (muahang01, uc01.purchasing) — thay đổi fixture dùng chung ngoài phạm vi ca; chưa thực hiện.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:25+00:00",
+            "giay": 0
+        },
+        "UC26-T01": {
+            "trangThai": "PASS",
+            "thucTe": "Người mua (không scope xưởng) thấy nguồn KH-6b12f194-aa68-48af-8a5c-b7b29b93c342: 3 vật tư thiếu, ví dụ Vỏ lon 330ml cần mua 7674.000000; không có BOM/phân công.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:25+00:00",
+            "giay": 0.26
+        },
+        "UC26-T02": {
+            "trangThai": "PASS",
+            "thucTe": "Lưu nháp → NHAP; gửi duyệt → CHO_DUYET; tổng 60000 VND (2 × 30.000); BGĐ thấy phiếu; tổng tồn không đổi.",
+            "cach": "Form",
+            "ghiChu": "Lượng 2 đơn vị thay 20 kg của dữ liệu mẫu để không vượt nhu cầu còn mua.",
+            "thoiDiem": "2026-11-30T14:41:27+00:00",
+            "giay": 1.37
+        },
+        "UC26-T03": {
+            "trangThai": "PASS",
+            "thucTe": "Giá gợi ý 1200.000000; sửa thành 2200 → PO lưu giá sửa; báo giá gốc vẫn 1200.000000.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:28+00:00",
+            "giay": 1.12
+        },
+        "UC26-T04": {
+            "trangThai": "PASS",
+            "thucTe": "NCC trống → HTTP 422; 0 dòng → HTTP 422; −2 → HTTP 422; giá −1 → HTTP 422; không tạo PO.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:32+00:00",
+            "giay": 3.75
+        },
+        "UC26-T06": {
+            "trangThai": "BLOCKED",
+            "thucTe": "Nguồn thiếu không có vật tư đo theo kg để thử lượng lẻ.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:32+00:00",
+            "giay": 0.94
+        },
+        "UC26-T08": {
+            "trangThai": "PASS",
+            "thucTe": "Mở xác nhận xóa (chưa gửi) → nháp còn; xác nhận → nháp bị xóa; PO đã gửi PO-e0274d78-8216-4df2-927a-1a9398dade56 vẫn đọc được.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:34+00:00",
+            "giay": 1.75
+        },
+        "UC27-T03": {
+            "trangThai": "PASS",
+            "thucTe": "Từ chối với \"   \" → HTTP 422 \"Từ chối phải có lý do.\"; PO vẫn CHO_DUYET.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:35+00:00",
+            "giay": 0.35
+        },
+        "UC27-T06": {
+            "trangThai": "PASS",
+            "thucTe": "Người A duyệt → DA_DUYET; người B từ chối bằng tab cũ → HTTP 409 \"Dữ liệu đã thay đổi. Hãy tải lại.\"; PO giữ DA_DUYET.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:35+00:00",
+            "giay": 0.57
+        },
+        "UC27-T01": {
+            "trangThai": "PASS",
+            "thucTe": "PO PO-e0274d78-8216-4df2-927a-1a9398dade56 DA_DUYET, giữ snapshot 60000 VND, chi tiết hiện 60.000; tồn chưa tăng (chưa có giao nhận).",
+            "cach": "Form",
+            "ghiChu": "Duyệt thực hiện ở UC27-T06 (người A).",
+            "thoiDiem": "2026-11-30T14:41:35+00:00",
+            "giay": 0.11
+        },
+        "UC27-T02": {
+            "trangThai": "FAIL",
+            "thucTe": "PO trạng thái TU_CHOI; chi tiết của người mua không có lý do.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:37+00:00",
+            "giay": 1.62
+        },
+        "UC27-T04": {
+            "trangThai": "PASS",
+            "thucTe": "Tài khoản có cả quyền lập/duyệt PO tự duyệt phiếu của mình → HTTP 403 \"Không tự duyệt đơn do mình lập.\"; PO vẫn CHO_DUYET.",
+            "cach": "Form",
+            "ghiChu": "Fixture vai trò riêng (lập + duyệt PO) tạo trong quan_ly_kho_test.",
+            "thoiDiem": "2026-11-30T14:41:39+00:00",
+            "giay": 2.02
+        },
+        "UC27-T05": {
+            "trangThai": "CẦN XÁC NHẬN",
+            "thucTe": "Phần 1 đạt: người lập không thấy thao tác duyệt, mở thẳng → HTTP 403. Phần 2 (người duyệt không có scope kho A) cần xác nhận: theo AGENTS.md 26/10 luồng mua độc lập phạm vi xưởng, chưa có căn cứ PO gắn với một kho.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:39+00:00",
+            "giay": 0.37
+        },
+        "UC26-T05": {
+            "trangThai": "BLOCKED",
+            "thucTe": "Cần dựng PO đã duyệt sát hạn mức một nhu cầu (20/12/8 kg); chưa dựng trong lượt này.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:39+00:00",
+            "giay": 0
+        },
+        "UC26-T07": {
+            "trangThai": "BLOCKED",
+            "thucTe": "Cần KHSX đủ vật tư, KHSX CHO_DUYET và nguồn kho ngoài scope cho người mua; chưa dựng trong lượt này.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:39+00:00",
+            "giay": 0
+        },
+        "UC27-T07": {
+            "trangThai": "BLOCKED",
+            "thucTe": "Cần hai PO chờ duyệt cạnh tranh đúng phần còn lại của một nhu cầu; chưa dựng trong lượt này.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:39+00:00",
+            "giay": 0
+        },
+        "UC27-T08": {
+            "trangThai": "BLOCKED",
+            "thucTe": "Cần KHSX thiếu nhiều dòng vật tư và PO duyệt lần lượt; chưa dựng trong lượt này.",
+            "cach": "Form",
+            "ghiChu": "",
+            "thoiDiem": "2026-11-30T14:41:39+00:00",
+            "giay": 0
+        }
+    },
+    "capNhat": "2026-12-01T13:50:55+00:00",
+    "duLieuThu": [
+        "Nguyên liệu T1130214034NL",
+        "Lô nguyên liệu LO-DUONG-THU-T1130214034-25-01",
+        "Tài khoản t1130214034.chidoc (vai trò riêng: materials.read, products.read, warehouses.read, materialLots.read, productLots.read, inventory.search; kho 1)",
+        "Kho T1130214034KHO",
+        "Vị trí T1130214034VT",
+        "Tài khoản t1130214034.qlkhoa (vai trò UC01_DEMO_warehouse; kho 1)",
+        "Lô thành phẩm T1130214034LOT",
+        "Thành phẩm T1130214034TPA",
+        "Đơn hàng DH-2251aeed-3cb8-4644-9b70-a8921effba56 (khách khach01)",
+        "Tài khoản t1130214034.khachb (vai trò UC01_DEMO_customer; khách moi)",
+        "Kế hoạch KH-bb52c9e7-d36d-4756-9d9c-300eb5d09982",
+        "Tài khoản t1130214034.khxuonga (vai trò UC01_DEMO_planner; kho 1,2,3; xưởng 3)",
+        "Tài khoản t1130214034.lapduyet (vai trò riêng: plans.create, plans.read, plans.decide; kho 1,2,3; xưởng 3,4,5)",
+        "Đơn mua PO-e0274d78-8216-4df2-927a-1a9398dade56",
+        "Tài khoản t1130214034.muaduyet (vai trò riêng: purchases.create, purchases.read, purchases.submit, purchases.decide; kho 1,2,3)"
+    ],
+    "fixture": {
+        "t1130214034.chidoc": {
+            "quyen": [
+                "materials.read",
+                "products.read",
+                "warehouses.read",
+                "materialLots.read",
+                "productLots.read",
+                "inventory.search"
+            ],
+            "kho": [
+                "1"
+            ],
+            "xuong": [],
+            "khach": null,
+            "trangThai": "ACTIVE"
+        },
+        "t1130214034.qlkhoa": {
+            "quyen": "UC01_DEMO_warehouse",
+            "kho": [
+                "1"
+            ],
+            "xuong": [],
+            "khach": null,
+            "trangThai": "ACTIVE"
+        },
+        "t1130214034.khachb": {
+            "quyen": "UC01_DEMO_customer",
+            "kho": [],
+            "xuong": [],
+            "khach": "moi",
+            "trangThai": "ACTIVE"
+        },
+        "t1130214034.khxuonga": {
+            "quyen": "UC01_DEMO_planner",
+            "kho": [
+                "1",
+                "2",
+                "3"
+            ],
+            "xuong": [
+                "3"
+            ],
+            "khach": null,
+            "trangThai": "ACTIVE"
+        },
+        "t1130214034.lapduyet": {
+            "quyen": [
+                "plans.create",
+                "plans.read",
+                "plans.decide"
+            ],
+            "kho": [
+                "1",
+                "2",
+                "3"
+            ],
+            "xuong": [
+                "3",
+                "4",
+                "5"
+            ],
+            "khach": null,
+            "trangThai": "ACTIVE"
+        },
+        "t1130214034.muaduyet": {
+            "quyen": [
+                "purchases.create",
+                "purchases.read",
+                "purchases.submit",
+                "purchases.decide"
+            ],
+            "kho": [
+                "1",
+                "2",
+                "3"
+            ],
+            "xuong": [],
+            "khach": null,
+            "trangThai": "ACTIVE"
+        }
+    },
+    "bien": {
+        "donNhap": "2",
+        "donXacNhan": "2",
+        "plan": "2",
+        "planThieu": "9",
+        "po": "1"
+    }
+}

@@ -1,0 +1,1673 @@
+{
+    "tables": {
+        "AuditLog": {
+            "columns": {
+                "id": "number",
+                "actor_id": "number",
+                "action": "text",
+                "target_type": "text",
+                "target_id": "number",
+                "before": "text",
+                "after": "text",
+                "correlation_id": "text",
+                "created_at": "datetime",
+                "actor_kind": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "BangChung": {
+            "columns": {
+                "id": "number",
+                "stocktake_id": "number",
+                "issue_id": "number",
+                "warehouse_id": "number",
+                "storage_key": "text",
+                "checksum": "text",
+                "media_type": "text",
+                "byte_size": "number",
+                "original_name": "text",
+                "uploader_id": "number",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "BaoGiaNguyenLieu": {
+            "columns": {
+                "id": "number",
+                "supplier_id": "number",
+                "material_id": "number",
+                "unit_id": "number",
+                "revision": "number",
+                "unit_price": "number",
+                "effective_at": "datetime",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "BienBanKiemKe": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "warehouse_id": "number",
+                "mode": "text",
+                "status": "text",
+                "scope_generation": "number",
+                "version": "number",
+                "planned_cutoff": "datetime",
+                "cutoff_at": "datetime",
+                "hard_expires_at": "datetime",
+                "created_by_id": "number",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "BienBanQCNguyenLieu": {
+            "columns": {
+                "id": "number",
+                "source_id": "number",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "confirmed_at": "datetime",
+                "created_at": "datetime",
+                "rework_batch_id": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "BienBanQCThanhPham": {
+            "columns": {
+                "id": "number",
+                "source_id": "number",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "confirmed_at": "datetime",
+                "created_at": "datetime",
+                "rework_batch_id": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "CauHinhNghiepVu": {
+            "columns": {
+                "id": "number",
+                "warehouse_id": "number",
+                "material_id": "number",
+                "product_id": "number",
+                "item_kind": "computed",
+                "item_key": "computed",
+                "revision": "number",
+                "low_stock_base": "number",
+                "near_expiry_days": "number",
+                "slow_moving_days": "number",
+                "created_by_id": "number",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietChuyenViTri": {
+            "columns": {
+                "id": "number",
+                "transfer_id": "number",
+                "source_balance_id": "number",
+                "destination_balance_id": "number",
+                "material_lot_id": "number",
+                "unit_id": "number",
+                "qty_base": "number",
+                "capacity_factor_snapshot": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietDinhMuc": {
+            "columns": {
+                "id": "number",
+                "bom_id": "number",
+                "material_id": "number",
+                "unit_id": "number",
+                "qty_per_output": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietDonHang": {
+            "columns": {
+                "id": "number",
+                "order_id": "number",
+                "line_no": "number",
+                "product_id": "number",
+                "unit_id": "number",
+                "packaging_id": "number",
+                "qty_input": "number",
+                "factor_snapshot": "number",
+                "qty_base": "number",
+                "price_id": "number",
+                "unit_price": "number",
+                "amount": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietDonMuaNguyenLieu": {
+            "columns": {
+                "id": "number",
+                "purchase_id": "number",
+                "material_id": "number",
+                "unit_id": "number",
+                "qty_base": "number",
+                "unit_price": "number",
+                "amount": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietGiaoHang": {
+            "columns": {
+                "id": "number",
+                "delivery_id": "number",
+                "issue_line_id": "number",
+                "qty_dispatched": "number",
+                "qty_delivered": "number",
+                "last_delivered_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietGiaoNL": {
+            "columns": {
+                "id": "number",
+                "delivery_id": "number",
+                "purchase_line_id": "number",
+                "material_lot_id": "number",
+                "unit_id": "number",
+                "qty_received": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietKeHoachSanXuat": {
+            "columns": {
+                "id": "number",
+                "plan_id": "number",
+                "order_line_id": "number",
+                "product_id": "number",
+                "workshop_id": "number",
+                "bom_version_id": "number",
+                "qty_base": "number",
+                "start_date": "date",
+                "end_date": "date"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietKiemKe": {
+            "columns": {
+                "id": "number",
+                "stocktake_id": "number",
+                "scope_generation": "number",
+                "snapshot_id": "number",
+                "balance_id": "number",
+                "accepted_count_id": "number",
+                "location_id": "number",
+                "material_lot_id": "number",
+                "product_lot_id": "number",
+                "quality_bucket": "text",
+                "qty_system": "number",
+                "qty_counted": "number",
+                "delta": "number",
+                "version": "number",
+                "status": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietLanDem": {
+            "columns": {
+                "id": "number",
+                "count_id": "number",
+                "location_id": "number",
+                "material_lot_id": "number",
+                "product_lot_id": "number",
+                "reported_lot_code": "text",
+                "quality_bucket": "text",
+                "qty_counted": "number",
+                "condition_note": "text",
+                "breakdown": "text",
+                "factors_snapshot": "text",
+                "evidence_ids": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietPhieuNhap": {
+            "columns": {
+                "id": "number",
+                "receipt_id": "number",
+                "generation": "number",
+                "material_qc_line_id": "number",
+                "product_qc_line_id": "number",
+                "return_qc_line_id": "number",
+                "material_lot_id": "number",
+                "product_lot_id": "number",
+                "location_id": "number",
+                "unit_id": "number",
+                "packaging_version_id": "number",
+                "qty_input": "number",
+                "factor_snapshot": "number",
+                "qty_base": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietPhieuXuat": {
+            "columns": {
+                "id": "number",
+                "issue_id": "number",
+                "generation": "number",
+                "order_line_id": "number",
+                "material_request_line_id": "number",
+                "material_lot_id": "number",
+                "product_lot_id": "number",
+                "location_id": "number",
+                "unit_id": "number",
+                "packaging_version_id": "number",
+                "qty_input": "number",
+                "factor_snapshot": "number",
+                "qty_base": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietQCHangTra": {
+            "columns": {
+                "id": "number",
+                "qc_id": "number",
+                "source_line_id": "number",
+                "product_lot_id": "number",
+                "batch_sequence": "number",
+                "qty_inspected": "number",
+                "qty_accepted": "number",
+                "qty_rejected": "number",
+                "rejection_reason": "text",
+                "condition_note": "text",
+                "rework_batch_id": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietQCNguyenLieu": {
+            "columns": {
+                "id": "number",
+                "qc_id": "number",
+                "source_line_id": "number",
+                "material_lot_id": "number",
+                "batch_sequence": "number",
+                "qty_inspected": "number",
+                "qty_accepted": "number",
+                "qty_rejected": "number",
+                "rejection_reason": "text",
+                "condition_note": "text",
+                "rework_batch_id": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietQCThanhPham": {
+            "columns": {
+                "id": "number",
+                "qc_id": "number",
+                "source_line_id": "number",
+                "product_lot_id": "number",
+                "batch_sequence": "number",
+                "qty_inspected": "number",
+                "qty_accepted": "number",
+                "qty_rejected": "number",
+                "rejection_reason": "text",
+                "condition_note": "text",
+                "rework_batch_id": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietTiepNhanTra": {
+            "columns": {
+                "id": "number",
+                "reception_id": "number",
+                "return_line_id": "number",
+                "product_lot_id": "number",
+                "location_id": "number",
+                "unit_id": "number",
+                "qty_base": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietTraHang": {
+            "columns": {
+                "id": "number",
+                "request_id": "number",
+                "delivery_line_id": "number",
+                "issue_line_id": "number",
+                "product_lot_id": "number",
+                "qty_base": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietYeuCauNhapTP": {
+            "columns": {
+                "id": "number",
+                "request_id": "number",
+                "plan_line_id": "number",
+                "product_lot_id": "number",
+                "qty_completed": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ChiTietYeuCauXuatNL": {
+            "columns": {
+                "id": "number",
+                "request_id": "number",
+                "demand_id": "number",
+                "material_id": "number",
+                "unit_id": "number",
+                "qty_base": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "DatGiuTon": {
+            "columns": {
+                "id": "number",
+                "issue_id": "number",
+                "issue_line_id": "number",
+                "balance_id": "number",
+                "demand_id": "number",
+                "qty_initial": "number",
+                "qty_consumed": "number",
+                "qty_released": "number",
+                "status": "text",
+                "expires_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "DeNghiDieuChinhTon": {
+            "columns": {
+                "id": "number",
+                "stocktake_line_id": "number",
+                "verification_id": "number",
+                "stocktake_id": "number",
+                "scope_generation": "number",
+                "qty_signed": "number",
+                "proposer_id": "number",
+                "approver_id": "number",
+                "status": "text",
+                "reason": "text",
+                "version": "number",
+                "decided_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "DinhMuc": {
+            "columns": {
+                "id": "number",
+                "product_id": "number",
+                "revision": "number",
+                "output_qty_base": "number",
+                "wastage_percent": "number",
+                "effective_from": "date",
+                "effective_to": "date",
+                "created_by_id": "number",
+                "source_bom_id": "number",
+                "is_plan_override": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "DonHang": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "customer_id": "number",
+                "due_date": "date",
+                "delivery_address": "text",
+                "recipient": "text",
+                "recipient_phone": "text",
+                "status": "text",
+                "currency": "text",
+                "total_amount": "number",
+                "rounding_revision": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "DonMuaNguyenLieu": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "plan_id": "number",
+                "supplier_id": "number",
+                "currency": "text",
+                "total_amount": "number",
+                "rounding_revision": "text",
+                "status": "text",
+                "approver_id": "number",
+                "decided_at": "datetime",
+                "rejection_reason": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime",
+                "notes": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "DonViTinh": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "name": "text",
+                "dimension": "text",
+                "discrete": "number",
+                "scale": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "DotGiaoHang": {
+            "columns": {
+                "id": "number",
+                "issue_id": "number",
+                "order_id": "number",
+                "version": "number",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "DotGiaoNguyenLieu": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "purchase_id": "number",
+                "warehouse_id": "number",
+                "received_at": "datetime",
+                "supplier_reference": "text",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "DotTaiXuLy": {
+            "columns": {
+                "id": "number",
+                "disposition_id": "number",
+                "source_qc_type": "text",
+                "warehouse_id": "number",
+                "location_id": "number",
+                "material_lot_id": "number",
+                "product_lot_id": "number",
+                "qty_processed": "number",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "GiaBanThanhPham": {
+            "columns": {
+                "id": "number",
+                "product_id": "number",
+                "unit_id": "number",
+                "revision": "number",
+                "unit_price": "number",
+                "effective_at": "datetime",
+                "created_by_id": "number",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "HeSoChiemCho": {
+            "columns": {
+                "id": "number",
+                "material_id": "number",
+                "product_id": "number",
+                "capacity_unit_id": "number",
+                "revision": "number",
+                "factor_per_base": "number",
+                "effective_at": "datetime",
+                "item_kind": "computed",
+                "item_key": "computed"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "IdempotencyRequest": {
+            "columns": {
+                "id": "number",
+                "account_id": "number",
+                "operation": "text",
+                "key": "text",
+                "request_hash": "text",
+                "response": "text",
+                "response_code": "number",
+                "created_at": "datetime",
+                "expires_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "KeHoachSanXuat": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "order_id": "number",
+                "start_date": "date",
+                "end_date": "date",
+                "status": "text",
+                "approver_id": "number",
+                "decided_at": "datetime",
+                "rejection_reason": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "KetQuaKiemTraHangTra": {
+            "columns": {
+                "id": "number",
+                "source_id": "number",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "confirmed_at": "datetime",
+                "created_at": "datetime",
+                "rework_batch_id": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "KhachHang": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "name": "text",
+                "phone": "text",
+                "email": "text",
+                "address": "text",
+                "status": "text",
+                "version": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "Kho": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "name": "text",
+                "type": "text",
+                "capacity": "number",
+                "capacity_unit_id": "number",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "KhoaViTriKiemKe": {
+            "columns": {
+                "id": "number",
+                "location_id": "number",
+                "stocktake_id": "number",
+                "scope_generation": "number",
+                "expires_at": "datetime",
+                "hard_expires_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "LanDemKiemKe": {
+            "columns": {
+                "id": "number",
+                "stocktake_id": "number",
+                "scope_generation": "number",
+                "sequence": "number",
+                "counter_id": "number",
+                "status": "text",
+                "version": "number",
+                "empty_location_ids": "text",
+                "submitted_at": "datetime",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "LichNangLucXuong": {
+            "columns": {
+                "id": "number",
+                "workshop_id": "number",
+                "product_id": "number",
+                "business_date": "date",
+                "capacity_base": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "LichSuBienDongTon": {
+            "columns": {
+                "id": "number",
+                "posting_id": "number",
+                "balance_id": "number",
+                "quantity_delta": "number",
+                "qty_before": "number",
+                "qty_after": "number",
+                "receipt_line_id": "number",
+                "issue_line_id": "number",
+                "return_reception_line_id": "number",
+                "reason": "text",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "LoNguyenLieu": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "material_id": "number",
+                "manufactured_on": "date",
+                "expires_on": "date",
+                "first_received_at": "datetime",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "LoThanhPham": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "product_id": "number",
+                "packaging_version_id": "number",
+                "manufactured_on": "date",
+                "expires_on": "date",
+                "first_received_at": "datetime",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "NguyenLieu": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "name": "text",
+                "base_unit_id": "number",
+                "requires_expiry": "number",
+                "storage_condition": "text",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "NhaCungCap": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "name": "text",
+                "address": "text",
+                "phone": "text",
+                "email": "text",
+                "status": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "NhuCauNguyenLieuKHSX": {
+            "columns": {
+                "id": "number",
+                "plan_line_id": "number",
+                "bom_line_id": "number",
+                "material_id": "number",
+                "unit_id": "number",
+                "qty_required": "number",
+                "snapshot_available": "number",
+                "shortage": "number",
+                "policy_revision": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "PhamViKiemKe": {
+            "columns": {
+                "id": "number",
+                "stocktake_id": "number",
+                "location_id": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "PhanBoLichSanXuat": {
+            "columns": {
+                "id": "number",
+                "plan_line_id": "number",
+                "calendar_id": "number",
+                "qty_base": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "PhanBoMuaChoNhuCau": {
+            "columns": {
+                "id": "number",
+                "demand_id": "number",
+                "purchase_line_id": "number",
+                "qty_base": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "PhanBoTonDuKien": {
+            "columns": {
+                "id": "number",
+                "demand_id": "number",
+                "warehouse_id": "number",
+                "qty_assigned": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "PhanCongCapNguyenLieu": {
+            "columns": {
+                "request_id": "number",
+                "staff_id": "number",
+                "warehouse_id": "number",
+                "assigned_by_id": "number",
+                "assigned_at": "datetime"
+            },
+            "pk": [
+                "request_id",
+                "staff_id"
+            ],
+            "identity": null
+        },
+        "PhienDangNhap": {
+            "columns": {
+                "id": "number",
+                "account_id": "number",
+                "token_hash": "text",
+                "csrf_hash": "text",
+                "created_at": "datetime",
+                "last_seen_at": "datetime",
+                "idle_expires_at": "datetime",
+                "absolute_expires_at": "datetime",
+                "revoked_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "PhieuChuyenViTri": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "warehouse_id": "number",
+                "source_location_id": "number",
+                "created_by_id": "number",
+                "status": "text",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "PhieuNhapKho": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "kind": "text",
+                "warehouse_id": "number",
+                "status": "text",
+                "version": "number",
+                "allocation_generation": "number",
+                "confirmed_at": "datetime",
+                "posted_at": "datetime",
+                "capacity_snapshot": "text",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "source_qc_type": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "PhieuNhapKhoThanhPham": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "plan_line_id": "number",
+                "workshop_id": "number",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "PhieuXuatKho": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "kind": "text",
+                "warehouse_id": "number",
+                "order_id": "number",
+                "material_request_id": "number",
+                "status": "text",
+                "version": "number",
+                "allocation_generation": "number",
+                "confirmed_at": "datetime",
+                "expires_at": "datetime",
+                "hard_expires_at": "datetime",
+                "renew_count": "number",
+                "posted_at": "datetime",
+                "created_by_id": "number",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "PhieuXuatKhoNguyenLieu": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "plan_line_id": "number",
+                "workshop_id": "number",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime",
+                "notes": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "QuyCachDongGoi": {
+            "columns": {
+                "id": "number",
+                "product_id": "number",
+                "unit_id": "number",
+                "revision": "number",
+                "units_per_pack": "number",
+                "effective_from": "date",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "cartons_per_pallet": "number",
+                "carton_factor_snapshot": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "Quyen": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "description": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "SnapshotKiemKe": {
+            "columns": {
+                "id": "number",
+                "stocktake_id": "number",
+                "scope_generation": "number",
+                "balance_id": "number",
+                "location_id": "number",
+                "qty_system": "number",
+                "qty_reserved": "number",
+                "material_lot_id": "number",
+                "product_lot_id": "number",
+                "quality_bucket": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "StockPosting": {
+            "columns": {
+                "id": "number",
+                "receipt_id": "number",
+                "issue_id": "number",
+                "return_reception_id": "number",
+                "stocktake_id": "number",
+                "adjustment_id": "number",
+                "disposition_id": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "transfer_id": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "TaiKhoan": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "login": "text",
+                "password_hash": "text",
+                "display_name": "text",
+                "role_id": "number",
+                "customer_id": "number",
+                "status": "text",
+                "failed_attempt_count": "number",
+                "failed_window_started_at": "datetime",
+                "locked_until": "datetime",
+                "version": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "TaiKhoan_Kho": {
+            "columns": {
+                "account_id": "number",
+                "warehouse_id": "number"
+            },
+            "pk": [
+                "account_id",
+                "warehouse_id"
+            ],
+            "identity": null
+        },
+        "TaiKhoan_Xuong": {
+            "columns": {
+                "account_id": "number",
+                "workshop_id": "number"
+            },
+            "pk": [
+                "account_id",
+                "workshop_id"
+            ],
+            "identity": null
+        },
+        "ThanhPham": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "name": "text",
+                "base_unit_id": "number",
+                "container_type": "text",
+                "volume_ml": "number",
+                "shelf_life_days": "number",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime",
+                "description": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ThanhVienKiemKe": {
+            "columns": {
+                "id": "number",
+                "stocktake_id": "number",
+                "account_id": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "TiepNhanChuaDinhDanh": {
+            "columns": {
+                "id": "number",
+                "warehouse_id": "number",
+                "location_id": "number",
+                "reported_lot_code": "text",
+                "material_id": "number",
+                "product_id": "number",
+                "quantity": "number",
+                "unit_id": "number",
+                "occupied_capacity": "number",
+                "reason": "text",
+                "status": "text",
+                "version": "number",
+                "resolved_return_reception_line_id": "number",
+                "created_by_id": "number",
+                "resolved_by_id": "number",
+                "created_at": "datetime",
+                "resolved_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "TiepNhanTra": {
+            "columns": {
+                "id": "number",
+                "request_id": "number",
+                "warehouse_id": "number",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "TonKho": {
+            "columns": {
+                "id": "number",
+                "location_id": "number",
+                "material_lot_id": "number",
+                "product_lot_id": "number",
+                "lot_kind": "computed",
+                "lot_key": "computed",
+                "quality_bucket": "text",
+                "qty_on_hand": "number",
+                "qty_reserved": "number",
+                "capacity_factor_id": "number",
+                "capacity_factor_snapshot": "number",
+                "version": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "VaiTroQuyen": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "name": "text",
+                "description": "text",
+                "status": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "VaiTro_Quyen": {
+            "columns": {
+                "role_id": "number",
+                "permission_id": "number"
+            },
+            "pk": [
+                "role_id",
+                "permission_id"
+            ],
+            "identity": null
+        },
+        "ViTriLuuKho": {
+            "columns": {
+                "id": "number",
+                "warehouse_id": "number",
+                "code": "text",
+                "name": "text",
+                "area": "text",
+                "capacity": "number",
+                "capacity_unit_id": "number",
+                "storage_rule": "text",
+                "status": "text",
+                "version": "number",
+                "lock_generation": "number",
+                "created_by_id": "number",
+                "created_at": "datetime",
+                "updated_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "ViTriNguyenLieuDuocPhep": {
+            "columns": {
+                "location_id": "number",
+                "material_id": "number"
+            },
+            "pk": [
+                "location_id",
+                "material_id"
+            ],
+            "identity": null
+        },
+        "XuLyChenhLech": {
+            "columns": {
+                "id": "number",
+                "stocktake_line_id": "number",
+                "verifier_id": "number",
+                "reason": "text",
+                "accepted_count_round": "number",
+                "evidence_ids": "text",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "XuLyHangLoiTraVe": {
+            "columns": {
+                "id": "number",
+                "source_qc_type": "text",
+                "material_qc_line_id": "number",
+                "product_qc_line_id": "number",
+                "return_qc_line_id": "number",
+                "method": "text",
+                "qty_base": "number",
+                "reason": "text",
+                "status": "text",
+                "version": "number",
+                "proposed_by_id": "number",
+                "approved_by_id": "number",
+                "decided_at": "datetime",
+                "executed_at": "datetime",
+                "balance_id": "number"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "XuongSanXuat": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "name": "text",
+                "status": "text"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        },
+        "YeuCauTraHang": {
+            "columns": {
+                "id": "number",
+                "code": "text",
+                "order_id": "number",
+                "customer_id": "number",
+                "reason": "text",
+                "status": "text",
+                "version": "number",
+                "created_by_id": "number",
+                "created_at": "datetime"
+            },
+            "pk": [
+                "id"
+            ],
+            "identity": "id"
+        }
+    },
+    "foreignKeys": [
+        "AuditLog(actor_id)->TaiKhoan(id)",
+        "BangChung(issue_id)->PhieuXuatKho(id)",
+        "BangChung(stocktake_id)->BienBanKiemKe(id)",
+        "BangChung(uploader_id)->TaiKhoan(id)",
+        "BangChung(warehouse_id)->Kho(id)",
+        "BaoGiaNguyenLieu(material_id)->NguyenLieu(id)",
+        "BaoGiaNguyenLieu(supplier_id)->NhaCungCap(id)",
+        "BaoGiaNguyenLieu(unit_id)->DonViTinh(id)",
+        "BienBanKiemKe(created_by_id)->TaiKhoan(id)",
+        "BienBanKiemKe(warehouse_id)->Kho(id)",
+        "BienBanQCNguyenLieu(created_by_id)->TaiKhoan(id)",
+        "BienBanQCNguyenLieu(rework_batch_id)->DotTaiXuLy(id)",
+        "BienBanQCNguyenLieu(source_id)->DotGiaoNguyenLieu(id)",
+        "BienBanQCThanhPham(created_by_id)->TaiKhoan(id)",
+        "BienBanQCThanhPham(rework_batch_id)->DotTaiXuLy(id)",
+        "BienBanQCThanhPham(source_id)->PhieuNhapKhoThanhPham(id)",
+        "CauHinhNghiepVu(created_by_id)->TaiKhoan(id)",
+        "CauHinhNghiepVu(material_id)->NguyenLieu(id)",
+        "CauHinhNghiepVu(product_id)->ThanhPham(id)",
+        "CauHinhNghiepVu(warehouse_id)->Kho(id)",
+        "ChiTietChuyenViTri(destination_balance_id)->TonKho(id)",
+        "ChiTietChuyenViTri(material_lot_id)->LoNguyenLieu(id)",
+        "ChiTietChuyenViTri(source_balance_id)->TonKho(id)",
+        "ChiTietChuyenViTri(transfer_id)->PhieuChuyenViTri(id)",
+        "ChiTietChuyenViTri(unit_id)->DonViTinh(id)",
+        "ChiTietDinhMuc(bom_id)->DinhMuc(id)",
+        "ChiTietDinhMuc(material_id)->NguyenLieu(id)",
+        "ChiTietDinhMuc(unit_id)->DonViTinh(id)",
+        "ChiTietDonHang(order_id)->DonHang(id)",
+        "ChiTietDonHang(packaging_id,product_id)->QuyCachDongGoi(id,product_id)",
+        "ChiTietDonHang(price_id)->GiaBanThanhPham(id)",
+        "ChiTietDonHang(product_id)->ThanhPham(id)",
+        "ChiTietDonHang(unit_id)->DonViTinh(id)",
+        "ChiTietDonMuaNguyenLieu(material_id)->NguyenLieu(id)",
+        "ChiTietDonMuaNguyenLieu(purchase_id)->DonMuaNguyenLieu(id)",
+        "ChiTietDonMuaNguyenLieu(unit_id)->DonViTinh(id)",
+        "ChiTietGiaoHang(delivery_id)->DotGiaoHang(id)",
+        "ChiTietGiaoHang(issue_line_id)->ChiTietPhieuXuat(id)",
+        "ChiTietGiaoNL(delivery_id)->DotGiaoNguyenLieu(id)",
+        "ChiTietGiaoNL(material_lot_id)->LoNguyenLieu(id)",
+        "ChiTietGiaoNL(purchase_line_id)->ChiTietDonMuaNguyenLieu(id)",
+        "ChiTietGiaoNL(unit_id)->DonViTinh(id)",
+        "ChiTietKeHoachSanXuat(bom_version_id,product_id)->DinhMuc(id,product_id)",
+        "ChiTietKeHoachSanXuat(order_line_id)->ChiTietDonHang(id)",
+        "ChiTietKeHoachSanXuat(plan_id)->KeHoachSanXuat(id)",
+        "ChiTietKeHoachSanXuat(product_id)->ThanhPham(id)",
+        "ChiTietKeHoachSanXuat(workshop_id)->XuongSanXuat(id)",
+        "ChiTietKiemKe(accepted_count_id)->LanDemKiemKe(id)",
+        "ChiTietKiemKe(balance_id)->TonKho(id)",
+        "ChiTietKiemKe(location_id)->ViTriLuuKho(id)",
+        "ChiTietKiemKe(material_lot_id)->LoNguyenLieu(id)",
+        "ChiTietKiemKe(product_lot_id)->LoThanhPham(id)",
+        "ChiTietKiemKe(snapshot_id)->SnapshotKiemKe(id)",
+        "ChiTietKiemKe(stocktake_id)->BienBanKiemKe(id)",
+        "ChiTietLanDem(count_id)->LanDemKiemKe(id)",
+        "ChiTietLanDem(location_id)->ViTriLuuKho(id)",
+        "ChiTietLanDem(material_lot_id)->LoNguyenLieu(id)",
+        "ChiTietLanDem(product_lot_id)->LoThanhPham(id)",
+        "ChiTietPhieuNhap(location_id)->ViTriLuuKho(id)",
+        "ChiTietPhieuNhap(material_lot_id)->LoNguyenLieu(id)",
+        "ChiTietPhieuNhap(material_qc_line_id)->ChiTietQCNguyenLieu(id)",
+        "ChiTietPhieuNhap(packaging_version_id)->QuyCachDongGoi(id)",
+        "ChiTietPhieuNhap(product_lot_id)->LoThanhPham(id)",
+        "ChiTietPhieuNhap(product_qc_line_id)->ChiTietQCThanhPham(id)",
+        "ChiTietPhieuNhap(receipt_id)->PhieuNhapKho(id)",
+        "ChiTietPhieuNhap(return_qc_line_id)->ChiTietQCHangTra(id)",
+        "ChiTietPhieuNhap(unit_id)->DonViTinh(id)",
+        "ChiTietPhieuXuat(issue_id)->PhieuXuatKho(id)",
+        "ChiTietPhieuXuat(location_id)->ViTriLuuKho(id)",
+        "ChiTietPhieuXuat(material_lot_id)->LoNguyenLieu(id)",
+        "ChiTietPhieuXuat(material_request_line_id)->ChiTietYeuCauXuatNL(id)",
+        "ChiTietPhieuXuat(order_line_id)->ChiTietDonHang(id)",
+        "ChiTietPhieuXuat(packaging_version_id)->QuyCachDongGoi(id)",
+        "ChiTietPhieuXuat(product_lot_id)->LoThanhPham(id)",
+        "ChiTietPhieuXuat(unit_id)->DonViTinh(id)",
+        "ChiTietQCHangTra(product_lot_id)->LoThanhPham(id)",
+        "ChiTietQCHangTra(qc_id)->KetQuaKiemTraHangTra(id)",
+        "ChiTietQCHangTra(rework_batch_id)->DotTaiXuLy(id)",
+        "ChiTietQCHangTra(source_line_id)->ChiTietTiepNhanTra(id)",
+        "ChiTietQCNguyenLieu(material_lot_id)->LoNguyenLieu(id)",
+        "ChiTietQCNguyenLieu(qc_id)->BienBanQCNguyenLieu(id)",
+        "ChiTietQCNguyenLieu(rework_batch_id)->DotTaiXuLy(id)",
+        "ChiTietQCNguyenLieu(source_line_id)->ChiTietGiaoNL(id)",
+        "ChiTietQCThanhPham(product_lot_id)->LoThanhPham(id)",
+        "ChiTietQCThanhPham(qc_id)->BienBanQCThanhPham(id)",
+        "ChiTietQCThanhPham(rework_batch_id)->DotTaiXuLy(id)",
+        "ChiTietQCThanhPham(source_line_id)->ChiTietYeuCauNhapTP(id)",
+        "ChiTietTiepNhanTra(location_id)->ViTriLuuKho(id)",
+        "ChiTietTiepNhanTra(product_lot_id)->LoThanhPham(id)",
+        "ChiTietTiepNhanTra(reception_id)->TiepNhanTra(id)",
+        "ChiTietTiepNhanTra(return_line_id)->ChiTietTraHang(id)",
+        "ChiTietTiepNhanTra(unit_id)->DonViTinh(id)",
+        "ChiTietTraHang(delivery_line_id)->ChiTietGiaoHang(id)",
+        "ChiTietTraHang(issue_line_id)->ChiTietPhieuXuat(id)",
+        "ChiTietTraHang(product_lot_id)->LoThanhPham(id)",
+        "ChiTietTraHang(request_id)->YeuCauTraHang(id)",
+        "ChiTietYeuCauNhapTP(plan_line_id)->ChiTietKeHoachSanXuat(id)",
+        "ChiTietYeuCauNhapTP(product_lot_id)->LoThanhPham(id)",
+        "ChiTietYeuCauNhapTP(request_id)->PhieuNhapKhoThanhPham(id)",
+        "ChiTietYeuCauXuatNL(demand_id)->NhuCauNguyenLieuKHSX(id)",
+        "ChiTietYeuCauXuatNL(material_id)->NguyenLieu(id)",
+        "ChiTietYeuCauXuatNL(request_id)->PhieuXuatKhoNguyenLieu(id)",
+        "ChiTietYeuCauXuatNL(unit_id)->DonViTinh(id)",
+        "DatGiuTon(balance_id)->TonKho(id)",
+        "DatGiuTon(demand_id)->NhuCauNguyenLieuKHSX(id)",
+        "DatGiuTon(issue_id)->PhieuXuatKho(id)",
+        "DatGiuTon(issue_line_id)->ChiTietPhieuXuat(id)",
+        "DeNghiDieuChinhTon(approver_id)->TaiKhoan(id)",
+        "DeNghiDieuChinhTon(proposer_id)->TaiKhoan(id)",
+        "DeNghiDieuChinhTon(stocktake_id)->BienBanKiemKe(id)",
+        "DeNghiDieuChinhTon(stocktake_line_id)->ChiTietKiemKe(id)",
+        "DeNghiDieuChinhTon(verification_id)->XuLyChenhLech(id)",
+        "DinhMuc(created_by_id)->TaiKhoan(id)",
+        "DinhMuc(product_id)->ThanhPham(id)",
+        "DinhMuc(source_bom_id)->DinhMuc(id)",
+        "DonHang(created_by_id)->TaiKhoan(id)",
+        "DonHang(customer_id)->KhachHang(id)",
+        "DonMuaNguyenLieu(approver_id)->TaiKhoan(id)",
+        "DonMuaNguyenLieu(created_by_id)->TaiKhoan(id)",
+        "DonMuaNguyenLieu(plan_id)->KeHoachSanXuat(id)",
+        "DonMuaNguyenLieu(supplier_id)->NhaCungCap(id)",
+        "DotGiaoHang(issue_id)->PhieuXuatKho(id)",
+        "DotGiaoHang(order_id)->DonHang(id)",
+        "DotGiaoNguyenLieu(created_by_id)->TaiKhoan(id)",
+        "DotGiaoNguyenLieu(purchase_id)->DonMuaNguyenLieu(id)",
+        "DotGiaoNguyenLieu(warehouse_id)->Kho(id)",
+        "DotTaiXuLy(created_by_id)->TaiKhoan(id)",
+        "DotTaiXuLy(disposition_id)->XuLyHangLoiTraVe(id)",
+        "DotTaiXuLy(location_id)->ViTriLuuKho(id)",
+        "DotTaiXuLy(material_lot_id)->LoNguyenLieu(id)",
+        "DotTaiXuLy(product_lot_id)->LoThanhPham(id)",
+        "DotTaiXuLy(warehouse_id)->Kho(id)",
+        "GiaBanThanhPham(created_by_id)->TaiKhoan(id)",
+        "GiaBanThanhPham(product_id)->ThanhPham(id)",
+        "GiaBanThanhPham(unit_id)->DonViTinh(id)",
+        "HeSoChiemCho(capacity_unit_id)->DonViTinh(id)",
+        "HeSoChiemCho(material_id)->NguyenLieu(id)",
+        "HeSoChiemCho(product_id)->ThanhPham(id)",
+        "IdempotencyRequest(account_id)->TaiKhoan(id)",
+        "KeHoachSanXuat(approver_id)->TaiKhoan(id)",
+        "KeHoachSanXuat(created_by_id)->TaiKhoan(id)",
+        "KeHoachSanXuat(order_id)->DonHang(id)",
+        "KetQuaKiemTraHangTra(created_by_id)->TaiKhoan(id)",
+        "KetQuaKiemTraHangTra(rework_batch_id)->DotTaiXuLy(id)",
+        "KetQuaKiemTraHangTra(source_id)->TiepNhanTra(id)",
+        "Kho(capacity_unit_id)->DonViTinh(id)",
+        "Kho(created_by_id)->TaiKhoan(id)",
+        "KhoaViTriKiemKe(location_id)->ViTriLuuKho(id)",
+        "KhoaViTriKiemKe(stocktake_id)->BienBanKiemKe(id)",
+        "LanDemKiemKe(counter_id)->TaiKhoan(id)",
+        "LanDemKiemKe(stocktake_id)->BienBanKiemKe(id)",
+        "LichNangLucXuong(product_id)->ThanhPham(id)",
+        "LichNangLucXuong(workshop_id)->XuongSanXuat(id)",
+        "LichSuBienDongTon(balance_id)->TonKho(id)",
+        "LichSuBienDongTon(issue_line_id)->ChiTietPhieuXuat(id)",
+        "LichSuBienDongTon(posting_id)->StockPosting(id)",
+        "LichSuBienDongTon(receipt_line_id)->ChiTietPhieuNhap(id)",
+        "LichSuBienDongTon(return_reception_line_id)->ChiTietTiepNhanTra(id)",
+        "LoNguyenLieu(created_by_id)->TaiKhoan(id)",
+        "LoNguyenLieu(material_id)->NguyenLieu(id)",
+        "LoThanhPham(created_by_id)->TaiKhoan(id)",
+        "LoThanhPham(packaging_version_id,product_id)->QuyCachDongGoi(id,product_id)",
+        "LoThanhPham(product_id)->ThanhPham(id)",
+        "NguyenLieu(base_unit_id)->DonViTinh(id)",
+        "NguyenLieu(created_by_id)->TaiKhoan(id)",
+        "NhuCauNguyenLieuKHSX(bom_line_id)->ChiTietDinhMuc(id)",
+        "NhuCauNguyenLieuKHSX(material_id)->NguyenLieu(id)",
+        "NhuCauNguyenLieuKHSX(plan_line_id)->ChiTietKeHoachSanXuat(id)",
+        "NhuCauNguyenLieuKHSX(unit_id)->DonViTinh(id)",
+        "PhamViKiemKe(location_id)->ViTriLuuKho(id)",
+        "PhamViKiemKe(stocktake_id)->BienBanKiemKe(id)",
+        "PhanBoLichSanXuat(calendar_id)->LichNangLucXuong(id)",
+        "PhanBoLichSanXuat(plan_line_id)->ChiTietKeHoachSanXuat(id)",
+        "PhanBoMuaChoNhuCau(demand_id)->NhuCauNguyenLieuKHSX(id)",
+        "PhanBoMuaChoNhuCau(purchase_line_id)->ChiTietDonMuaNguyenLieu(id)",
+        "PhanBoTonDuKien(demand_id)->NhuCauNguyenLieuKHSX(id)",
+        "PhanBoTonDuKien(warehouse_id)->Kho(id)",
+        "PhanCongCapNguyenLieu(assigned_by_id)->TaiKhoan(id)",
+        "PhanCongCapNguyenLieu(request_id)->PhieuXuatKhoNguyenLieu(id)",
+        "PhanCongCapNguyenLieu(staff_id)->TaiKhoan(id)",
+        "PhanCongCapNguyenLieu(warehouse_id)->Kho(id)",
+        "PhienDangNhap(account_id)->TaiKhoan(id)",
+        "PhieuChuyenViTri(created_by_id)->TaiKhoan(id)",
+        "PhieuChuyenViTri(source_location_id)->ViTriLuuKho(id)",
+        "PhieuChuyenViTri(warehouse_id)->Kho(id)",
+        "PhieuNhapKho(created_by_id)->TaiKhoan(id)",
+        "PhieuNhapKho(warehouse_id)->Kho(id)",
+        "PhieuNhapKhoThanhPham(created_by_id)->TaiKhoan(id)",
+        "PhieuNhapKhoThanhPham(plan_line_id)->ChiTietKeHoachSanXuat(id)",
+        "PhieuNhapKhoThanhPham(workshop_id)->XuongSanXuat(id)",
+        "PhieuXuatKho(created_by_id)->TaiKhoan(id)",
+        "PhieuXuatKho(material_request_id)->PhieuXuatKhoNguyenLieu(id)",
+        "PhieuXuatKho(order_id)->DonHang(id)",
+        "PhieuXuatKho(warehouse_id)->Kho(id)",
+        "PhieuXuatKhoNguyenLieu(created_by_id)->TaiKhoan(id)",
+        "PhieuXuatKhoNguyenLieu(plan_line_id)->ChiTietKeHoachSanXuat(id)",
+        "PhieuXuatKhoNguyenLieu(workshop_id)->XuongSanXuat(id)",
+        "QuyCachDongGoi(created_by_id)->TaiKhoan(id)",
+        "QuyCachDongGoi(product_id)->ThanhPham(id)",
+        "QuyCachDongGoi(unit_id)->DonViTinh(id)",
+        "SnapshotKiemKe(balance_id)->TonKho(id)",
+        "SnapshotKiemKe(location_id)->ViTriLuuKho(id)",
+        "SnapshotKiemKe(material_lot_id)->LoNguyenLieu(id)",
+        "SnapshotKiemKe(product_lot_id)->LoThanhPham(id)",
+        "SnapshotKiemKe(stocktake_id)->BienBanKiemKe(id)",
+        "StockPosting(adjustment_id)->DeNghiDieuChinhTon(id)",
+        "StockPosting(created_by_id)->TaiKhoan(id)",
+        "StockPosting(disposition_id)->XuLyHangLoiTraVe(id)",
+        "StockPosting(issue_id)->PhieuXuatKho(id)",
+        "StockPosting(receipt_id)->PhieuNhapKho(id)",
+        "StockPosting(return_reception_id)->TiepNhanTra(id)",
+        "StockPosting(stocktake_id)->BienBanKiemKe(id)",
+        "StockPosting(transfer_id)->PhieuChuyenViTri(id)",
+        "TaiKhoan(customer_id)->KhachHang(id)",
+        "TaiKhoan(role_id)->VaiTroQuyen(id)",
+        "TaiKhoan_Kho(account_id)->TaiKhoan(id)",
+        "TaiKhoan_Kho(warehouse_id)->Kho(id)",
+        "TaiKhoan_Xuong(account_id)->TaiKhoan(id)",
+        "TaiKhoan_Xuong(workshop_id)->XuongSanXuat(id)",
+        "ThanhPham(base_unit_id)->DonViTinh(id)",
+        "ThanhPham(created_by_id)->TaiKhoan(id)",
+        "ThanhVienKiemKe(account_id)->TaiKhoan(id)",
+        "ThanhVienKiemKe(stocktake_id)->BienBanKiemKe(id)",
+        "TiepNhanChuaDinhDanh(created_by_id)->TaiKhoan(id)",
+        "TiepNhanChuaDinhDanh(location_id)->ViTriLuuKho(id)",
+        "TiepNhanChuaDinhDanh(material_id)->NguyenLieu(id)",
+        "TiepNhanChuaDinhDanh(product_id)->ThanhPham(id)",
+        "TiepNhanChuaDinhDanh(resolved_by_id)->TaiKhoan(id)",
+        "TiepNhanChuaDinhDanh(resolved_return_reception_line_id)->ChiTietTiepNhanTra(id)",
+        "TiepNhanChuaDinhDanh(unit_id)->DonViTinh(id)",
+        "TiepNhanChuaDinhDanh(warehouse_id)->Kho(id)",
+        "TiepNhanTra(created_by_id)->TaiKhoan(id)",
+        "TiepNhanTra(request_id)->YeuCauTraHang(id)",
+        "TiepNhanTra(warehouse_id)->Kho(id)",
+        "TonKho(capacity_factor_id)->HeSoChiemCho(id)",
+        "TonKho(location_id)->ViTriLuuKho(id)",
+        "TonKho(material_lot_id)->LoNguyenLieu(id)",
+        "TonKho(product_lot_id)->LoThanhPham(id)",
+        "VaiTro_Quyen(permission_id)->Quyen(id)",
+        "VaiTro_Quyen(role_id)->VaiTroQuyen(id)",
+        "ViTriLuuKho(capacity_unit_id)->DonViTinh(id)",
+        "ViTriLuuKho(created_by_id)->TaiKhoan(id)",
+        "ViTriLuuKho(warehouse_id)->Kho(id)",
+        "ViTriNguyenLieuDuocPhep(location_id)->ViTriLuuKho(id)",
+        "ViTriNguyenLieuDuocPhep(material_id)->NguyenLieu(id)",
+        "XuLyChenhLech(stocktake_line_id)->ChiTietKiemKe(id)",
+        "XuLyChenhLech(verifier_id)->TaiKhoan(id)",
+        "XuLyHangLoiTraVe(approved_by_id)->TaiKhoan(id)",
+        "XuLyHangLoiTraVe(balance_id)->TonKho(id)",
+        "XuLyHangLoiTraVe(material_qc_line_id)->ChiTietQCNguyenLieu(id)",
+        "XuLyHangLoiTraVe(product_qc_line_id)->ChiTietQCThanhPham(id)",
+        "XuLyHangLoiTraVe(proposed_by_id)->TaiKhoan(id)",
+        "XuLyHangLoiTraVe(return_qc_line_id)->ChiTietQCHangTra(id)",
+        "YeuCauTraHang(created_by_id)->TaiKhoan(id)",
+        "YeuCauTraHang(customer_id)->KhachHang(id)",
+        "YeuCauTraHang(order_id)->DonHang(id)"
+    ],
+    "lineage": {
+        "202610160001_native_schema": [
+            "fdee10c0bf0e33b78ef5a5592ea545478539c44482563640f129aac887531034",
+            "7f2a0b9223cc2b1851092c3a6773cd2e57ef08c4ccec9a2dfb22e1f21fafdef1"
+        ],
+        "202610230001_product_description": [
+            "15f79e1fc55584880076f8754a595688fbc26f7eb6bb90176bde838a8beb7c18",
+            "f38dea32748e6f4d7b3674f46d8fba2654108e352a18ddabefbd46ab3db85efd"
+        ],
+        "202610230002_planning_material_overrides": [
+            "309efeac46507f9fe78c631a4032ca3b38612504f9ddffcf43156760e5755918",
+            "0e6f21e44249867ec26e4f1559e4c6b86713205e086546c027e6250abbfb2f2b"
+        ],
+        "202610260001_supplier_quotes_notes": [
+            "f95d1c69f1c83fac237c2fdfc131b9946aa701078138495d832421814220bd26",
+            "1bf767f324dc25bd78df17347ac8655d32c399fc35256efc5a9a0b4e0f54c46c"
+        ],
+        "202610280001_material_request_notes": [
+            "a1a35c9ca43af93f4c0e9415e1c3fec7d5d4d8d7fa03fd8bb021c82c96f5cdad",
+            "c8dcbbab6e614389dd073ea2ff388afbd3531a7a9562aa17345fd36c8047a247"
+        ],
+        "202610280002_material_staff_assignment": [
+            "2846987a988458de432a017316ef93ce62c612dc945babaf10689bccd2518134",
+            "6c30032006c26ee8f199743ff6ae1b5d317c9d98ade542039a35f38af34aa03e"
+        ],
+        "202610280003_material_location_rules": [
+            "01edac90fda03fc611d309c82907a379b458716abe7179b5aa30dee17f68f56e",
+            "08364046d74c304bd411298b678c565a204d3ffac095078a17e1cd97a8261a68"
+        ],
+        "202610280004_location_transfer": [
+            "2a0dd7f153fe58e8c2f05de4c1576a72f3f8fc51b192f3e880cfcfcb843d8974",
+            "dc0a999b9ed90b38309bc38d9b3d4e47a4a1e91cdcb5c7fcc80afb6f4e98b441"
+        ]
+    }
+}
