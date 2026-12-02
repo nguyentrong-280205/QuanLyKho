@@ -366,6 +366,7 @@ CREATE TABLE `LoThanhPham` (
   `manufactured_on` DATE NOT NULL,
   `expires_on` DATE NOT NULL,
   `first_received_at` DATETIME(3) NULL,
+  `defect_note` VARCHAR(500) NULL,
   `status` VARCHAR(40) NOT NULL DEFAULT 'ACTIVE',
   `version` BIGINT NOT NULL DEFAULT 0,
   `created_by_id` BIGINT NOT NULL,
@@ -464,6 +465,7 @@ CREATE TABLE `DonHang` (
   `currency` CHAR(3) NOT NULL DEFAULT 'VND',
   `total_amount` DECIMAL(20,0) NULL,
   `rounding_revision` VARCHAR(50) NULL,
+  `rejection_reason` VARCHAR(1000) NULL,
   `version` BIGINT NOT NULL DEFAULT 0,
   `created_by_id` BIGINT NOT NULL,
   `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -475,7 +477,7 @@ CREATE TABLE `DonHang` (
   CHECK (`currency`='VND'),
   CHECK (`total_amount` IS NULL OR `total_amount`>=0),
   CHECK (`customer_id` >= 0),
-  CHECK (`status` IN ('NHAP','XAC_NHAN','DANG_GIAO','DA_GIAO','HUY')),
+  CHECK (`status` IN ('NHAP','CHO_XAC_NHAN','XAC_NHAN','DANG_GIAO','DA_GIAO','HUY')),
   CHECK (`version` >= 0),
   CHECK (`created_by_id` >= 0)
 ) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;

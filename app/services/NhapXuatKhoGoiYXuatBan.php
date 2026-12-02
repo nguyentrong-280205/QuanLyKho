@@ -63,6 +63,7 @@ $suggestions = function ($c = GiaTri::Thieu, $req = GiaTri::Thieu) use (&$scope,
                     'unitId' => TuongThich::chuyen('String', [TuongThich::lay($unit, 'id')]),
                     'available' => TuongThich::goi($d, 'format', [$qty]),
                     'expiresOn' => TuongThich::lay($lot, 'expires_on'),
+                    'defectNote' => MoTaHangLoi::cho($c, 'PRODUCT', (string) TuongThich::lay($lot, 'id'), (string) $warehouseId, 'DAT'),
                 ]]);
             }
             TuongThich::goi($stockByProduct, 'set', [$productId, $available]);

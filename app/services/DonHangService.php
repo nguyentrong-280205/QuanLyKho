@@ -27,7 +27,11 @@ $profileDeliveryDetails = function ($row = GiaTri::Thieu) use (&$savedDeliveryVa
         'recipientPhone' => ($savedDeliveryValue)(TuongThich::lay($row, 'phone'), 32),
     ];
 };
-$createOrderService = function ($context = GiaTri::Thieu) use (&$fail, &$requireRow, &$repo, &$d, &$profileDeliveryDetails, &$earliestDueDate, &$validateDueDate, &$expectState, &$businessDate, &$expectVersion, &$policy, &$now) {
+$laNguoiXacNhan = static function ($principal): bool {
+    $quyen = TuongThich::lay($principal, 'permissions');
+    return is_iterable($quyen) && in_array('orders.confirm', is_array($quyen) ? $quyen : iterator_to_array($quyen, false), true);
+};
+$createOrderService = function ($context = GiaTri::Thieu) use (&$fail, &$requireRow, &$repo, &$d, &$profileDeliveryDetails, &$earliestDueDate, &$validateDueDate, &$expectState, &$businessDate, &$expectVersion, &$policy, &$now, &$laNguoiXacNhan) {
     $customer = function ($c = GiaTri::Thieu, $principal = GiaTri::Thieu) use (&$fail, &$requireRow, &$repo) {
         if (TuongThich::dung(!TuongThich::dung(TuongThich::lay($principal, 'customerId')))) {
             ($fail)(403, 'CUSTOMER_REQUIRED', 'Chức năng này yêu cầu tài khoản khách hàng.');
@@ -112,15 +116,22 @@ $createOrderService = function ($context = GiaTri::Thieu) use (&$fail, &$require
             ] : (object) [
                 'pricingStatus' => (TuongThich::dung((!TuongThich::bang(TuongThich::lay($row_3, 'total_amount'), null))) ? 'CONFIRMED' : 'UNAVAILABLE'),
             ])),
+            ...TuongThich::thuocTinh((TuongThich::dung(TuongThich::lay($row_3, 'rejection_reason')) ? (object) [
+                'rejectionReason' => TuongThich::lay($row_3, 'rejection_reason'),
+            ] : (object) [])),
+            'progress' => TienDoDonHang::cho($c_2, (string) TuongThich::lay($row_3, 'id'), (string) TuongThich::lay($row_3, 'status')),
             'lines' => $display,
         ];
     };
-    $list = function ($req = GiaTri::Thieu) use (&$context, &$customer, &$repo, &$result) {
-        return TuongThich::goi($context, 'read', [function ($c_3 = GiaTri::Thieu) use (&$customer, &$req, &$repo, &$result) {
-            ($customer)($c_3, TuongThich::lay($req, 'principal'));
+    $list = function ($req = GiaTri::Thieu) use (&$context, &$customer, &$repo, &$result, &$laNguoiXacNhan) {
+        return TuongThich::goi($context, 'read', [function ($c_3 = GiaTri::Thieu) use (&$customer, &$req, &$repo, &$result, &$laNguoiXacNhan) {
+            $xemTatCa = $laNguoiXacNhan(TuongThich::lay($req, 'principal'));
+            if (!$xemTatCa) {
+                ($customer)($c_3, TuongThich::lay($req, 'principal'));
+            }
             $page = (TuongThich::dung($_giaTri5 = TuongThich::lay(TuongThich::lay($req, 'query'), 'page')) ? $_giaTri5 : 1);
             $pageSize = (TuongThich::dung($_giaTri6 = TuongThich::lay(TuongThich::lay($req, 'query'), 'pageSize')) ? $_giaTri6 : 20);
-            $_giaTri7 = TuongThich::goi($repo, 'customerOrders', [$c_3, TuongThich::lay(TuongThich::lay($req, 'principal'), 'customerId'), (object) [
+            $_giaTri7 = TuongThich::goi($repo, 'customerOrders', [$c_3, $xemTatCa ? null : TuongThich::lay(TuongThich::lay($req, 'principal'), 'customerId'), (object) [
                 ...TuongThich::thuocTinh(TuongThich::lay($req, 'query')),
                 'page' => $page,
                 'pageSize' => $pageSize,
@@ -139,8 +150,13 @@ $createOrderService = function ($context = GiaTri::Thieu) use (&$fail, &$require
             ];
         }]);
     };
-    $read = function ($req_2 = GiaTri::Thieu) use (&$context, &$customer, &$result, &$requireRow, &$repo) {
-        return TuongThich::goi($context, 'read', [function ($c_4 = GiaTri::Thieu) use (&$customer, &$req_2, &$result, &$requireRow, &$repo) {
+    $read = function ($req_2 = GiaTri::Thieu) use (&$context, &$customer, &$result, &$requireRow, &$repo, &$laNguoiXacNhan) {
+        return TuongThich::goi($context, 'read', [function ($c_4 = GiaTri::Thieu) use (&$customer, &$req_2, &$result, &$requireRow, &$repo, &$laNguoiXacNhan) {
+            if ($laNguoiXacNhan(TuongThich::lay($req_2, 'principal'))) {
+                return ($result)($c_4, ($requireRow)(TuongThich::goi($repo, 'one', [$c_4, 'DonHang', (object) [
+                    'id' => TuongThich::lay(TuongThich::lay($req_2, 'params'), 'id'),
+                ]])));
+            }
             ($customer)($c_4, TuongThich::lay($req_2, 'principal'));
             return ($result)($c_4, ($requireRow)(TuongThich::goi($repo, 'one', [$c_4, 'DonHang', (object) [
                 'id' => TuongThich::lay(TuongThich::lay($req_2, 'params'), 'id'),
@@ -260,7 +276,7 @@ $createOrderService = function ($context = GiaTri::Thieu) use (&$fail, &$require
             TuongThich::goi($repo, 'update', [$c_7, 'DonHang', (object) [
                 'id' => TuongThich::lay($row_4, 'id'),
             ], (object) [
-                'status' => 'XAC_NHAN',
+                'status' => 'CHO_XAC_NHAN',
                 'total_amount' => TuongThich::goi($total_2, 'toString', []),
                 'rounding_revision' => TuongThich::lay($policy, 'revision'),
                 'version' => TuongThich::toan('+', TuongThich::lay($row_4, 'version'), 1),
@@ -273,12 +289,65 @@ $createOrderService = function ($context = GiaTri::Thieu) use (&$fail, &$require
             return ($result)($c_7, $after_2);
         }]);
     };
+    // Giám đốc xác nhận đơn khách đã đặt: CHO_XAC_NHAN -> XAC_NHAN. Khách không có quyền này.
+    $confirm = function ($req_6 = GiaTri::Thieu) use (&$context, &$repo, &$requireRow, &$expectVersion, &$expectState, &$now, &$result) {
+        return TuongThich::goi($context, 'write', [$req_6, 'orders.confirm', function ($c_8 = GiaTri::Thieu) use (&$req_6, &$repo, &$requireRow, &$expectVersion, &$expectState, &$now, &$result) {
+            $row_5 = ($requireRow)(TuongThich::goi($repo, 'one', [$c_8, 'DonHang', (object) [
+                'id' => TuongThich::lay(TuongThich::lay($req_6, 'params'), 'id'),
+            ], (object) [
+                'lock' => true,
+            ]]));
+            ($expectVersion)($row_5, TuongThich::lay(TuongThich::lay($req_6, 'body'), 'expectedVersion'));
+            ($expectState)($row_5, TuongThich::mang(['CHO_XAC_NHAN']));
+            TuongThich::goi($repo, 'update', [$c_8, 'DonHang', (object) [
+                'id' => TuongThich::lay($row_5, 'id'),
+            ], (object) [
+                'status' => 'XAC_NHAN',
+                'version' => TuongThich::toan('+', TuongThich::lay($row_5, 'version'), 1),
+                'updated_at' => ($now)(),
+            ]]);
+            $after_3 = TuongThich::goi($repo, 'one', [$c_8, 'DonHang', (object) [
+                'id' => TuongThich::lay($row_5, 'id'),
+            ]]);
+            TuongThich::goi($repo, 'audit', [$c_8, TuongThich::lay($req_6, 'principal'), 'orders.confirm', 'DonHang', TuongThich::lay($row_5, 'id'), $row_5, $after_3, TuongThich::lay($req_6, 'correlationId')]);
+            return ($result)($c_8, $after_3);
+        }]);
+    };
+    // Giám đốc từ chối đơn đang chờ xác nhận: CHO_XAC_NHAN -> HUY, lý do tùy chọn.
+    $reject = function ($req_7 = GiaTri::Thieu) use (&$context, &$repo, &$requireRow, &$expectVersion, &$expectState, &$now, &$result) {
+        return TuongThich::goi($context, 'write', [$req_7, 'orders.reject', function ($c_9 = GiaTri::Thieu) use (&$req_7, &$repo, &$requireRow, &$expectVersion, &$expectState, &$now, &$result) {
+            $lyDo = TuongThich::lay(TuongThich::lay($req_7, 'body'), 'reason');
+            $reason = is_string($lyDo) ? trim($lyDo) : '';
+            $row_6 = ($requireRow)(TuongThich::goi($repo, 'one', [$c_9, 'DonHang', (object) [
+                'id' => TuongThich::lay(TuongThich::lay($req_7, 'params'), 'id'),
+            ], (object) [
+                'lock' => true,
+            ]]));
+            ($expectVersion)($row_6, TuongThich::lay(TuongThich::lay($req_7, 'body'), 'expectedVersion'));
+            ($expectState)($row_6, TuongThich::mang(['CHO_XAC_NHAN']));
+            TuongThich::goi($repo, 'update', [$c_9, 'DonHang', (object) [
+                'id' => TuongThich::lay($row_6, 'id'),
+            ], (object) [
+                'status' => 'HUY',
+                'rejection_reason' => ($reason === '' ? null : $reason),
+                'version' => TuongThich::toan('+', TuongThich::lay($row_6, 'version'), 1),
+                'updated_at' => ($now)(),
+            ]]);
+            $after_4 = TuongThich::goi($repo, 'one', [$c_9, 'DonHang', (object) [
+                'id' => TuongThich::lay($row_6, 'id'),
+            ]]);
+            TuongThich::goi($repo, 'audit', [$c_9, TuongThich::lay($req_7, 'principal'), 'orders.reject', 'DonHang', TuongThich::lay($row_6, 'id'), $row_6, $after_4, TuongThich::lay($req_7, 'correlationId')]);
+            return ($result)($c_9, $after_4);
+        }]);
+    };
     return (object) [
         'list' => $list,
         'read' => $read,
         'deliveryDefaults' => $deliveryDefaults,
         'create' => $create,
         'submit' => $submit,
+        'confirm' => $confirm,
+        'reject' => $reject,
     ];
 };
 $repo = CacMoDun::lay('modules/orders/repository');

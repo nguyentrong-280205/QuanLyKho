@@ -107,6 +107,9 @@ $createInventoryService = function ($context = GiaTri::Thieu) use (&$repo, &$doc
             })(PhanCongXuatBan::danhSach($c_3, TuongThich::lay($row_4, 'id'))) : []),
             'expiresAt' => (TuongThich::dung(TuongThich::lay($row_4, 'expires_at')) ? TuongThich::toan('+', TuongThich::goi(TuongThich::chuyen('String', [TuongThich::lay($row_4, 'expires_at')]), 'replace', [' ', 'T']), 'Z') : null),
             'sourceId' => (TuongThich::dung(TuongThich::lay($row_4, 'order_id')) ? TuongThich::chuyen('String', [TuongThich::lay($row_4, 'order_id')]) : (TuongThich::dung(TuongThich::lay($row_4, 'material_request_id')) ? TuongThich::chuyen('String', [TuongThich::lay($row_4, 'material_request_id')]) : GiaTri::Thieu)),
+            ...(($family_4 === 'issues' && TuongThich::dung(TuongThich::lay($row_4, 'order_id'))) ? (static function (mixed $don): array {
+                return $don instanceof \stdClass ? ['sourceCode' => TuongThich::lay($don, 'code')] : [];
+            })(TuongThich::goi($repo, 'one', [$c_3, 'DonHang', (object) ['id' => TuongThich::lay($row_4, 'order_id')]])) : []),
             'lines' => TuongThich::goi(TuongThich::goi(CacMoDun::lay('shared/reference-names'), 'describeRows', [$c_3, TuongThich::goi(($lines)($c_3, $family_4, $row_4), 'map', [function ($l = GiaTri::Thieu) use (&$row_4) {
                 return (object) [
                     'id' => TuongThich::chuyen('String', [TuongThich::lay($l, 'id')]),
@@ -1099,7 +1102,7 @@ $createInventoryService = function ($context = GiaTri::Thieu) use (&$repo, &$doc
             $rows_2 = TuongThich::lay($_giaTri99, 'rows');
             $total_2 = TuongThich::lay($_giaTri99, 'total');
             return (object) [
-                'data' => TuongThich::goi(CacMoDun::lay('shared/reference-names'), 'describeRows', [$c_16, TuongThich::goi($rows_2, 'map', [function ($r_2 = GiaTri::Thieu) use (&$businessDate, &$d) {
+                'data' => TuongThich::goi(CacMoDun::lay('shared/reference-names'), 'describeRows', [$c_16, TuongThich::goi($rows_2, 'map', [function ($r_2 = GiaTri::Thieu) use (&$businessDate, &$d, &$c_16) {
                     return (object) [
                         'id' => TuongThich::chuyen('String', [TuongThich::lay($r_2, 'id')]),
                         'warehouseId' => TuongThich::chuyen('String', [TuongThich::lay($r_2, 'warehouse_id')]),
@@ -1116,6 +1119,7 @@ $createInventoryService = function ($context = GiaTri::Thieu) use (&$repo, &$doc
                         'reserved' => TuongThich::lay($r_2, 'active_reserved'),
                         'available' => (TuongThich::dung((TuongThich::dung($_giaTri101 = (TuongThich::dung($_giaTri102 = TuongThich::lay($r_2, 'eligible')) ? (TuongThich::bang(TuongThich::lay($r_2, 'quality_bucket'), 'DAT')) : $_giaTri102)) ? (TuongThich::dung($_giaTri103 = !TuongThich::dung(TuongThich::lay($r_2, 'expires_on'))) ? $_giaTri103 : TuongThich::toan('>=', TuongThich::lay($r_2, 'expires_on'), ($businessDate)())) : $_giaTri101)) ? TuongThich::goi($d, 'format', [TuongThich::toan('-', TuongThich::goi($d, 'parse', [TuongThich::lay($r_2, 'qty_on_hand')]), TuongThich::goi($d, 'parse', [TuongThich::lay($r_2, 'active_reserved')]))]) : '0.000000'),
                         'expiresOn' => TuongThich::lay($r_2, 'expires_on'),
+                        'defectNote' => MoTaHangLoi::cho($c_16, (TuongThich::dung(TuongThich::lay($r_2, 'material_lot_id')) ? 'MATERIAL' : 'PRODUCT'), (string) (TuongThich::dung($_l = TuongThich::lay($r_2, 'material_lot_id')) ? $_l : TuongThich::lay($r_2, 'product_lot_id')), (string) TuongThich::lay($r_2, 'warehouse_id'), (string) TuongThich::lay($r_2, 'quality_bucket')),
                         'version' => TuongThich::chuyen('String', [TuongThich::lay($r_2, 'version')]),
                     ];
                 }])]),

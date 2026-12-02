@@ -78,6 +78,20 @@ ob_start();
     </ul>
 </section>
 <?php endif ?>
+<?php if (!empty($pendingSaleOrders)): ?>
+<section class="wms-panel space-y-3 p-4">
+    <h2 class="wms-section-title">Đơn hàng chờ xuất kho</h2>
+    <p class="text-sm text-slate-600">Đơn đã được giám đốc xác nhận, kho cần lập phiếu xuất.</p>
+    <ul class="space-y-2">
+        <?php foreach ($pendingSaleOrders as $order): ?>
+            <li class="flex flex-wrap items-center justify-between gap-2">
+                <span><strong><?= $e($order->code) ?></strong> · <?php foreach ($order->lines ?? [] as $i => $line): ?><?= $i > 0 ? '; ' : '' ?><?= $e($line->productName) ?> × <?= $e(Kho\SoLuongHienThi::dinhDang((string) $line->quantityBase)) ?> <?= $e(mb_strtolower((string) $line->unitName)) ?><?php endforeach ?></span>
+                <a class="wms-button wms-button--primary" data-workflow-open href="<?= $workflowUrl(['op' => 'issues.allocate', 'sourceId' => $order->id]) ?>">Lập phiếu xuất</a>
+            </li>
+        <?php endforeach ?>
+    </ul>
+</section>
+<?php endif ?>
 <?php
 $filters = array_diff_key($filterFields, ['page' => true, 'pageSize' => true]);
 if (isset($filters['status'])) {
@@ -167,7 +181,12 @@ if (isset($filters['status'])) {
                     <?php $assignment = $requestAssignments[(string) ($row->id ?? '')] ?? null; ?>
                     <tr class="responsive-record hover:bg-slate-50/60">
                         <?php foreach ($columns as $index => $column): ?>
-                            <?php $value = $row->{$column} ?? null; ?>
+                            <?php $value = $row->{$column} ?? null;
+                            if ($column === 'lotSummary') {
+                                // Lô đã chọn xuất: mã lô × số lượng (đơn vị) — hiện ngay trên danh sách phiếu.
+                                $value = implode('; ', array_map(static fn ($l): string => ($l->lotCode ?? '#' . ($l->lotId ?? '')) . ' × '
+                                    . Kho\SoLuongHienThi::dinhDang((string) ($l->quantity ?? $l->quantityBase ?? '')) . ' ' . mb_strtolower((string) ($l->unitName ?? '')), $row->lines ?? [])) ?: null;
+                            } ?>
                             <td data-label="<?= $e($heading($column)) ?>" class="<?= $index === 0 ? 'responsive-key font-semibold' : '' ?>"><?php if (in_array($column, ['status', 'materialStatus'], true)): ?>
                                 <?php if ($column === 'status' && $selection === 'materialRequests.list') $value = $row->receiptStatus ?? $value; ?>
                                 <span class="orders-badge <?= $e(match ($value) {

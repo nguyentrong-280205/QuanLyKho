@@ -24,8 +24,22 @@ $totalAmount = $draft ? ($detail->estimatedTotalAmount ?? null) : ($detail->tota
     </div>
 </section>
 <dl class="orders-delivery-summary">
-    <?php foreach (['dueDate' => 'Ngày giao', 'recipient' => 'Người nhận', 'recipientPhone' => 'Điện thoại nhận hàng', 'deliveryAddress' => 'Địa chỉ giao hàng'] as $key => $label): ?>
+    <?php foreach (['dueDate' => 'Ngày giao', 'recipient' => 'Người nhận', 'recipientPhone' => 'Điện thoại nhận hàng', 'deliveryAddress' => 'Địa chỉ giao hàng', 'progress' => 'Tiến độ xử lý', 'rejectionReason' => 'Lý do từ chối'] as $key => $label): ?>
+        <?php if ($key === 'rejectionReason' && empty($detail->rejectionReason)) continue;
+        if ($key === 'progress' && empty($detail->progress)) continue; ?>
         <div><dt><?= $e($label) ?></dt><dd><?= $e($detail->{$key} ?? '—') ?></dd></div>
     <?php endforeach ?>
 </dl>
-<div class="wms-dialog-footer"><a class="wms-button" href="<?= $return ?>">Đóng</a></div>
+<?php
+// Nút sang bước xác nhận: từ khi xem trước (op=confirm/submit) hoặc xem chi tiết đơn đang chờ/nháp.
+$buocTiep = null;
+if ($detail->status === 'CHO_XAC_NHAN' && in_array('orders.confirm', $principal->permissions, true)) {
+    $buocTiep = ['orders.confirm', 'Xác nhận đơn'];
+} elseif ($detail->status === 'NHAP' && in_array('orders.submit', $principal->permissions, true)) {
+    $buocTiep = ['orders.submit', 'Đặt hàng'];
+}
+?>
+<div class="wms-dialog-footer">
+    <a class="wms-button" href="<?= $return ?>"><?= $xemTruoc ? 'Hủy' : 'Đóng' ?></a>
+    <?php if ($buocTiep !== null): ?><a class="wms-button wms-button--primary" id="buoc-xac-nhan-<?= $e($detail->id) ?>" href="<?= $open($buocTiep[0], ['id' => $detail->id, 'buoc' => 'xacnhan']) ?>"><?= $e($buocTiep[1]) ?></a><?php endif ?>
+</div>

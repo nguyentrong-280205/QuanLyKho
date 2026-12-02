@@ -10,8 +10,13 @@ $customerOrders = function ($c = GiaTri::Thieu, $customerId = GiaTri::Thieu, $_g
     $pageSize = (($_giaTri5 = TuongThich::lay($_giaTri3, 'pageSize')) === GiaTri::Thieu ? 20 : $_giaTri5);
     $q = (($_giaTri6 = TuongThich::lay($_giaTri3, 'q')) === GiaTri::Thieu ? '' : $_giaTri6);
     $status = TuongThich::lay($_giaTri3, 'status');
-    $params = TuongThich::mang([$customerId]);
-    $clauses = TuongThich::mang(['customer_id=?']);
+    // customerId rỗng = giám đốc xem toàn bộ đơn để xác nhận.
+    $params = TuongThich::mang([]);
+    $clauses = TuongThich::mang(['1=1']);
+    if (TuongThich::dung($customerId)) {
+        TuongThich::goi($clauses, 'push', ['customer_id=?']);
+        TuongThich::goi($params, 'push', [$customerId]);
+    }
     if (TuongThich::dung($q)) {
         TuongThich::goi($clauses, 'push', ['UPPER(code) LIKE ? ESCAPE N\'~\'']);
         TuongThich::goi($params, 'push', [TuongThich::goi(CacMoDun::lay('shared/sql-pattern'), 'contains', [TuongThich::goi($q, 'toUpperCase', [])])]);

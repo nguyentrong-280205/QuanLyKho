@@ -238,6 +238,15 @@ final class QuyTrinhController
             $contextId = $params['id'] ?? null;
             $pendingOrders = $isPrimary && $pagePath === 'production-plans' && isset($allowed['plans.create'])
                 ? DonHangChoLapKeHoach::danhSach() : [];
+            // Đơn đã được giám đốc xác nhận, kho chưa xuất đủ: hiện ngay trên trang Xuất kho thành phẩm (không phải mở form mới thấy).
+            $pendingSaleOrders = [];
+            if ($isPrimary && $pagePath === 'finished-goods/issues' && isset($allowed['issues.allocate']) && $selection === 'issues.list') {
+                foreach ($ops->doc('/lookups/allocation-sources', [], $request, $principal)->data as $source) {
+                    if (($source->family ?? '') === 'ISSUE' && ($source->kind ?? '') === 'SALE') {
+                        $pendingSaleOrders[] = $source;
+                    }
+                }
+            }
             $references = new ThamChieuYeuCauGiaoDien($ops, $request, $principal);
             $purpose = $resource['endpoint'] === '/product-requests' ? 'PRODUCT' : 'MATERIAL';
             $requestAssignments = in_array($selection, ['materialRequests.list', 'productRequests.list'], true) && $rows !== null
@@ -260,7 +269,7 @@ final class QuyTrinhController
             }
             return GiaoDienController::hienThi('workflows/danh_sach', $context + compact(
                 'selection', 'query', 'filterFields', 'paramFields', 'rows', 'meta', 'detail', 'isPrimary',
-                'message', 'contextId', 'params', 'label', 'inbox', 'pendingOrders', 'materialRequestReference', 'requestAssignments', 'issueQueue', 'issueSource',
+                'message', 'contextId', 'params', 'label', 'inbox', 'pendingOrders', 'pendingSaleOrders', 'materialRequestReference', 'requestAssignments', 'issueQueue', 'issueSource',
                 'names', 'locationOverview', 'productRequestReminders',
             ), $status);
         }
@@ -456,6 +465,9 @@ final class QuyTrinhController
         }
         if (in_array($selection, ['issues.allocate', 'issues.updateAllocation'], true)) {
             $editing = $selection === 'issues.updateAllocation';
+            if (!$editing && $request->method !== 'POST' && self::text($request->query['sourceId'] ?? null) !== '') {
+                $values['sourceId'] = self::text($request->query['sourceId']);
+            }
             if ($editing && $request->method !== 'POST' && $record !== null) {
                 $values['sourceId'] ??= $record->sourceId ?? null;
                 $values['warehouseId'] ??= $record->warehouseId ?? null;
@@ -589,6 +601,16 @@ final class QuyTrinhController
         $units = $ops->doc('/lookups/units', [], $request, $principal)->data;
         $sourceId = self::text($values['sourceId'] ?? null);
         $warehouseId = self::text($values['warehouseId'] ?? null);
+        // Thành phẩm xuất từ kho thành phẩm: mặc định kho xuất là kho thành phẩm (vẫn đổi được, ví dụ sang kho hàng lỗi).
+        if ($warehouseId === '' && $record === null && $sourceId !== '') {
+            foreach ($warehouses as $kho) {
+                if (($kho->type ?? '') === 'FINISHED') {
+                    $warehouseId = (string) $kho->id;
+                    $values['warehouseId'] = $warehouseId;
+                    break;
+                }
+            }
+        }
         $source = $sources[$sourceId] ?? null;
         $preview = $previewError = null;
         $balances = [];

@@ -232,8 +232,22 @@ document.addEventListener('click', (event) => {
     if (remove) remove.closest('[data-row]').remove();
 });
 
+/* Hiện đầy đủ nội dung lựa chọn đang chọn (ô chọn chật nên chữ dài bị cắt): đặt dưới ô chọn, tự xuống dòng. */
+function showFullOption(select) {
+    const box = select.closest('label')?.querySelector('[data-full-text]');
+    if (!box) return;
+    const option = select.selectedOptions?.[0];
+    box.textContent = option?.value ? option.textContent.trim().replace(/\s+/g, ' ') : '';
+    box.hidden = box.textContent === '';
+}
+
 document.addEventListener('change', (event) => {
     const select = event.target;
+    if (select.matches?.('select[data-auto-submit]')) {
+        select.form?.requestSubmit();
+        return;
+    }
+    if (select.matches?.('select[data-show-full]')) showFullOption(select);
     if (select.matches('[data-material-request-picker]')) {
         const dialog = select.closest('dialog') ?? document;
         const form = dialog.querySelector('[data-material-request-form]');

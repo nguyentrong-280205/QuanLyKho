@@ -69,7 +69,7 @@ final class HopDongBieuMau
         'recipientPhone' => 'Điện thoại nhận hàng', 'type' => 'Loại kho', 'username' => 'Tên đăng nhập',
         'password' => 'Mật khẩu', 'locationName' => 'Vị trí', 'unitName' => 'Đơn vị', 'lotCode' => 'Mã lô',
         'warehouseName' => 'Kho', 'itemName' => 'Mặt hàng', 'createdAt' => 'Thời điểm tạo',
-        'quantityDispatchedBase' => 'Đã xuất', 'sequence' => 'Vòng đếm',
+        'quantityDispatchedBase' => 'Đã xuất', 'sequence' => 'Vòng đếm', 'lotSummary' => 'Lô xuất', 'progress' => 'Tiến độ xử lý',
     ];
 
     public function label(string $key): string

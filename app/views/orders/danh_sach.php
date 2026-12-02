@@ -2,7 +2,7 @@
 $ordersUrl = static fn (array $params = []): string => $url('orders' . ($params ? '?' . http_build_query($params) : ''));
 $open = static fn (string $op, array $extra = []): string => $ordersUrl(['op' => $op] + $extra + $query);
 $money = static fn ($amount): string => Kho\SoLuongHienThi::dinhDang((string) $amount);
-$statuses = ['NHAP' => 'Nháp', 'XAC_NHAN' => 'Đã xác nhận', 'DANG_GIAO' => 'Đang giao', 'DA_GIAO' => 'Đã giao', 'HUY' => 'Đã hủy'];
+$statuses = ['NHAP' => 'Nháp', 'CHO_XAC_NHAN' => 'Chờ xác nhận', 'XAC_NHAN' => 'Đã xác nhận', 'DANG_GIAO' => 'Đang giao', 'DA_GIAO' => 'Đã giao', 'HUY' => 'Bị từ chối'];
 $badge = static function (string $status) use ($e, $statuses): void {
     $tone = match ($status) {'XAC_NHAN', 'DA_XAC_NHAN', 'DANG_GIAO' => 'info', 'DA_GIAO', 'HOAN_THANH' => 'success', 'HUY' => 'danger', default => 'neutral'};
     ?><span class="orders-badge orders-<?= $e($tone) ?>"><?= $e($statuses[$status] ?? $status) ?></span><?php
@@ -18,6 +18,7 @@ $icon = static function (string $key): string {
 };
 $canCreate = in_array('orders.create', $principal->permissions, true);
 $canSubmit = in_array('orders.submit', $principal->permissions, true);
+$canConfirm = in_array('orders.confirm', $principal->permissions, true);
 $page = (int) $result->meta->page;
 $total = (int) $result->meta->total;
 ob_start();
@@ -46,7 +47,7 @@ ob_start();
         <div class="overflow-x-auto">
             <table class="wms-table responsive-records" role="table" aria-label="Đơn hàng">
                 <thead role="rowgroup"><tr role="row">
-                    <?php foreach (['Mã hồ sơ', 'Ngày giao', 'Người nhận', 'Trạng thái', 'Tổng tiền VND', 'Thao tác'] as $label): ?><th scope="col" role="columnheader"><?= $e($label) ?></th><?php endforeach ?>
+                    <?php foreach (['Mã hồ sơ', 'Ngày giao', 'Người nhận', 'Trạng thái', 'Tiến độ xử lý', 'Tổng tiền VND', 'Thao tác'] as $label): ?><th scope="col" role="columnheader"><?= $e($label) ?></th><?php endforeach ?>
                 </tr></thead>
                 <tbody role="rowgroup">
                     <?php if ($result->data === []): ?><tr role="row"><td role="cell" colspan="6" class="wms-table-message"><?= isset($query['q']) || isset($query['status']) ? 'Không có bản ghi phù hợp với bộ lọc.' : 'Chưa có bản ghi.' ?></td></tr><?php endif ?>
@@ -57,6 +58,7 @@ ob_start();
                         <td role="cell" data-label="Ngày giao"><?= $e($row->dueDate) ?></td>
                         <td role="cell" data-label="Người nhận"><?= $e($row->recipient) ?></td>
                         <td role="cell" data-label="Trạng thái"><?php $badge($row->status); ?></td>
+                        <td role="cell" data-label="Tiến độ xử lý" class="text-sm"><?= $e($row->progress ?? '—') ?></td>
                         <td role="cell" data-label="Tổng tiền VND" class="wms-table-number">
                             <?php if ($amount === null): ?><span class="text-xs text-slate-500"><?= $draft ? 'Chưa đủ giá' : 'Chưa chốt' ?></span>
                             <?php else: ?><span class="font-semibold tabular-nums"><?= $e($money($amount)) ?></span>
@@ -68,7 +70,8 @@ ob_start();
                                 <a class="wms-button orders-action orders-secondary" id="chi-tiet-<?= $e($row->id) ?>" href="<?= $open('orders.read', ['id' => $row->id]) ?>"><?= $icon('eye') ?>Chi tiết</a>
                                 <?php if ($draft && $canCreate): ?><a class="wms-button orders-action orders-danger" id="xoa-<?= $e($row->id) ?>" href="<?= $open('orders.deleteDraft', ['id' => $row->id]) ?>"><?= $icon('trash') ?>Xóa</a>
                                 <?php else: ?><button type="button" class="wms-button orders-action orders-danger" disabled title="Chỉ được xóa bản nháp và phải có quyền tạo đơn."><?= $icon('trash') ?>Xóa</button><?php endif ?>
-                                <?php if ($draft && $canSubmit): ?><a class="wms-button wms-button--primary orders-action" id="xac-nhan-<?= $e($row->id) ?>" href="<?= $open('orders.submit', ['id' => $row->id]) ?>"><?= $icon('check') ?>Xác nhận đơn</a><?php endif ?>
+                                <?php if ($draft && $canSubmit): ?><a class="wms-button wms-button--primary orders-action" id="xac-nhan-<?= $e($row->id) ?>" href="<?= $open('orders.submit', ['id' => $row->id]) ?>"><?= $icon('check') ?>Đặt hàng</a><?php endif ?>
+                                <?php if ($row->status === 'CHO_XAC_NHAN' && $canConfirm): ?><a class="wms-button wms-button--primary orders-action" id="duyet-<?= $e($row->id) ?>" href="<?= $open('orders.confirm', ['id' => $row->id]) ?>"><?= $icon('check') ?>Xác nhận đơn</a><?php endif ?>
                             </div>
                         </td>
                     </tr>

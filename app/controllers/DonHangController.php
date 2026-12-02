@@ -16,7 +16,7 @@ $createOrderController = function ($service = GiaTri::Thieu) use (&$requestConte
         TuongThich::goi($res_2, 'set', ['Cache-Control', 'no-store']);
         TuongThich::goi($res_2, 'json', [TuongThich::goi($service, 'deliveryDefaults', [($requestContext)($req_2, $res_2)])]);
     });
-    foreach (TuongThich::lap(TuongThich::mang(['create', 'submit'])) as $_giaTri2) {
+    foreach (TuongThich::lap(TuongThich::mang(['create', 'submit', 'confirm', 'reject'])) as $_giaTri2) {
         $action_2 = $_giaTri2;
         TuongThich::gan($handlers, TuongThich::toan('+', 'orders.', $action_2), function ($req_3 = GiaTri::Thieu, $res_3 = GiaTri::Thieu) use (&$service, $action_2, &$requestContext) {
             $r = TuongThich::goi($service, $action_2, [($requestContext)($req_3, $res_3)]);

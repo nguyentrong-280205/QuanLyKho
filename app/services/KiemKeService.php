@@ -751,16 +751,32 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
                 $lot = ($requireRow)(TuongThich::goi($repo, 'one', [$c_11, (TuongThich::dung((TuongThich::bang($kind, 'MATERIAL'))) ? 'LoNguyenLieu' : 'LoThanhPham'), (object) [
                     'id' => (TuongThich::dung($_giaTri58 = TuongThich::lay($line_2, 'material_lot_id')) ? $_giaTri58 : TuongThich::lay($line_2, 'product_lot_id')),
                 ]]));
-                $balance_2 = (TuongThich::dung(TuongThich::lay($line_2, 'balance_id')) ? ($requireRow)(TuongThich::goi($repo, 'one', [$c_11, 'TonKho', (object) [
-                    'id' => TuongThich::lay($line_2, 'balance_id'),
-                ], (object) [
-                    'lock' => true,
-                ]])) : TuongThich::goi($stock, 'balance', [$c_11, $warehouse_4, $loc, $kind, $lot, TuongThich::lay($line_2, 'quality_bucket')]));
-                if (TuongThich::dung((!TuongThich::bang(TuongThich::goi($d, 'parse', [TuongThich::lay($balance_2, 'qty_on_hand')]), TuongThich::goi($d, 'parse', [TuongThich::lay($line_2, 'qty_system')]))))) {
-                    ($fail)(409, 'SNAPSHOT_STALE', 'Tồn đã thay đổi so với snapshot.');
+                // Hàng lỗi phát hiện khi kiểm kê ở kho không phải kho hàng lỗi: ghi nhận vào kho hàng lỗi (CONTROLLED).
+                $khoLoi = null;
+                $viTriLoi = null;
+                if ((string) TuongThich::lay($line_2, 'quality_bucket') === 'FAILED'
+                    && (string) TuongThich::lay($warehouse_4, 'type') !== 'CONTROLLED'
+                    && TuongThich::dung(TuongThich::toan('>', TuongThich::goi($d, 'parse', [TuongThich::lay($proposal, 'qty_signed'), 6, 20, true]), SoNguyenLon::tao('0')))) {
+                    $khoLoi = TuongThich::goi($repo, 'one', [$c_11, 'Kho', (object) ['type' => 'CONTROLLED', 'status' => 'ACTIVE']]);
+                    $viTriLoi = $khoLoi instanceof \stdClass
+                        ? TuongThich::goi($repo, 'one', [$c_11, 'ViTriLuuKho', (object) ['warehouse_id' => TuongThich::lay($khoLoi, 'id'), 'status' => 'ACTIVE'], (object) ['lock' => true]])
+                        : null;
                 }
-                if (TuongThich::dung(TuongThich::toan('<', TuongThich::goi($d, 'parse', [TuongThich::lay($line_2, 'qty_counted')]), TuongThich::goi($d, 'parse', [TuongThich::lay($balance_2, 'qty_reserved')])))) {
-                    ($fail)(409, 'RESERVED_EXCEEDS_COUNT', 'Quản lý kho cần giải phóng reservation chưa xuất trước khi phê duyệt lại.');
+                $sangKhoLoi = $khoLoi instanceof \stdClass && $viTriLoi instanceof \stdClass;
+                if ($sangKhoLoi) {
+                    $balance_2 = TuongThich::goi($stock, 'balance', [$c_11, $khoLoi, $viTriLoi, $kind, $lot, 'FAILED']);
+                } else {
+                    $balance_2 = (TuongThich::dung(TuongThich::lay($line_2, 'balance_id')) ? ($requireRow)(TuongThich::goi($repo, 'one', [$c_11, 'TonKho', (object) [
+                        'id' => TuongThich::lay($line_2, 'balance_id'),
+                    ], (object) [
+                        'lock' => true,
+                    ]])) : TuongThich::goi($stock, 'balance', [$c_11, $warehouse_4, $loc, $kind, $lot, TuongThich::lay($line_2, 'quality_bucket')]));
+                    if (TuongThich::dung((!TuongThich::bang(TuongThich::goi($d, 'parse', [TuongThich::lay($balance_2, 'qty_on_hand')]), TuongThich::goi($d, 'parse', [TuongThich::lay($line_2, 'qty_system')]))))) {
+                        ($fail)(409, 'SNAPSHOT_STALE', 'Tồn đã thay đổi so với snapshot.');
+                    }
+                    if (TuongThich::dung(TuongThich::toan('<', TuongThich::goi($d, 'parse', [TuongThich::lay($line_2, 'qty_counted')]), TuongThich::goi($d, 'parse', [TuongThich::lay($balance_2, 'qty_reserved')])))) {
+                        ($fail)(409, 'RESERVED_EXCEEDS_COUNT', 'Quản lý kho cần giải phóng reservation chưa xuất trước khi phê duyệt lại.');
+                    }
                 }
                 $postingId = TuongThich::goi($repo, 'insert', [$c_11, 'StockPosting', (object) [
                     'adjustment_id' => TuongThich::lay($proposal, 'id'),
@@ -770,9 +786,9 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
                     'postingId' => $postingId,
                     'balance' => $balance_2,
                     'delta' => TuongThich::goi($d, 'parse', [TuongThich::lay($proposal, 'qty_signed'), 6, 20, true]),
-                    'reason' => TuongThich::toan('+', 'Điều chỉnh kiểm kê đã được phê duyệt: ', (TuongThich::dung($_giaTri59 = TuongThich::lay($b_7, 'reason')) ? $_giaTri59 : 'Theo hồ sơ xác minh')),
+                    'reason' => TuongThich::toan('+', ($sangKhoLoi ? 'Hàng lỗi phát hiện khi kiểm kê, chuyển về kho hàng lỗi: ' : 'Điều chỉnh kiểm kê đã được phê duyệt: '), (TuongThich::dung($_giaTri59 = TuongThich::lay($b_7, 'reason')) ? $_giaTri59 : 'Theo hồ sơ xác minh')),
                 ]]);
-                TuongThich::goi($stock, 'capacity', [$c_11, $warehouse_4, TuongThich::mang([TuongThich::chuyen('String', [TuongThich::lay($loc, 'id')])])]);
+                TuongThich::goi($stock, 'capacity', [$c_11, ($sangKhoLoi ? $khoLoi : $warehouse_4), TuongThich::mang([TuongThich::chuyen('String', [TuongThich::lay(($sangKhoLoi ? $viTriLoi : $loc), 'id')])])]);
             }
             TuongThich::goi($repo, 'update', [$c_11, 'DeNghiDieuChinhTon', (object) [
                 'id' => TuongThich::lay($proposal, 'id'),

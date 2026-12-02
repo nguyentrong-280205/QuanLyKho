@@ -44,6 +44,11 @@ if ($recordId !== null) {
                 preg_match('/^(confirm|submit|post-|execute|resolve|cutoff|decision)/', $action['name']) === 1 => 'primary',
                 default => 'secondary',
             };
+            // Thao tác cần xem nội dung trước (reviewFirst): ở danh sách chỉ mở chi tiết; nút xác nhận/từ chối nằm trong chi tiết.
+            if (!$showDetail && !empty($action['reviewFirst']) && $readId !== null) {
+                $buttons[] = [$readId, $action['label'], $tone, []];
+                continue;
+            }
             $buttons[] = [$operationId, $action['label'], $tone, array_intersect_key($action, ['decision' => true])];
         }
     }

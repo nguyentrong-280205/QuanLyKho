@@ -3368,7 +3368,8 @@
         "description": "Kiểm quyền/scope, state và version theo SRS; không tự bỏ điều kiện nguồn. NT07: lấy customer_id từ account hiện hành, kiểm action/state và order.customer_id; nhiều account cùng KH có cùng boundary dữ liệu khách, khác KH bị403/404. Không chỉ lọc created_by, không tin ID khách trong body/query.",
         "x-uc": "UC11",
         "x-permissions": [
-          "orders.read"
+          "orders.read",
+          "orders.confirm"
         ],
         "x-draft": true,
         "parameters": [
@@ -3605,7 +3606,8 @@
         "description": "Kiểm quyền/scope, state và version theo SRS; không tự bỏ điều kiện nguồn. NT07: lấy customer_id từ account hiện hành, kiểm action/state và order.customer_id; nhiều account cùng KH có cùng boundary dữ liệu khách, khác KH bị403/404. Không chỉ lọc created_by, không tin ID khách trong body/query.",
         "x-uc": "UC11",
         "x-permissions": [
-          "orders.read"
+          "orders.read",
+          "orders.confirm"
         ],
         "x-draft": true,
         "parameters": [
@@ -3760,7 +3762,7 @@
     "/orders/{id}/submit": {
       "post": {
         "operationId": "orders.submit",
-        "summary": "orders.submit — UC11",
+        "summary": "orders.submit — UC11 (khách đặt hàng, đơn chuyển CHO_XAC_NHAN)",
         "tags": [
           "UC11"
         ],
@@ -16942,6 +16944,204 @@
           }
         }
       }
+    },
+    "/orders/{id}/confirm": {
+      "post": {
+        "operationId": "orders.confirm",
+        "summary": "orders.confirm — UC11 (giám đốc xác nhận đơn khách đặt)",
+        "tags": [
+          "UC11"
+        ],
+        "description": "Giám đốc xác nhận đơn hàng khách đã đặt: CHO_XAC_NHAN → XAC_NHAN. Khách hàng chỉ đặt đơn và theo dõi trạng thái, không có quyền này. Kiểm quyền orders.confirm, state và version; ghi audit.",
+        "x-uc": "UC11",
+        "x-permissions": [
+          "orders.confirm"
+        ],
+        "x-draft": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$",
+              "example": "42"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công; response chỉ sau commit, ID/quantity serialize chuỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Session-Idle-Expires-At": {
+                "description": "Thời hạn idle UTC hiện hành nếu request đã được xác thực; không gia hạn hard timeout.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommandInput"
+              }
+            }
+          }
+        },
+        "x-fs-policy-revision": "FS-20261015"
+      }
+    },
+    "/orders/{id}/reject": {
+      "post": {
+        "operationId": "orders.reject",
+        "summary": "orders.reject — UC11 (giám đốc từ chối đơn khách đặt)",
+        "tags": [
+          "UC11"
+        ],
+        "description": "Giám đốc từ chối đơn đang chờ xác nhận: CHO_XAC_NHAN → HUY. reason là tùy chọn (tối đa 1000 ký tự); nếu có thì lưu ở rejection_reason và khách xem được. Kiểm quyền orders.confirm, state, version; ghi audit.",
+        "x-uc": "UC11",
+        "x-permissions": [
+          "orders.confirm"
+        ],
+        "x-draft": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$",
+              "example": "42"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công; response chỉ sau commit, ID/quantity serialize chuỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Session-Idle-Expires-At": {
+                "description": "Thời hạn idle UTC hiện hành nếu request đã được xác thực; không gia hạn hard timeout.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommandInput"
+              }
+            }
+          }
+        },
+        "x-fs-policy-revision": "FS-20261015"
+      }
     }
   },
   "components": {
@@ -21123,6 +21323,14 @@
           },
           "code": {
             "type": "string"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "progress": {
+            "type": "string",
+            "nullable": true
           }
         },
         "description": "VND chính xác dạng chuỗi. Đơn NHAP hiển thị estimatedUnitPrice/estimatedAmount/estimatedTotalAmount từ giá hiệu lực, không ghi snapshot. Xác nhận chốt unitPrice/amount/totalAmount theo giá hiệu lực lúc submit, HALF_UP từng dòng theo FS01; không làm tròn trung gian. Đơn đã xác nhận chỉ trả giá đã lưu, không định giá lại. customerId quyết định phạm vi truy cập."

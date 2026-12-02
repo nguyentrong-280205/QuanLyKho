@@ -52,7 +52,7 @@ BEGIN
       {"role":"customer","rights":["orders.create","orders.read","orders.submit","returnRequests.create"]},
       {"role":"planner","rights":["plans.create","plans.read"]},
       {"role":"purchasing","rights":["purchases.create","purchases.read","purchases.submit"]},
-      {"role":"board","rights":["plans.decide","reports.read","adjustments.decide","purchases.decide","dispositions.decide"]},
+      {"role":"board","rights":["orders.confirm","plans.decide","reports.read","adjustments.decide","purchases.decide","dispositions.decide"]},
       {"role":"warehouse","rights":["reports.read","inventory.search","variances.verify","materials.read","materials.write","dispositions.create","dispositions.execute","warehouses.read","warehouses.write","productLots.read","productLots.write","products.read","products.write","materialLots.read","materialLots.write","receipts.read","receipts.allocate","receipts.confirmAllocation","issues.read","issues.allocate","issues.confirmAllocation","reservations.read","reservations.release","reservations.renew","stocktakes.create","stocktakes.cancel","stocktakes.renew","reports.configureAlerts","unknownReturns.resolve"]},
       {"role":"staff","rights":["inventory.search","issues.postSale","issues.postMaterial","receipts.postProduct","receipts.postReturn","receipts.postMaterial","deliveries.confirm","returnReceptions.post"]},
       {"role":"qc","rights":["productQc.read","productQc.write","returnQc.read","returnQc.write","materialQc.read","materialQc.write"]},

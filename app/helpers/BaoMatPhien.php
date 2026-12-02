@@ -33,6 +33,16 @@ final class BaoMatPhien
         'nguyentrong' => 'STAFF_20261028_nguyentrong',
         'vuthinh' => 'STAFF_20261028_vuthinh',
         'truongthinh' => 'STAFF_20261028_truongthinh',
+        'demo.customer' => 'PHP_DEMO_customer',
+        'demo.planner' => 'PHP_DEMO_planner',
+        'demo.purchasing' => 'PHP_DEMO_purchasing',
+        'demo.board' => 'PHP_DEMO_board',
+        'demo.warehouse' => 'PHP_DEMO_warehouse',
+        'demo.staff' => 'PHP_DEMO_staff',
+        'demo.qc' => 'PHP_DEMO_qc',
+        'demo.workshop' => 'PHP_DEMO_workshop',
+        'demo.council' => 'PHP_DEMO_council',
+        'demo.council2' => 'PHP_DEMO_council2',
     ];
 
     public static function maTaiKhoanMau(string $taiKhoan): ?string
@@ -41,10 +51,10 @@ final class BaoMatPhien
         // Database demo cục bộ: SQL Server HTTT01/kho (cũ), MySQL/MariaDB kho_xampp (XAMPP) hoặc kho_docker (Docker) sau chuyển đổi 30/11/2026.
         $mysql = CauHinh::lay('DB_DRIVER') === 'mysql';
         $demoDatabase = ($database === 'kho' && strcasecmp(CauHinh::lay('DB_SQLSERVER_INSTANCE', ''), 'HTTT01') === 0)
-            || ($mysql && in_array($database, ['kho_xampp', 'kho_docker'], true));
+            || ($mysql && in_array($database, ['kho_xampp', 'kho_docker', 'quan_ly_kho_demo'], true));
         // Trong Compose, MySQL là service nội bộ "db" (không publish ra ngoài loopback); chỉ chấp nhận khi đi cùng kho_docker.
         $dbHost = CauHinh::lay('DB_HOST', '127.0.0.1');
-        $dbCucBo = self::mayCucBo($dbHost) || ($mysql && $database === 'kho_docker' && $dbHost === 'db');
+        $dbCucBo = self::mayCucBo($dbHost) || ($mysql && in_array($database, ['kho_docker', 'quan_ly_kho_demo'], true) && $dbHost === 'db');
         if (
             CauHinh::lay('AUTH_ALLOW_SIMPLE_DEMO') !== 'true'
             || CauHinh::lay('APP_ENV', 'development') !== 'development'

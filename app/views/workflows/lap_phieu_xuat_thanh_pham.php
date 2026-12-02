@@ -19,6 +19,7 @@ $row = static function (string $index, array $line) use ($e, $qty, $sourceLines,
     $prefix = 'body[lines][' . $index . ']';
     $current = ($line['lotId'] ?? '') !== '' ? $line['lotId'] . '|' . ($line['locationId'] ?? '') . '|' . ($line['unitId'] ?? '') : '';
     $currentLot = '';
+    $currentFull = '';
     $known = false;
     ?>
     <div data-row class="wms-form-fields">
@@ -35,19 +36,21 @@ $row = static function (string $index, array $line) use ($e, $qty, $sourceLines,
             </select>
         </label>
         <label class="wms-form-wide">Chọn tồn lô/vị trí (FEFO) *
-            <select class="wms-input" name="<?= $e('ui[lines][' . $index . '][_balance]') ?>" required data-workflow-pick data-parent="" data-row-parent="sourceLineId"
+            <select class="wms-input wms-select-full" name="<?= $e('ui[lines][' . $index . '][_balance]') ?>" required data-show-full data-workflow-pick data-parent="" data-row-parent="sourceLineId"
                 data-empty-label="Không có lựa chọn phù hợp" data-placeholder="Chọn tồn lô/vị trí">
                 <option value="">Chọn tồn lô/vị trí</option>
                 <?php foreach ($balances as $balance): ?>
                     <?php $value = $balance->lotId . '|' . $balance->locationId . '|' . ($balance->unitId ?? '');
                     $selected = $current !== '' && str_starts_with($value, ($line['lotId'] ?? '') . '|' . ($line['locationId'] ?? '') . '|');
-                    if ($selected) { $known = true; $currentLot = $balance->lotCode ?? ''; } ?>
+                    $optionText = ($balance->itemName ?? 'Thành phẩm') . ' — ' . ($balance->lotCode ?? '#' . $balance->lotId) . ' — '
+                        . ($names?->resolve('locationId', $balance->locationId, $balance) ?? $balance->locationId)
+                        . ' — khả dụng ' . $qty($balance->available ?? '0') . (!empty($balance->expiresOn) ? ' — HSD ' . $balance->expiresOn : '')
+                        . (!empty($balance->defectNote) ? ' — ' . $balance->defectNote : '');
+                    if ($selected) { $known = true; $currentLot = $balance->lotCode ?? ''; $currentFull = $optionText; } ?>
                     <option value="<?= $e($value) ?>" <?= $selected ? 'selected' : '' ?> data-group="" data-row-group="<?= $e($lineGroups($balance)) ?>"
                         data-copy="<?= $e(json_encode(['lotId' => (string) $balance->lotId, 'locationId' => (string) $balance->locationId, 'unitId' => (string) ($balance->unitId ?? '')])) ?>"
-                        data-copy-labels="<?= $e(json_encode(['lotId' => (string) ($balance->lotCode ?? '')], JSON_UNESCAPED_UNICODE)) ?>">
-                        <?= $e(($balance->itemName ?? 'Thành phẩm') . ' — ' . ($balance->lotCode ?? '#' . $balance->lotId) . ' — '
-                            . ($names?->resolve('locationId', $balance->locationId, $balance) ?? $balance->locationId)
-                            . ' — khả dụng ' . $qty($balance->available ?? '0') . (!empty($balance->expiresOn) ? ' — HSD ' . $balance->expiresOn : '')) ?>
+                        data-copy-labels="<?= $e(json_encode(['lotId' => (string) ($balance->lotCode ?? ''), 'unitId' => (string) ($unitNames[(string) ($balance->unitId ?? '')] ?? '')], JSON_UNESCAPED_UNICODE)) ?>">
+                        <?= $e($optionText) ?>
                     </option>
                 <?php endforeach ?>
                 <?php if ($current !== '' && !$known): ?>
@@ -56,6 +59,7 @@ $row = static function (string $index, array $line) use ($e, $qty, $sourceLines,
                     </option>
                 <?php endif ?>
             </select>
+            <span class="text-sm font-normal text-slate-700 whitespace-normal break-words" data-full-text <?= $currentFull === '' ? 'hidden' : '' ?>><?= $e($currentFull) ?></span>
         </label>
         <label>Lô xuất
             <input class="wms-input" readonly aria-readonly="true" value="<?= $e($currentLot ?: ($line['lotCode'] ?? (($line['lotId'] ?? '') !== '' ? '#' . $line['lotId'] : ''))) ?>"
@@ -79,7 +83,7 @@ $heading = $editing ? 'Sửa phân bổ — Xuất thành phẩm giao hàng' : '
 $reloadQuery = $editing ? ['op' => $selection, 'id' => $params['id'] ?? '', 'version' => $values['expectedVersion'] ?? '', 'suggest' => '1'] : ['op' => 'issues.allocate'];
 ob_start();
 ?>
-<dialog open class="wms-dialog workflow-dialog wms-planning-dialog wms-document-form" aria-labelledby="sale-issue-title" data-workflow-return="<?= $return ?>">
+<dialog open class="wms-dialog workflow-dialog wms-planning-dialog wms-document-form wms-sale-issue-dialog" aria-labelledby="sale-issue-title" data-workflow-return="<?= $return ?>">
 <div class="wms-dialog-panel wms-planning-panel space-y-4">
     <header class="wms-dialog-header">
         <div class="space-y-1">
@@ -90,6 +94,13 @@ ob_start();
     </header>
     <form method="get" action="<?= $url($pagePath) ?>" class="wms-toolbar wms-search-fields" data-sale-issue-source>
         <?php foreach ($reloadQuery + $listQuery as $key => $value): ?><input type="hidden" name="<?= $e($key) ?>" value="<?= $e($value) ?>"><?php endforeach ?>
+        <?php if ($source !== null && $sourceId !== ''): ?>
+        <div class="wms-search-field"><span>Đơn hàng</span>
+            <p class="font-semibold"><?= $e($source->code ?? '#' . $sourceId) ?>
+                <?php if (!$editing): ?><a class="ml-2 text-sm font-normal underline" href="<?= $workflowUrl(['op' => 'issues.allocate'] + $listQuery) ?>">Đổi đơn hàng</a><?php endif ?></p>
+            <input type="hidden" name="sourceId" value="<?= $e($sourceId) ?>">
+        </div>
+        <?php else: ?>
         <label class="wms-search-field"><span>Đơn hàng</span>
             <select class="wms-input" name="sourceId" required <?= $editing ? 'disabled' : '' ?> <?= $sources === [] ? 'disabled' : '' ?>>
                 <option value=""><?= $sources === [] ? 'Không có lựa chọn phù hợp' : 'Chọn đơn hàng cần xuất' ?></option>
@@ -98,9 +109,9 @@ ob_start();
                 <?php endforeach ?>
             </select>
         </label>
-        <?php if ($editing): ?><input type="hidden" name="sourceId" value="<?= $e($sourceId) ?>"><?php endif ?>
+        <?php endif ?>
         <label class="wms-search-field"><span>Kho xuất</span>
-            <select class="wms-input" name="warehouseId" required>
+            <select class="wms-input" name="warehouseId" required data-auto-submit>
                 <option value="">Chọn kho</option>
                 <?php foreach ($warehouses as $item): ?>
                     <option value="<?= $e($item->id) ?>" <?= (string) $item->id === $warehouseId ? 'selected' : '' ?>><?= $e($item->name) ?></option>

@@ -157,3 +157,9 @@
 .wms-form-wide { grid-column: 1 / -1; }
 .workflow-dialog input[readonly] { background: #f8fafc; color: #475569; }
 .wms-location-overview .wms-web-card header h3 { display: flex; align-items: center; gap: .5rem; }
+
+/* Biểu mẫu xuất thành phẩm: rộng hơn; ô chọn tồn lô/vị trí chiếm hết chiều ngang, nội dung đầy đủ hiện dưới ô chọn. */
+.wms-sale-issue-dialog .wms-planning-panel { width: min(100%, 72rem); }
+.wms-select-full { width: 100%; min-width: 0; text-overflow: ellipsis; }
+[data-full-text] { display: block; line-height: 1.4; }
+[data-full-text][hidden] { display: none; }
