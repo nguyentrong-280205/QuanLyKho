@@ -23,12 +23,33 @@ $queryUrl = static function (string $path, array $query) use ($url): string {
                 && ($item[0] !== '/production-plans' || !$workshop)
                 && ($item[0] !== '/workshop-assignments' || $workshop)); ?>
             <?php if ($links === []) { continue; } ?>
-            <ul>
-                <?php foreach ($links as [$path, $label, $icon]): ?>
+            <?php
+            // Gom các mục liền nhau có cùng tên nhóm (phần tử thứ 5) thành một khối có tiêu đề.
+            $blocks = [];
+            foreach ($links as $item) {
+                $section = $item[4] ?? '';
+                $last = count($blocks) - 1;
+                if ($last >= 0 && $blocks[$last]['section'] === $section) {
+                    $blocks[$last]['items'][] = $item;
+                } else {
+                    $blocks[] = ['section' => $section, 'items' => [$item]];
+                }
+            }
+            ?>
+            <?php foreach ($blocks as $block): ?>
+            <ul class="<?= $block['section'] === '' ? '' : 'wms-nav-section' ?>">
+                <?php if ($block['section'] !== ''): ?>
+                    <li class="wms-nav-section-title"><?= $e($block['section']) ?></li>
+                <?php endif ?>
+                <?php foreach ($block['items'] as $item): ?>
                     <?php
-                    $badge = array_map(static fn (array $item): array => [
-                        'href' => $queryUrl($path, $item[3]),
-                        'label' => $item[4],
+                    [$path, $label, $icon] = $item;
+                    if ($block['section'] !== '') {
+                        $label = $item[5] ?? $label;
+                    }
+                    $badge = array_map(static fn (array $q): array => [
+                        'href' => $queryUrl($path, $q[3]),
+                        'label' => $q[4],
                     ], $queues[$path] ?? []);
                     ?>
                     <li class="<?= $badge === [] ? '' : 'wms-nav-with-count' ?>"><a href="<?= $url($path) ?>" <?= $path === '/' . $pagePath ? 'aria-current="page"' : '' ?>>
@@ -42,6 +63,7 @@ $queryUrl = static function (string $path, array $query) use ($url): string {
                     </li>
                 <?php endforeach ?>
             </ul>
+            <?php endforeach ?>
         <?php endforeach ?>
     </nav>
 </aside>

@@ -163,3 +163,70 @@
 .wms-select-full { width: 100%; min-width: 0; text-overflow: ellipsis; }
 [data-full-text] { display: block; line-height: 1.4; }
 [data-full-text][hidden] { display: none; }
+
+/* Menu: nhóm Danh mục / Nhập kho / Xuất kho / QC có tiêu đề và nền xám trắng để tách khỏi nền chung. */
+.wms-web-sidebar ul.wms-nav-section { background: #f1f3f5; border: 1px solid #e5e7eb; border-radius: .75rem; margin: .5rem 0; padding: .4rem .4rem .5rem; }
+.wms-web-sidebar ul + ul.wms-nav-section { border-top: 1px solid #e5e7eb; }
+.wms-nav-section-title { padding: .25rem .7rem .35rem; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+.wms-web-sidebar ul.wms-nav-section nav a:hover, .wms-web-sidebar ul.wms-nav-section a:hover { background: #fff; }
+.wms-web-sidebar ul.wms-nav-section a[aria-current="page"] { background: #fff; box-shadow: 0 0 0 1px #dbeafe; }
+
+/* Bảng danh sách: dòng xen kẽ trắng - xám. */
+.wms-table tbody tr:nth-child(odd) { background: #fff; }
+.wms-table tbody tr:nth-child(even) { background: #f1f3f5; }
+.wms-table tbody tr:hover { background: #e8f0fe; }
+
+/* Menu: viền nhóm rõ và dày hơn. */
+.wms-web-sidebar { border-right: 2px solid #cbd5e1; }
+.wms-web-sidebar ul + ul { border-top: 2px solid #cbd5e1; }
+.wms-web-sidebar ul.wms-nav-section, .wms-web-sidebar ul + ul.wms-nav-section { border: 2px solid #cbd5e1; }
+.wms-web-sidebar ul.wms-nav-section a[aria-current="page"] { box-shadow: 0 0 0 2px #93c5fd; }
+.wms-nav-section-title { color: #475569; border-bottom: 1px solid #cbd5e1; margin-bottom: .25rem; }
+
+/* Các khung nội dung (section/card/panel/ô truy cập nhanh): viền dày, rõ hơn. */
+.wms-web-card, .wms-panel, .wms-toolbar, .workflow-home-card { border: 2px solid #cbd5e1; }
+.workflow-home-card:hover { border-color: #94a3b8; }
+
+/* Thanh tìm kiếm trên header: ô nhập hiện sẵn, có viền; khung tài khoản có viền. */
+.wms-header-searchbar { display: flex; align-items: stretch; gap: 0; border: 2px solid #94a3b8; border-radius: .75rem; background: #fff; overflow: hidden; }
+.wms-header-searchbar .wms-input { border: 0; border-radius: 0; min-height: 2.375rem; background: #fff; box-shadow: none; }
+.wms-header-searchbar select.wms-input { width: 11rem; border-right: 2px solid #cbd5e1; background: #f1f3f5; }
+.wms-header-searchbar input[type="search"] { width: 16rem; min-width: 0; }
+.wms-header-searchbar .wms-button { border-radius: 0; display: inline-flex; align-items: center; gap: .35rem; }
+.wms-header-searchbar:focus-within { border-color: #2563eb; }
+@media (max-width: 1023px) { .wms-header-searchbar select.wms-input { display: none; } .wms-header-searchbar input[type="search"] { width: 10rem; } .wms-header-searchbar .wms-button span { display: none; } }
+.orders-profile > summary { border: 2px solid #94a3b8; border-radius: .75rem; background: #fff; }
+.wms-notice-bell > summary { border: 2px solid #cbd5e1; border-radius: .75rem; }
+
+/* Ô chọn phạm vi tìm kiếm: đủ rộng để không cắt chữ ("Phiếu xuất nguyên liệu"…). */
+.wms-header-searchbar select.wms-input { width: auto; min-width: 15rem; flex: 0 0 auto; padding-right: 2rem; text-overflow: clip; }
+.wms-header-searchbar input[type="search"] { width: 14rem; }
+@media (max-width: 1279px) { .wms-header-searchbar select.wms-input { min-width: 13rem; } .wms-header-searchbar input[type="search"] { width: 9rem; } }
+@media (max-width: 1023px) { .wms-header-searchbar select.wms-input { display: none; } }
+
+/* Bảng: tiêu đề đậm để tách khỏi nền; dòng xám đậm hơn. */
+.wms-table > thead, .wms-table > thead th { background: #cbd5e1; color: #0f172a; }
+.wms-table > thead th { font-weight: 700; }
+.wms-table > thead { border-bottom: 2px solid #94a3b8; }
+.wms-table tbody tr:nth-child(even) { background: #e2e8f0; }
+.wms-table tbody tr:nth-child(even) > * { background: transparent; }
+.wms-table tbody tr:hover { background: #dbeafe; }
+.wms-table > tbody > tr { border-block-start: 1px solid #cbd5e1; }
+
+/* Modal chi tiết: mỗi trường là một ô có viền, nhãn xám đậm tách khỏi giá trị; nhóm lồng nhau có khung và tiêu đề riêng. */
+.wms-record { gap: .6rem; }
+.wms-record > div { border: 1px solid #cbd5e1; border-radius: .5rem; background: #fff; overflow: hidden; }
+.wms-record > div > dt { background: #e2e8f0; color: #334155; font-weight: 600; font-size: .75rem; padding: .3rem .65rem; border-bottom: 1px solid #cbd5e1; }
+.wms-record > div > dd { padding: .45rem .65rem; color: #0f172a; font-weight: 500; }
+.wms-record > div:has(> dd > dl) { background: #f8fafc; border: 2px solid #94a3b8; }
+.wms-record > div:has(> dd > dl) > dt { background: #cbd5e1; color: #0f172a; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-bottom: 2px solid #94a3b8; }
+.wms-record > div:has(> dd > dl) > dd { padding: .6rem; }
+.wms-record .wms-record { margin: 0; }
+.wms-record .wms-record > div:has(> dd > dl) > dt { text-transform: none; font-size: .8rem; background: #e2e8f0; }
+.wms-record .wms-record .wms-record > div { background: #fff; }
+
+/* Khối tóm tắt chung trong modal chi tiết chứng từ / kế hoạch. */
+.wms-plan-detail-grid { gap: .6rem; }
+.wms-plan-detail-grid > div { border: 1px solid #cbd5e1; border-radius: .5rem; background: #fff; overflow: hidden; }
+.wms-plan-detail-grid > div > dt { background: #e2e8f0; color: #334155; font-weight: 600; font-size: .75rem; padding: .3rem .65rem; border-bottom: 1px solid #cbd5e1; }
+.wms-plan-detail-grid > div > dd { padding: .45rem .65rem; font-weight: 500; color: #0f172a; }

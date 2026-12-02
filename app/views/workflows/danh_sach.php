@@ -20,6 +20,13 @@ $showSuccess = static function () use ($successNotice, $e): void {
 };
 $detailRows = static function (mixed $value, ?string $collection = null) use (&$detailRows, $e, $heading, $presentation, $url, $workflowUrl, $allowed, $contextId): void {
     if (!is_array($value) && !is_object($value)) {
+        if (is_string($value) && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})\z/', $value)) {
+            try {
+                echo $e((new DateTimeImmutable($value))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i'));
+                return;
+            } catch (Exception) {
+            }
+        }
         echo $e($presentation->value($value));
         return;
     }

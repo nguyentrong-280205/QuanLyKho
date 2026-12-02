@@ -63,7 +63,7 @@ final class HopDongBieuMau
         'materials' => 'Nguyên vật liệu', 'orderLineId' => 'Dòng đơn hàng', 'bomVersionId' => 'Phiên bản định mức',
         'startDate' => 'Bắt đầu', 'endDate' => 'Kết thúc', 'description' => 'Mô tả',
         'shelfLifeDays' => 'Hạn sử dụng (ngày)', 'packaging' => 'Quy cách đóng gói', 'salesPrices' => 'Giá bán',
-        'unitCode' => 'Đơn vị đóng gói', 'unitsPerPack' => 'Số chai/lon cơ sở', 'effectiveFrom' => 'Hiệu lực từ',
+        'unitCode' => 'Đơn vị đóng gói', 'unitsPerPack' => 'Số chai/lon cơ sở', 'effectiveFrom' => 'Hiệu lực từ', 'effectiveAt' => 'Hiệu lực từ',
         'cartonsPerPallet' => 'Số thùng trên một pallet', 'requiresExpiry' => 'Quản lý hạn sử dụng',
         'storageCondition' => 'Điều kiện bảo quản', 'deliveryAddress' => 'Địa chỉ giao hàng',
         'recipientPhone' => 'Điện thoại nhận hàng', 'type' => 'Loại kho', 'username' => 'Tên đăng nhập',
@@ -87,6 +87,8 @@ final class HopDongBieuMau
         return match (true) {
             $value === null || $value === '' => '—',
             is_bool($value) => $value ? 'Có' : 'Không',
+            // Số thập phân dạng chuỗi (24.000000000, 500.000000) → bỏ phần thập phân thừa: 24, 500; còn lẻ thật thì giữ (2,5).
+            is_string($value) && preg_match('~^-?\d+\.\d+$~D', $value) === 1 => SoLuongHienThi::dinhDang($value),
             is_string($value) => TenThamChieuGiaoDien::NHAN[$value] ?? $this->config['status'][$value] ?? $value,
             is_scalar($value) => (string) $value,
             default => '—',

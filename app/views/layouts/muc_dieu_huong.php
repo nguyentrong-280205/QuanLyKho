@@ -13,18 +13,19 @@ return [
         ['/product-requests', 'Yêu cầu nhập thành phẩm', 'FileText', ['productRequests.read']],
     ],
     [
-        ['/materials/catalog', 'Danh mục nguyên liệu', 'Boxes', ['materials.read']],
-        ['/finished-goods/catalog', 'Danh mục thành phẩm', 'PackageCheck', ['products.read']],
-        ['/materials/receipts', 'Nhập kho nguyên liệu', 'Download', ['receipts.postMaterial', 'receipts.allocate']],
-        ['/materials/issues', 'Xuất kho nguyên liệu', 'Upload', ['issues.postMaterial', 'issues.allocate']],
-        ['/materials/qc', 'QC nguyên liệu', 'ShieldCheck', ['materialQc.read', 'materialQc.write']],
-        ['/material-deliveries', 'Giao nguyên liệu từ NCC', 'Download', ['receipts.postMaterial', 'materialQc.read', 'receipts.allocate']],
+        // Phần tử thứ 5–6 (tùy chọn): tên nhóm hiển thị trên menu và nhãn ngắn trong nhóm.
+        ['/materials/catalog', 'Danh mục nguyên liệu', 'Boxes', ['materials.read'], 'Danh mục', 'Nguyên liệu'],
+        ['/finished-goods/catalog', 'Danh mục thành phẩm', 'PackageCheck', ['products.read'], 'Danh mục', 'Thành phẩm'],
+        ['/materials/receipts', 'Nhập kho nguyên liệu', 'Download', ['receipts.postMaterial', 'receipts.allocate'], 'Nhập kho', 'Nguyên liệu'],
+        ['/finished-goods/receipts', 'Nhập kho thành phẩm', 'PackageCheck', ['receipts.postProduct', 'receipts.allocate'], 'Nhập kho', 'Thành phẩm'],
+        ['/material-deliveries', 'Giao nguyên liệu từ NCC', 'Download', ['receipts.postMaterial', 'materialQc.read', 'receipts.allocate'], 'Nhập kho', 'Giao NL từ NCC'],
+        ['/materials/issues', 'Xuất kho nguyên liệu', 'Upload', ['issues.postMaterial', 'issues.allocate'], 'Xuất kho', 'Nguyên liệu'],
+        ['/finished-goods/issues', 'Xuất kho thành phẩm', 'PackageMinus', ['issues.postSale', 'issues.allocate'], 'Xuất kho', 'Thành phẩm'],
+        ['/materials/qc', 'QC nguyên liệu', 'ShieldCheck', ['materialQc.read', 'materialQc.write'], 'Kiểm tra chất lượng (QC)', 'Nguyên liệu'],
+        ['/finished-goods/qc', 'QC thành phẩm', 'ShieldCheck', ['productQc.read', 'productQc.write'], 'Kiểm tra chất lượng (QC)', 'Thành phẩm'],
     ],
     [
-        ['/finished-goods/receipts', 'Nhập kho thành phẩm', 'PackageCheck', ['receipts.postProduct', 'receipts.allocate']],
-        ['/finished-goods/issues', 'Xuất kho thành phẩm', 'PackageMinus', ['issues.postSale', 'issues.allocate']],
         ['/inventory-counts', 'Kiểm kê kho', 'ClipboardCheck', ['stocktakes.create', 'stocktakes.count', 'stocktakes.confirm', 'variances.verify', 'adjustments.decide']],
-        ['/finished-goods/qc', 'QC thành phẩm', 'ShieldCheck', ['productQc.read', 'productQc.write']],
         ['/deliveries', 'Giao hàng thành công', 'PackageCheck', ['deliveries.confirm', 'returnRequests.create']],
     ],
     [

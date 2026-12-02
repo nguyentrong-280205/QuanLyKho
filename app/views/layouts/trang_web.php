@@ -65,23 +65,15 @@ foreach (array_slice((array) ($warehouseNotices ?? []), 0, 8) as $notice) {
                     <input type="search" name="q" class="wms-input" placeholder="Tìm kiếm đơn hàng" aria-label="Tìm kiếm đơn hàng" maxlength="100">
                 </form><?php endif ?>
                 <?php if ($searchScopes !== []): ?>
-                    <details class="wms-header-search">
-                        <summary class="wms-button wms-button--ghost wms-button--icon" aria-label="Tìm kiếm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="wms-header-search-text">Tìm kiếm</span></summary>
-                        <form method="get" action="<?= $url('') ?>" class="wms-header-search-panel space-y-3" role="search" aria-label="Tìm trong hệ thống">
-                            <h2 class="font-semibold">Tìm trong hệ thống</h2>
-                            <label class="block text-sm">Phạm vi
-                                <select class="wms-input" name="timPhamVi" required>
-                                    <?php foreach ($searchScopes as $scopePath => $scopeLabel): ?>
-                                        <option value="<?= $e($scopePath) ?>" <?= '/' . $pagePath === $scopePath ? 'selected' : '' ?>><?= $e($scopeLabel) ?></option>
-                                    <?php endforeach ?>
-                                </select>
-                            </label>
-                            <label class="block text-sm">Từ khóa
-                                <input type="search" class="wms-input" name="q" required maxlength="100" placeholder="Mã chứng từ, mã hoặc tên hàng">
-                            </label>
-                            <button type="submit" class="wms-button wms-button--primary">Tìm</button>
-                        </form>
-                    </details>
+                    <form method="get" action="<?= $url('') ?>" class="wms-header-searchbar" role="search" aria-label="Tìm trong hệ thống">
+                        <select class="wms-input" name="timPhamVi" required aria-label="Phạm vi tìm kiếm">
+                            <?php foreach ($searchScopes as $scopePath => $scopeLabel): ?>
+                                <option value="<?= $e($scopePath) ?>" <?= '/' . $pagePath === $scopePath ? 'selected' : '' ?>><?= $e($scopeLabel) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                        <input type="search" class="wms-input" name="q" required maxlength="100" aria-label="Từ khóa" placeholder="Tìm mã chứng từ, mã hoặc tên hàng…">
+                        <button type="submit" class="wms-button wms-button--primary" aria-label="Tìm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Tìm</span></button>
+                    </form>
                 <?php endif ?>
                 <?php if ($noticeBell): ?>
                     <details class="wms-notice-bell" data-notice-bell data-account="<?= $e($principal->accountId ?? '') ?>">
