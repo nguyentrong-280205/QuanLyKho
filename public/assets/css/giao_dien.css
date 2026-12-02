@@ -230,3 +230,10 @@
 .wms-plan-detail-grid > div { border: 1px solid #cbd5e1; border-radius: .5rem; background: #fff; overflow: hidden; }
 .wms-plan-detail-grid > div > dt { background: #e2e8f0; color: #334155; font-weight: 600; font-size: .75rem; padding: .3rem .65rem; border-bottom: 1px solid #cbd5e1; }
 .wms-plan-detail-grid > div > dd { padding: .45rem .65rem; font-weight: 500; color: #0f172a; }
+
+/* Chữ menu: đen, đậm hơn. */
+.wms-web-sidebar nav a { color: #0f172a; font-weight: 600; }
+.wms-web-sidebar nav a:hover { color: #000; }
+.wms-web-sidebar nav a[aria-current="page"] { color: #1d4ed8; font-weight: 700; }
+.wms-web-sidebar .orders-nav-icon { color: #0f172a; }
+.wms-nav-section-title { color: #0f172a; }
