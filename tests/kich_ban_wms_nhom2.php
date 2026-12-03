@@ -27,10 +27,18 @@ $taoDon = static function (NguoiDungThu $c, int $thung, int $ngay, array $over =
     return $http($c->api('GET', '/orders/' . $row->id), 200);
 };
 $xacNhanDon = static fn (NguoiDungThu $c, stdClass $order): Trang => $c->guiForm('/orders?op=orders.submit&id=' . $order->id, ['body' => ['expectedVersion' => (string) $order->version]]);
-$donXacNhanMoi = static function (int $thung, int $ngay) use ($nguoi, $taoDon, $xacNhanDon, $http): stdClass {
+// Từ commit 85e0046: khách đặt hàng → CHO_XAC_NHAN; giám đốc xác nhận → XAC_NHAN.
+$giamDocXacNhan = static function (stdClass $order) use ($nguoi, $http): stdClass {
+    $b = $nguoi('board');
+    $o = $http($b->api('GET', '/orders/' . $order->id), 200);
+    $http($b->api('POST', '/orders/' . $order->id . '/confirm', ['expectedVersion' => (int) $o->version]), 200);
+    return $http($b->api('GET', '/orders/' . $order->id), 200);
+};
+$donXacNhanMoi = static function (int $thung, int $ngay) use ($nguoi, $taoDon, $xacNhanDon, $giamDocXacNhan, $http): stdClass {
     $c = $nguoi('customer');
     $o = $taoDon($c, $thung, $ngay);
     $http($xacNhanDon($c, $o), 303);
+    $giamDocXacNhan($http($c->api('GET', '/orders/' . $o->id), 200));
     return $http($c->api('GET', '/orders/' . $o->id), 200);
 };
 $lapKeHoach = static function (NguoiDungThu $p, string $orderId, string $qty, array $dates, ?callable $sua = null, string $op = 'plans.create', array $params = []) use ($http, $with): array {
@@ -125,16 +133,19 @@ $case('UC11-T04', 'Form', function () use ($nguoi, $taoDon, $http, $dat, $day) {
     $dat($after === $before && str_contains($form, 'min="' . $day->modify('+7 days')->format('Y-m-d') . '"'), 'Không chặn hoặc không hiện ngày sớm nhất.');
     return 'Gửi D+6: ' . $msg . '; số đơn không đổi; ô ngày có min = D+7.';
 });
-$case('UC11-T05', 'Form', function () use ($nho, $nguoi, $http, $dat, $xacNhanDon, &$donNhap, &$donXacNhan) {
+$case('UC11-T05', 'Form', function () use ($nho, $nguoi, $http, $dat, $xacNhanDon, $giamDocXacNhan, &$donNhap, &$donXacNhan) {
     if ($donNhap === null) throw new ThieuDieuKien('Phụ thuộc UC11-T01.');
     $c = $nguoi('customer');
     $est = $donNhap->estimatedTotalAmount ?? null;
     $http($xacNhanDon($c, $donNhap), 303);
+    $daDat = $http($c->api('GET', '/orders/' . $donNhap->id), 200);
+    $line = $daDat->lines[0];
+    $dat($daDat->status === 'CHO_XAC_NHAN' && $line->unitPrice !== null && bccomp($daDat->totalAmount, (string) $est, 0) === 0, 'Đặt hàng không chốt tiền theo giá hiệu lực hoặc sai trạng thái chờ xác nhận.');
+    $giamDocXacNhan($daDat);
     $donXacNhan = $http($c->api('GET', '/orders/' . $donNhap->id), 200);
     $nho('donXacNhan', (string) $donXacNhan->id);
-    $line = $donXacNhan->lines[0];
-    $dat($donXacNhan->status === 'XAC_NHAN' && $line->unitPrice !== null && bccomp($donXacNhan->totalAmount, (string) $est, 0) === 0, 'Không chốt tiền theo giá hiệu lực.');
-    return 'Xác nhận qua form → XAC_NHAN; đơn giá ' . $line->unitPrice . ', tổng ' . $donXacNhan->totalAmount . ' VND (bằng tạm tính).';
+    $dat($donXacNhan->status === 'XAC_NHAN', 'Giám đốc xác nhận nhưng đơn không sang XAC_NHAN.');
+    return 'Khách đặt hàng qua form → CHO_XAC_NHAN, đơn giá ' . $line->unitPrice . ', tổng ' . $daDat->totalAmount . ' VND (bằng tạm tính); giám đốc xác nhận → XAC_NHAN.';
 });
 $case('UC11-T06', 'Form', function () use ($nguoi, $taoDon, $http, $db, $dat, $xacNhanDon, $day) {
     $c = $nguoi('customer');

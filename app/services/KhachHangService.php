@@ -54,6 +54,16 @@ $createLookupService = function ($context = GiaTri::Thieu) use (&$requireRow, &$
                             } else {
                                 if (TuongThich::dung((TuongThich::bang($kind, 'planLines')))) {
                                     ($rows = TuongThich::goi($repo, 'planLines', [$c, TuongThich::lay(TuongThich::lay($req, 'principal'), 'accountId')]));
+                                    // Yêu cầu nhập thành phẩm: đánh dấu phân công mà xưởng đã xác nhận nhận nguyên liệu (03/12/2026).
+                                    // Không lọc bỏ ở đây vì danh sách còn dùng để hiện tên phân công của phiếu cũ; form chỉ cho chọn dòng đã nhận.
+                                    foreach (TuongThich::lap($rows) as $dongKh) {
+                                        TuongThich::gan($dongKh, 'materials_received', NhanNguyenLieuXuong::daNhan($c, (string) TuongThich::lay($dongKh, 'id')));
+                                        // Sản lượng còn lại chưa báo hoàn thành = sản lượng phân công − tổng đã lập yêu cầu nhập TP (form tự điền, sửa được).
+                                        $daBao = TuongThich::goi(CacMoDun::lay('modules/production/request-repository'), 'requested', [$c, 'productRequests', TuongThich::lay($dongKh, 'id')]);
+                                        $daBao = is_scalar($daBao) ? (string) $daBao : '0';
+                                        $conLai = bcsub((string) TuongThich::lay($dongKh, 'qty_base'), is_numeric($daBao) ? $daBao : '0', 6);
+                                        TuongThich::gan($dongKh, 'remaining_completed_base', bccomp($conLai, '0', 6) > 0 ? $conLai : '0');
+                                    }
                                 } else {
                                     ($rows = TuongThich::goi($repo, 'catalog', [$c, $kind]));
                                 }

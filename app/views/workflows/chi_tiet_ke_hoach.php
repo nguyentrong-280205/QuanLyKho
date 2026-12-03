@@ -57,6 +57,7 @@ $materialTable = static function (array $rows, array $columns, string $caption) 
             </div>
             <a class="wms-button wms-button--ghost wms-button--icon" href="<?= $workflowUrl($listQuery) ?>" data-workflow-close aria-label="Đóng chi tiết">×</a>
         </header>
+        <?php $showSuccess(); ?>
 
         <?php if (isset($detail->materialStatus)): ?>
             <section class="wms-plan-material-status space-y-2" data-stock-balance="<?= $e($stockState) ?>">

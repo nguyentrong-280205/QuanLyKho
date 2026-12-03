@@ -31,6 +31,7 @@ $labels = [
     'receiptStatus' => 'Bàn giao của yêu cầu cấp nguyên liệu',
     'returnRequestId' => 'Yêu cầu trả hàng', 'issueId' => 'Phiếu xuất', 'scopeGeneration' => 'Thế hệ phạm vi',
     'snapshots' => 'Tồn tại thời điểm chốt', 'locations' => 'Vị trí kiểm kê', 'members' => 'Thành viên',
+    'cutoffAt' => 'Thời điểm chốt số liệu', 'plannedCutoff' => 'Dự kiến chốt số liệu',
     'counts' => 'Lượt đếm', 'countSessions' => 'Lượt đếm', 'variances' => 'Chênh lệch kiểm kê',
     'verifications' => 'Kết quả xác minh', 'adjustments' => 'Đề nghị điều chỉnh tồn',
     'reworkBatches' => 'Đợt tái xử lý', 'evidenceIds' => 'Bằng chứng', 'evidenceId' => 'Bằng chứng',
@@ -44,7 +45,7 @@ $labels = [
     'qtySystem' => 'Tồn sổ sách', 'qtyReserved' => 'Đang giữ', 'qtyCounted' => 'Lượng đếm', 'delta' => 'Chênh lệch', 'qtySigned' => 'Lượng điều chỉnh',
     'materialLotId' => 'Lô nguyên liệu', 'conditionNote' => 'Tình trạng', 'submittedAt' => 'Nộp lúc', 'decidedAt' => 'Quyết định lúc',
     'counterId' => 'Người đếm', 'verifierId' => 'Người xác minh', 'proposerId' => 'Người đề nghị', 'approverId' => 'Người duyệt',
-    'emptyLocationIds' => 'Vị trí xác nhận trống', 'lockExpiresAt' => 'Khóa phạm vi đến', 'demandId' => 'Nhu cầu theo kế hoạch sản xuất', 'amount' => 'Thành tiền VND',
+    'emptyLocationIds' => 'Vị trí xác nhận trống', 'emptyLocationNames' => 'Vị trí xác nhận trống', 'lockExpiresAt' => 'Khóa phạm vi đến', 'demandId' => 'Nhu cầu theo kế hoạch sản xuất', 'amount' => 'Thành tiền VND',
     'originalDeliveryLineId' => 'Đợt giao hàng', 'originalIssueLineId' => 'Thành phẩm', 'originalIssueId' => 'Phiếu xuất', 'originalWarehouseId' => 'Kho xuất', 'deliveryStaffNames' => 'Nhân viên giao hàng',
     'snapshotAt' => 'Thời điểm tính', 'capacityReservation' => 'Giữ trước sức chứa',
     'warehouseOccupiedText' => 'Kho đang chứa', 'warehouseProjectedText' => 'Kho sau khi nhập',
@@ -77,6 +78,15 @@ $displayFields = static function (array $record, bool $header = false) use ($nam
     if ($header) {
         // countRoundIds trùng mục Lượt đếm của biên bản kiểm kê → không hiện.
         unset($record['id'], $record['code'], $record['status'], $record['version'], $record['staffIds'], $record['countRoundIds']);
+        // Biên bản kiểm kê: locationIds (mã vị trí) trùng bảng "Vị trí kiểm kê"; scopeGeneration là số đếm nội bộ của khóa phạm vi
+        // → ẩn. members (mã tài khoản) → tên thành viên hội đồng.
+        if (array_key_exists('locations', $record)) {
+            unset($record['locationIds'], $record['scopeGeneration']);
+        }
+        if (array_key_exists('members', $record) && !empty($record['memberNames'])) {
+            $record['members'] = $record['memberNames'];
+        }
+        unset($record['memberNames']);
     } else {
         // inspectedBase trùng quantityInspectedBase (Lượng kiểm) trong dòng QC → không hiện cột lặp.
         unset($record['id'], $record['version'], $record['inspectedBase']);
@@ -102,7 +112,7 @@ $displayFields = static function (array $record, bool $header = false) use ($nam
         'originalDeliveryLineId' => 'originalDeliveryLineName', 'originalIssueLineId' => 'originalIssueLineName',
         'originalIssueId' => 'originalIssueCode', 'originalWarehouseId' => 'originalWarehouseName', 'returnRequestId' => 'returnRequestCode',
         'reworkBatchId' => 'reworkBatchCode',
-        'itemId' => 'itemName', 'planLineId' => 'planLineName', 'lotId' => 'lotCode', 'productLotId' => 'lotCode',
+        'itemId' => 'itemName', 'planLineId' => 'planLineName', 'lotId' => 'lotCode', 'productLotId' => 'lotCode', 'materialLotId' => 'materialLotCode',
         'warehouseId' => 'warehouseName', 'workshopId' => 'workshopName', 'locationId' => 'locationName',
         'unitId' => 'unitName', 'materialId' => 'materialName', 'productId' => 'productName', 'planId' => 'planCode',
         'orderId' => 'orderCode', 'supplierId' => 'supplierName', 'purchaseId' => 'purchaseCode'] as $key => $display) {
@@ -241,6 +251,20 @@ $lineColumns = match (true) {
             </div>
             <a class="wms-button wms-button--ghost wms-button--icon" href="<?= $return ?>" data-workflow-close aria-label="Đóng chi tiết">×</a>
         </header>
+        <?php $showSuccess(); ?>
+        <?php if ($pagePath === 'materials/qc' && $status === 'DA_XAC_NHAN'):
+            $tongDat = $tongLoi = '0';
+            foreach ($detail->lines ?? [] as $dongQc) {
+                $tongDat = bcadd($tongDat, is_numeric($dongQc->acceptedBase ?? null) ? (string) $dongQc->acceptedBase : '0', 6);
+                $tongLoi = bcadd($tongLoi, is_numeric($dongQc->rejectedBase ?? null) ? (string) $dongQc->rejectedBase : '0', 6);
+            } ?>
+            <p class="wms-notice wms-tone-info">
+                Phần đạt <strong><?= $e(Kho\SoLuongHienThi::dinhDang($tongDat)) ?></strong> đã gửi quản lý kho để lập phiếu nhập kho nguyên liệu.
+                <?php if (bccomp($tongLoi, '0', 6) > 0): ?>
+                    Phần không đạt <strong><?= $e(Kho\SoLuongHienThi::dinhDang($tongLoi)) ?></strong> không nhập kho, được trả trực tiếp cho bên giao hàng mang về nhà cung cấp; đơn mua mở lại để nhà cung cấp giao bù.
+                <?php endif ?>
+            </p>
+        <?php endif ?>
         <?php if ($kind === 'materialIssue' && $status === 'DA_XAC_NHAN'): ?>
             <p class="wms-notice wms-tone-info">Phiếu đang giữ tồn. Nhân viên được phân công bấm <strong>Tiếp nhận phiếu</strong> để ghi sổ xuất và trừ tồn.</p>
         <?php endif ?>

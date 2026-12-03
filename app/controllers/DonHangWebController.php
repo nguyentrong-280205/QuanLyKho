@@ -104,8 +104,8 @@ final class DonHangWebController
         $logoutKey = YeuCau::maNgauNhien();
         $result = $ops->doc('/orders', $query + ['page' => '1', 'pageSize' => '20'], $request, $principal);
         $notice = [
-            'saved' => 'Đã lưu dữ liệu.', 'placed' => 'Đã đặt hàng, đơn đang chờ giám đốc xác nhận.', 'confirmed' => 'Đã xác nhận đơn.', 'deleted' => 'Đã xóa bản nháp.',
-        ][$request->query['notice'] ?? ''] ?? null;
+            'saved' => 'Đã thêm đơn hàng thành công.', 'placed' => 'Đã đặt hàng, đơn đang chờ giám đốc xác nhận.', 'confirmed' => 'Đã xác nhận đơn hàng.', 'deleted' => 'Đã xóa đơn hàng nháp.',
+        ][self::text($request->query['notice'] ?? null)] ?? null;
         return GiaoDienController::hienThi('orders/danh_sach', compact(
             'title', 'pagePath', 'logoutKey', 'principal', 'presentation', 'query', 'selection', 'detail',
             'products', 'unitNames', 'values', 'earliest', 'completeProfile', 'keyToken', 'message', 'fieldErrors', 'stale', 'result', 'notice', 'xemTruoc',

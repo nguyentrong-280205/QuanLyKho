@@ -133,12 +133,22 @@ return static function (array $f, array $root, array $row, array $present, array
                 if (!$ok) continue;
                 if ($kind === 'REJECTED' && ($item->sourceQcType ?? '') === 'MATERIAL') continue; // NL không đạt trả NCC khi giao
                 $lot = $lotName($item->lotId ?? '', ($item->lotKind ?? '') !== 'MATERIAL', $item);
+                // Dòng tóm tắt kết quả QC hiện dưới ô chọn (bieu_mau.js: data-qc-summary).
+                $dv = isset($item->unitName) && $item->unitName !== '' ? ' ' . mb_strtolower((string) $item->unitName, 'UTF-8') : '';
+                $tomTatQc = implode(' · ', array_filter([
+                    isset($item->inspectedBase) && is_numeric($item->inspectedBase) ? 'Lượng kiểm ' . $qty($item->inspectedBase) . $dv : null,
+                    'Đạt ' . $qty($item->acceptedBase ?? '0') . $dv,
+                    'Không đạt ' . $qty($item->rejectedBase ?? '0') . $dv
+                        . (($item->sourceQcType ?? '') === 'MATERIAL' && bccomp((string) ($item->rejectedBase ?? '0'), '0', 6) > 0 ? ' (đã trả nhà cung cấp khi giao)' : ''),
+                    $kind === 'REJECTED' ? 'Lỗi còn chờ tiếp nhận ' . $qty($conLoi) . $dv : 'Đạt còn chờ nhập ' . $qty($conDat) . $dv,
+                ]));
                 // Hàng lỗi: hiện mọi loại QC (ghi rõ loại), Loại QC nguồn tự điền theo lựa chọn (data-source-qc-type).
                 $add((string) $item->id, ($kind === 'REJECTED' ? ($tenLoaiQc[$item->sourceQcType ?? ''] ?? 'QC') : 'QC') . ' ' . $item->id . ' — lô ' . $lot
                     . ($kind === 'REJECTED' ? ' — lỗi còn chờ tiếp nhận ' . $qty($conLoi) . ' (lỗi ' . $qty($item->rejectedBase ?? '0') . ')'
                         : ' — còn chờ nhập ' . $qty($conDat) . ' (đạt ' . $qty($item->acceptedBase ?? '0') . ')'),
                     '', '', false,
                     BieuMauDong::giaTriCopy($f, $item), ['item-id' => (string) ($item->itemId ?? ''), 'source-qc-type' => (string) ($item->sourceQcType ?? ''),
+                        'qc-summary' => $tomTatQc,
                         'copy-labels' => json_encode(['lotId' => $lot, 'lotKind' => TenThamChieuGiaoDien::nhan($item->lotKind ?? ''),
                             'unitId' => (string) ($item->unitName ?? $item->unitId ?? ''),
                             'packagingVersionId' => isset($item->packagingLabel) ? $item->packagingLabel . ' (theo lô — nhập theo ' . mb_strtolower((string) ($item->unitName ?? 'đơn vị cơ sở'), 'UTF-8') . ')' : 'Không dùng — nhập theo đơn vị cơ sở'], JSON_UNESCAPED_UNICODE)]);
@@ -193,6 +203,9 @@ return static function (array $f, array $root, array $row, array $present, array
             if ($field === 'unitCode') $parent = 'containerType';
             foreach ($items as $item) {
                 if (!is_object($item) || !$passes($item)) continue;
+                // Yêu cầu nhập thành phẩm: chỉ phân công mà xưởng đã xác nhận nhận nguyên liệu (giữ lại giá trị đang lưu khi sửa).
+                if ($field === 'planLineId' && $resource['endpoint'] === '/product-requests' && ($item->materialsReceived ?? true) === false
+                    && (string) ($item->id ?? '') !== $text($root['planLineId'] ?? '')) continue;
                 if (isset($itemKey) && !isset($item->{$itemKey})) continue;
                 if ($lookup === '/lookups/allocation-sources' && isset($itemKey) && ($item->family ?? 'RECEIPT') !== 'RECEIPT') continue;
                 $value = (string) ($item->{$f['valueKey'] ?? 'id'} ?? '');
@@ -232,6 +245,10 @@ return static function (array $f, array $root, array $row, array $present, array
                 }
                 $extra = [];
                 if (isset($item->shelfLifeDays)) $extra['shelf-life'] = (string) $item->shelfLifeDays;
+                // Yêu cầu nhập thành phẩm: sản lượng còn lại của phân công để form tự điền ô Sản lượng hoàn thành (bieu_mau.js).
+                if ($field === 'planLineId' && $resource['endpoint'] === '/product-requests' && isset($item->remainingCompletedBase)) {
+                    $extra['remaining-completed'] = (string) $item->remainingCompletedBase;
+                }
                 if (isset($item->baseUnitId)) {
                     $extra['base-unit'] = (string) $item->baseUnitId;
                     foreach ($lookups['/lookups/units'] ?? [] as $unit) {

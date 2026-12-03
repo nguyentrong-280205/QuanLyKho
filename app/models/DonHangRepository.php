@@ -16,6 +16,9 @@ $customerOrders = function ($c = GiaTri::Thieu, $customerId = GiaTri::Thieu, $_g
     if (TuongThich::dung($customerId)) {
         TuongThich::goi($clauses, 'push', ['customer_id=?']);
         TuongThich::goi($params, 'push', [$customerId]);
+    } else {
+        // Giám đốc không xem bản nháp khách chưa đặt.
+        TuongThich::goi($clauses, 'push', ["status<>'NHAP'"]);
     }
     if (TuongThich::dung($q)) {
         TuongThich::goi($clauses, 'push', ['UPPER(code) LIKE ? ESCAPE N\'~\'']);

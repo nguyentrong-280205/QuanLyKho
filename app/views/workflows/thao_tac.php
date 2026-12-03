@@ -7,7 +7,7 @@ $extraActions = array_filter($allowed, static function (array $entry, string $id
     // Endpoint tra cứu nhân viên chỉ phục vụ ô chọn trong form; phiếu xuất bán chỉ giữ nút Chi tiết/Xóa/Xác nhận (yêu cầu 01/12/2026).
     if (in_array($id, ['receiptAssignments.options', 'issueAssignments.options'], true)
         || ($resource['endpoint'] === '/issues' && ($resource['listParams']['kind'] ?? '') === 'SALE')
-        || ($resource['endpoint'] === '/receipts' && in_array($resource['listParams']['kind'] ?? '', ['FINISHED', 'RETURN', 'REJECTED'], true))) {
+        || ($resource['endpoint'] === '/receipts' && in_array($resource['listParams']['kind'] ?? '', ['FINISHED', 'RETURN', 'REJECTED', 'MATERIAL'], true))) {
         return false;
     }
     if (in_array($id, ['plans.queue', 'plans.planningContext'], true)

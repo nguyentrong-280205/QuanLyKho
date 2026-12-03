@@ -194,14 +194,15 @@ $case('UC21-T01', 'API', function () use ($nguoi, $http, $dat, $mot, $day, $stoc
     $qc = $qc->data ?? $qc;
     $confirmed = $http($qcUser->api('POST', "/qc/materials/{$qc->id}/confirm", ['expectedVersion' => (int) $qc->version]), 200);
     $confirmed = $confirmed->data ?? $confirmed;
-    $received = $http($manager->api('POST', '/receipts', ['kind' => 'MATERIAL', 'warehouseId' => '1', 'lines' => [[
+    // Từ 03/12/2026: phiếu nhập nguyên liệu phải chọn nhân viên; lập xong là gửi ngay cho nhân viên (DA_XAC_NHAN).
+    $staffId = (string) $mot('SELECT id FROM TaiKhoan WHERE login=?', [VAI_TRO['staff']])['id'];
+    $received = $http($manager->api('POST', '/receipts', ['kind' => 'MATERIAL', 'warehouseId' => '1', 'staffIds' => [$staffId], 'lines' => [[
         'qcLineId' => $confirmed->lines[0]->id, 'lotKind' => 'MATERIAL', 'lotId' => $lot->id, 'locationId' => $location,
         'unitId' => (string) $purchase['unit_id'], 'quantity' => '1',
     ]]]), 201);
-    $draft = $received->data ?? $received;
-    $base = '/receipts/' . $draft->id;
-    $confirmedReceipt = $http($manager->api('POST', $base . '/confirm-allocation', ['expectedVersion' => (int) $draft->version]), 200);
-    $confirmedReceipt = $confirmedReceipt->data ?? $confirmedReceipt;
+    $confirmedReceipt = $received->data ?? $received;
+    $base = '/receipts/' . $confirmedReceipt->id;
+    $dat($confirmedReceipt->status === 'DA_XAC_NHAN' && in_array($staffId, $confirmedReceipt->staffIds ?? [], true), 'Phiếu nhập nguyên liệu chưa được gửi cho nhân viên được chọn.');
     $dat($readStock($lot->id, $location) === $before, 'Tồn thay đổi trước khi ghi sổ nhập.');
     $posted = $http($staff->api('POST', $base . '/post-material', $stockPayload($confirmedReceipt)), 200);
     $posted = $posted->data ?? $posted;

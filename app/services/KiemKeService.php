@@ -26,6 +26,23 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
             return null;
         };
         $tenVt = static fn ($id) => TuongThich::lay(TuongThich::goi($repo, 'one', [$c, 'ViTriLuuKho', (object) ['id' => $id]]), 'name') ?? ('#' . $id);
+        // Gắn sẵn tên vị trí + mã lô vào từng dòng (vị trí, snapshot, lượt đếm, chênh lệch) để Hội đồng kiểm kê — không có quyền
+        // tra danh mục kho — vẫn thấy đang đếm ở đâu, lô nào (03/12/2026).
+        $boNhoTen = [];
+        $themTen = static function ($r) use ($rowDto, $tenVt, $repo, $c, &$boNhoTen) {
+            $o = ($rowDto)($r);
+            $viTri = TuongThich::lay($r, 'location_id');
+            if (TuongThich::dung($viTri)) {
+                $o->locationName = $boNhoTen['vt:' . $viTri] ??= (string) $tenVt($viTri);
+            }
+            foreach ([['product_lot_id', 'LoThanhPham', 'lotCode'], ['material_lot_id', 'LoNguyenLieu', 'materialLotCode']] as [$cot, $bang, $truong]) {
+                $lo = TuongThich::lay($r, $cot);
+                if (TuongThich::dung($lo)) {
+                    $o->{$truong} = $boNhoTen[$bang . ':' . $lo] ??= (string) (TuongThich::lay(TuongThich::goi($repo, 'one', [$c, $bang, (object) ['id' => $lo]]), 'code') ?? ('#' . $lo));
+                }
+            }
+            return $o;
+        };
         foreach (TuongThich::lap($counts) as $_giaTri1) {
             $count_2 = $_giaTri1;
             TuongThich::goi($countDtos, 'push', [(object) [
@@ -39,7 +56,7 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
                 })(TuongThich::lay($count_2, 'empty_location_ids')),
                 'lines' => TuongThich::goi(TuongThich::goi($repo, 'find', [$c, 'ChiTietLanDem', (object) [
                     'count_id' => TuongThich::lay($count_2, 'id'),
-                ]]), 'map', [$rowDto]),
+                ]]), 'map', [$themTen]),
             ]]);
         }
         foreach (TuongThich::lap($variances) as $_giaTri2) {
@@ -72,17 +89,27 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
             'countRoundIds' => TuongThich::goi($counts, 'map', [function ($l_3 = GiaTri::Thieu) {
                 return TuongThich::chuyen('String', [TuongThich::lay($l_3, 'id')]);
             }]),
-            'locations' => TuongThich::goi($locations, 'map', [$rowDto]),
+            'locations' => TuongThich::goi($locations, 'map', [$themTen]),
             'members' => TuongThich::goi(TuongThich::goi($repo, 'find', [$c, 'ThanhVienKiemKe', (object) [
                 'stocktake_id' => TuongThich::lay($row, 'id'),
             ]]), 'map', [function ($r_2 = GiaTri::Thieu) {
                 return TuongThich::chuyen('String', [TuongThich::lay($r_2, 'account_id')]);
             }]),
+            // Thành viên hội đồng hiển thị bằng tên đăng nhập (ví dụ kiemke01) thay cho mã tài khoản ở trang chi tiết.
+            'memberNames' => (static function () use ($c, $row): ?string {
+                $rows = TuongThich::lay(TuongThich::goi($c, 'execute', ['SELECT a.login FROM ThanhVienKiemKe m JOIN TaiKhoan a ON a.id=m.account_id'
+                    . ' WHERE m.stocktake_id=? ORDER BY a.login', TuongThich::mang([(string) TuongThich::lay($row, 'id')])]), 0);
+                $ten = [];
+                foreach (is_iterable($rows) ? $rows : [] as $r) {
+                    $ten[] = (string) TuongThich::lay($r, 'login');
+                }
+                return $ten === [] ? null : implode(', ', $ten);
+            })(),
             'snapshots' => TuongThich::goi(TuongThich::goi($repo, 'find', [$c, 'SnapshotKiemKe', (object) [
                 'stocktake_id' => TuongThich::lay($row, 'id'),
-            ]]), 'map', [$rowDto]),
+            ]]), 'map', [$themTen]),
             'counts' => $countDtos,
-            'variances' => TuongThich::goi($variances, 'map', [$rowDto]),
+            'variances' => TuongThich::goi($variances, 'map', [$themTen]),
             'verifications' => $verifications,
             'adjustments' => TuongThich::goi(TuongThich::goi($repo, 'find', [$c, 'DeNghiDieuChinhTon', (object) [
                 'stocktake_id' => TuongThich::lay($row, 'id'),
@@ -133,6 +160,18 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
             }
             if (TuongThich::dung((TuongThich::dung($_giaTri7 = (!TuongThich::bang(TuongThich::lay(new TapGiaTri(TuongThich::lay($b, 'locationIds')), 'size'), TuongThich::lay(TuongThich::lay($b, 'locationIds'), 'length')))) ? $_giaTri7 : (!TuongThich::bang(TuongThich::lay(new TapGiaTri(TuongThich::lay($b, 'counterAccountIds')), 'size'), TuongThich::lay(TuongThich::lay($b, 'counterAccountIds'), 'length')))))) {
                 ($fail)(422, 'DUPLICATE_SCOPE', 'Vị trí hoặc thành viên bị lặp.');
+            }
+            // Dự kiến chốt số liệu: chỉ từ ngày hôm nay (giờ Việt Nam) trở đi (03/12/2026).
+            $duKienChot = TuongThich::lay($b, 'plannedCutoff');
+            if (is_string($duKienChot) && $duKienChot !== '') {
+                try {
+                    $ngayChot = (new \DateTimeImmutable($duKienChot))->setTimezone(new \DateTimeZone('Asia/Ho_Chi_Minh'))->format('Y-m-d');
+                } catch (\Exception) {
+                    $ngayChot = '';
+                }
+                if ($ngayChot !== '' && $ngayChot < NguCanhNghiepVu::businessDate()) {
+                    ($fail)(422, 'PLANNED_CUTOFF_IN_PAST', 'Dự kiến chốt số liệu phải từ ngày hôm nay trở đi.');
+                }
             }
             $id = TuongThich::goi($repo, 'insert', [$c_4, 'BienBanKiemKe', (object) [
                 'warehouse_id' => TuongThich::lay($warehouse, 'id'),
@@ -201,7 +240,9 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
             if (TuongThich::dung((TuongThich::bang($action, 'cutoff')))) {
                 ($expectState)($row_4, TuongThich::mang(['NHAP']));
                 if (TuongThich::dung((TuongThich::dung($_giaTri11 = TuongThich::lay($row_4, 'planned_cutoff')) ? TuongThich::toan('>', TuongThich::goi(TuongThich::toanCuc('Date'), 'parse', [TuongThich::toan('+', TuongThich::goi(TuongThich::chuyen('String', [TuongThich::lay($row_4, 'planned_cutoff')]), 'replace', [' ', 'T']), 'Z')]), TuongThich::goi(TuongThich::toanCuc('Date'), 'now', [])) : $_giaTri11))) {
-                    ($fail)(409, 'CUTOFF_NOT_DUE', 'Chưa đến thời điểm chốt đã lập.');
+                    $gioChot = (new \DateTimeImmutable(str_replace(' ', 'T', (string) TuongThich::lay($row_4, 'planned_cutoff')) . 'Z'))
+                        ->setTimezone(new \DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i');
+                    ($fail)(409, 'CUTOFF_NOT_DUE', 'Chưa đến thời điểm dự kiến chốt số liệu (' . $gioChot . '). Biên bản chỉ được chốt từ thời điểm này trở đi.');
                 }
                 $members = TuongThich::goi($repo, 'find', [$c_6, 'ThanhVienKiemKe', (object) [
                     'stocktake_id' => TuongThich::lay($row_4, 'id'),
@@ -476,17 +517,22 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
                         ($productLot = ($requireRow)(TuongThich::goi($repo, 'one', [$c_7, 'LoThanhPham', (object) [
                             'id' => TuongThich::lay($l_8, 'lotId'),
                         ]])));
-                        // Đếm theo pallet/thùng/lốc cần phiên bản quy cách; chỉ đếm lẻ thì không bắt buộc (trước đây thiếu → lỗi 500).
+                        // Dùng quy cách đã gắn với lô khi biểu mẫu chỉ gửi số bao gói thực đếm.
                         $coDongGoi = false;
                         foreach (['pallets', 'cartons', 'packs'] as $truongDg) {
                             $giaTriDg = TuongThich::lay($l_8, $truongDg); // vắng trường → GiaTri::Thieu, không ép kiểu chuỗi
                             if (is_string($giaTriDg) && is_numeric($giaTriDg) && bccomp($giaTriDg, '0', 6) > 0) $coDongGoi = true;
                         }
-                        if (!TuongThich::dung(TuongThich::lay($l_8, 'packagingVersionId')) && $coDongGoi) {
-                            ($fail)(422, 'PACKAGING_REQUIRED', 'Đếm theo pallet/thùng/lốc phải chọn phiên bản quy cách.');
+                        $packagingVersionId = TuongThich::lay($l_8, 'packagingVersionId');
+                        if ($coDongGoi && !TuongThich::dung($packagingVersionId)) {
+                            $packagingVersionId = TuongThich::lay($productLot, 'packaging_version_id');
+                            if (!TuongThich::dung($packagingVersionId)) {
+                                ($fail)(422, 'PACKAGING_REQUIRED', 'Lô thành phẩm chưa có quy cách đóng gói. Hãy bổ sung quy cách cho lô trước khi đếm pallet, thùng hoặc lốc.');
+                            }
+                            TuongThich::gan($l_8, 'packagingVersionId', (string) $packagingVersionId);
                         }
-                        $anchor = !TuongThich::dung(TuongThich::lay($l_8, 'packagingVersionId')) ? null : ($requireRow)(TuongThich::goi($repo, 'one', [$c_7, 'QuyCachDongGoi', (object) [
-                            'id' => TuongThich::lay($l_8, 'packagingVersionId'),
+                        $anchor = !TuongThich::dung($packagingVersionId) ? null : ($requireRow)(TuongThich::goi($repo, 'one', [$c_7, 'QuyCachDongGoi', (object) [
+                            'id' => $packagingVersionId,
                             'product_id' => TuongThich::lay($productLot, 'product_id'),
                         ]]));
                         foreach (TuongThich::lap(TuongThich::mang([TuongThich::mang(['pallets', 'PALLET']), TuongThich::mang(['cartons', 'CARTON']), TuongThich::mang(['packs', 'PACK'])])) as $_giaTri42) {

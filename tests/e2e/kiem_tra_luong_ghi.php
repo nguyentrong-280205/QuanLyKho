@@ -38,6 +38,8 @@ $case('LUONG-TP', 'API', function () use ($nguoi, $http, $dat, $d, $mot, $day, $
     $line = null;
     foreach ($http($w->api('GET', '/lookups/plan-lines?purpose=PRODUCT'), 200)->data as $x) {
         if ($line !== null) continue;
+        // Từ 03/12/2026: chỉ phân công xưởng đã xác nhận nhận nguyên liệu mới lập yêu cầu nhập thành phẩm.
+        if (($x->materialsReceived ?? false) !== true) continue;
         $used = (string) $mot('SELECT COALESCE(SUM(qty_completed),0) AS n FROM ChiTietYeuCauNhapTP WHERE plan_line_id=?', [$x->id])['n'];
         if (bccomp(bcsub((string) $x->qtyBase, $used, 6), '24', 6) >= 0) $line = $x;
     }
@@ -93,7 +95,9 @@ $case('LUONG-XUATBAN', 'API', function () use ($nguoi, $http, $dat, $d, $mot, $t
         $o = $d($http($c->api('POST', '/orders', ['dueDate' => (new DateTimeImmutable('today', new DateTimeZone('Asia/Ho_Chi_Minh')))->modify('+8 days')->format('Y-m-d'),
             'deliveryAddress' => $def->deliveryAddress ?: 'Địa chỉ kiểm thử', 'recipient' => $def->recipient ?: 'Người nhận', 'recipientPhone' => $def->recipientPhone ?: '0900000001',
             'lines' => [['productId' => $sp, 'unitId' => (string) $pk['unit_id'], 'packagingVersionId' => (string) $pk['id'], 'quantity' => '1']]]), 201));
-        $http($c->api('POST', '/orders/' . $o->id . '/submit', ['expectedVersion' => (int) $o->version]), 200);
+        $o = $d($http($c->api('POST', '/orders/' . $o->id . '/submit', ['expectedVersion' => (int) $o->version]), 200));
+        // Từ commit 85e0046: đặt hàng → CHO_XAC_NHAN, giám đốc xác nhận → XAC_NHAN mới vào nguồn xuất kho.
+        $http($nguoi('board')->api('POST', '/orders/' . $o->id . '/confirm', ['expectedVersion' => (int) $o->version]), 200);
         $order = $tim() ?? throw new KhongDat('Đơn vừa xác nhận không xuất hiện trong nguồn điều phối xuất.');
     }
     $lot = $b['loTP']; $loc = $b['viTriTP'];

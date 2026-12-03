@@ -39,7 +39,7 @@ $return = $ordersUrl($query) . '#' . $focus;
                     <?php require __DIR__ . '/tao_don.php'; ?>
                 <?php else: ?>
                     <input type="hidden" name="body[expectedVersion]" value="<?= $e($values['expectedVersion'] ?? $detail->version) ?>">
-                    <p class="text-sm text-slate-600"><?= $deleting ? 'Chỉ bản nháp chưa có dữ liệu phụ thuộc mới được xóa.' : ($selection === 'orders.confirm' ? 'Xác nhận đơn khách đã đặt; sau bước này đơn được đưa vào kế hoạch sản xuất/xuất kho.' : 'Đơn giá và thành tiền được chốt khi đặt hàng; đơn sẽ chờ giám đốc xác nhận.') ?> <strong><?= $e($detail->code) ?></strong></p>
+                    <p class="text-sm text-slate-600"><?= $deleting ? 'Chỉ bản nháp chưa có dữ liệu phụ thuộc mới được xóa.' : ($selection === 'orders.confirm' ? 'Xác nhận đơn khách đã đặt; sau bước này đơn được đưa vào kế hoạch sản xuất/xuất kho.' : 'Đơn giá và thành tiền được chốt khi đặt hàng. Đơn hàng sẽ chờ lên kế hoạch.') ?><?php if ($selection !== 'orders.submit'): ?> <strong><?= $e($detail->code) ?></strong><?php endif ?></p>
                 <?php endif ?>
                 <div class="wms-dialog-footer">
                     <a href="<?= $return ?>" class="wms-button">Hủy</a>

@@ -69,10 +69,11 @@ final class MaChungTu
 
     public static function soTuMa(string $prefix, string $code): ?string
     {
-        if (!preg_match('/\\A' . preg_quote($prefix, '/') . '([0-9]{2,19})\\z/', $code, $groups)) {
+        $pattern = $prefix === 'KHSX' ? '(?:KH|KHSX)' : preg_quote($prefix, '/');
+        if (!preg_match('/\\A' . $pattern . '([0-9]{2,19})\\z/', $code, $groups)) {
             return null;
         }
         $digits = ltrim($groups[1], '0');
-        return $digits !== '' && self::dinhDang($prefix, $digits) === $code ? $digits : null;
+        return $digits !== '' && str_pad($digits, 2, '0', STR_PAD_LEFT) === $groups[1] ? $digits : null;
     }
 }

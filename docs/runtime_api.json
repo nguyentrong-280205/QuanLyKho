@@ -23127,7 +23127,7 @@
           "contentBase64": {
             "type": "string",
             "minLength": 4,
-            "maxLength": 87384
+            "maxLength": 682668
           }
         }
       },

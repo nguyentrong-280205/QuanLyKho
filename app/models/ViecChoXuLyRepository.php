@@ -68,7 +68,8 @@ final class ViecChoXuLyRepository
                     OR (h.status='DA_XAC_NHAN' AND h.expires_at>SYSUTCDATETIME()))),0)");
         $total = 0;
         foreach ($sources as $source) {
-            if ($source->family !== 'ISSUE' || $source->kind !== 'SALE') {
+            if ($source->family !== 'ISSUE' || $source->kind !== 'SALE' || !DonHangSanSangXuat::sanSang((string) $source->id)
+                || !DonHangSanSangXuat::conPhaiLapPhieu((string) $source->id)) {
                 continue;
             }
             $query->execute([$source->id]);

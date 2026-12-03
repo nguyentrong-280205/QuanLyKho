@@ -23,7 +23,7 @@ final class BieuMauDong
             ['name' => 'lotId', 'label' => 'Lô đã đăng ký', 'type' => 'select', 'lookup' => '/lookups/count-lots', 'filterLocalFrom' => ['lotKind' => 'lotKind'], 'optional' => true],
             ['name' => 'reportedLotCode', 'label' => 'Mã lô khai báo nếu chưa định danh', 'type' => 'text', 'optional' => true],
             ['name' => 'qualityBucket', 'label' => 'Chất lượng thực tế', 'type' => 'select', 'options' => ['DAT', 'QUARANTINE', 'FAILED', 'EXPIRED', 'UNKNOWN']],
-            ['name' => 'packagingVersionId', 'label' => 'Phiên bản quy cách', 'type' => 'packaging', 'optional' => true],
+            ['name' => 'packagingVersionId', 'type' => 'hidden', 'optional' => true],
             ['name' => 'pallets', 'label' => 'Pallet nguyên', 'type' => 'decimal', 'optional' => true],
             ['name' => 'cartons', 'label' => 'Thùng lẻ', 'type' => 'decimal', 'optional' => true],
             ['name' => 'packs', 'label' => 'Lốc lẻ', 'type' => 'decimal', 'optional' => true],
@@ -262,6 +262,96 @@ final class BieuMauDong
             return '';
         }
         return $date->modify('+' . (int) $days . ' days')->format('Y-m-d');
+    }
+
+    public static function kiemKeMacDinh(stdClass $stocktake, \PDO $pdo): array
+    {
+        $generation = (string) $stocktake->scopeGeneration;
+        $counts = array_filter((array) ($stocktake->counts ?? []), static fn (stdClass $count): bool =>
+            (string) $count->scopeGeneration === $generation);
+        $latest = null;
+        $round = 1;
+        foreach ($counts as $count) {
+            $round = max($round, (int) $count->sequence + 1);
+            if ($count->status === 'DA_NOP' && ($latest === null || $count->sequence > $latest->sequence)) {
+                $latest = $count;
+            }
+        }
+
+        if ($latest !== null) {
+            $lines = [];
+            foreach ((array) $latest->lines as $line) {
+                $raw = $line->breakdown ?? null;
+                $breakdown = is_string($raw) ? (array) json_decode($raw) : (array) $raw;
+                $kind = isset($line->productLotId) ? 'PRODUCT' : (isset($line->materialLotId) ? 'MATERIAL' : 'UNKNOWN');
+                $quantities = $kind === 'PRODUCT'
+                    ? array_intersect_key($breakdown, array_flip(['pallets', 'cartons', 'packs', 'looseUnits']))
+                    : array_intersect_key($breakdown, ['materialQuantityBase' => true]);
+                $quantityField = $kind === 'PRODUCT' ? 'looseUnits' : 'materialQuantityBase';
+                if ($quantities === []) {
+                    $quantities[$quantityField] = (string) $line->qtyCounted;
+                }
+                $lines[] = [
+                    'locationId' => (string) $line->locationId,
+                    'lotKind' => $kind,
+                    'lotId' => (string) ($line->materialLotId ?? $line->productLotId ?? ''),
+                    'reportedLotCode' => $line->reportedLotCode ?? '',
+                    'qualityBucket' => $line->qualityBucket,
+                    'condition' => $line->conditionNote ?? '',
+                ] + $quantities;
+            }
+            return compact('round', 'lines');
+        }
+
+        $snapshots = array_filter((array) ($stocktake->snapshots ?? []), static fn (stdClass $snapshot): bool =>
+            (string) $snapshot->scopeGeneration === $generation);
+        $lots = array_values(array_unique(array_column($snapshots, 'productLotId')));
+        $lots = array_values(array_filter($lots, static fn ($lot): bool => $lot !== null && $lot !== ''));
+        $factors = [];
+        if ($lots !== []) {
+            $params = implode(',', array_fill(0, count($lots), '?'));
+            $statement = $pdo->prepare(
+                "SELECT l.id, u.code, p.units_per_pack
+                 FROM LoThanhPham l
+                 JOIN QuyCachDongGoi anchor ON anchor.id = l.packaging_version_id
+                 JOIN QuyCachDongGoi p ON p.product_id = l.product_id AND p.revision = anchor.revision
+                 JOIN DonViTinh u ON u.id = p.unit_id
+                 WHERE l.id IN ($params) AND u.code IN ('CARTON', 'PACK')"
+            );
+            $statement->execute($lots);
+            foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $packaging) {
+                $factors[$packaging['id']][$packaging['code']] = (string) $packaging['units_per_pack'];
+            }
+        }
+
+        $lines = [];
+        foreach ($snapshots as $snapshot) {
+            $product = isset($snapshot->productLotId);
+            $lot = (string) ($snapshot->productLotId ?? $snapshot->materialLotId);
+            $quantity = (string) $snapshot->qtySystem;
+            $line = [
+                'locationId' => (string) $snapshot->locationId,
+                'lotKind' => $product ? 'PRODUCT' : 'MATERIAL',
+                'lotId' => $lot,
+                'qualityBucket' => $snapshot->qualityBucket,
+            ];
+            if ($product) {
+                foreach (['CARTON' => 'cartons', 'PACK' => 'packs'] as $unit => $field) {
+                    $factor = $factors[$lot][$unit] ?? null;
+                    if ($factor !== null && bccomp($factor, '0', 9) > 0 && bccomp($quantity, $factor, 9) >= 0) {
+                        $line[$field] = bcdiv($quantity, $factor, 0);
+                        $quantity = bcsub($quantity, bcmul($line[$field], $factor, 9), 6);
+                    }
+                }
+                if (bccomp($quantity, '0', 6) !== 0 || !isset($line['cartons']) && !isset($line['packs'])) {
+                    $line['looseUnits'] = $quantity;
+                }
+            } else {
+                $line['materialQuantityBase'] = $quantity;
+            }
+            $lines[] = $line;
+        }
+        return compact('round', 'lines');
     }
 
     /** Lấy danh sách phiên bản quy cách từ danh mục thành phẩm (lookups /lookups/products hoặc /products). */

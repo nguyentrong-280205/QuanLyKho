@@ -59,14 +59,18 @@ if ($recordId !== null) {
 }
 /* Phiếu nhập thành phẩm / nhập hàng trả đạt QC (gửi thẳng cho nhân viên được giao): quản lý chỉ còn Chi tiết, Xóa (= hủy phiếu);
    nhân viên được giao: Xác nhận đã nhập kho. Yêu cầu ngày 01/12/2026. */
-if ($resource['endpoint'] === '/receipts' && in_array($resource['listParams']['kind'] ?? '', ['FINISHED', 'RETURN', 'REJECTED'], true)) {
+if ($resource['endpoint'] === '/receipts' && in_array($resource['listParams']['kind'] ?? '', ['FINISHED', 'RETURN', 'REJECTED', 'MATERIAL'], true)) {
     $theoOp = [];
     foreach ($buttons as $button) {
         if ($button[0] !== null) $theoOp[$button[0]] = $button;
     }
     $buttons = array_values(array_filter([
         isset($readId, $theoOp[$readId]) ? $theoOp[$readId] : null,
+        // Phiếu nhập nguyên liệu lập theo cách cũ (chưa gửi nhân viên): Sửa → chọn nhân viên → lưu là gửi đi.
+        ($resource['listParams']['kind'] ?? '') === 'MATERIAL' && isset($theoOp['receipts.updateAllocation'])
+            ? ['receipts.updateAllocation', 'Sửa / chọn nhân viên', 'secondary', []] : null,
         isset($theoOp['receipts.cancel']) ? ['receipts.cancel', 'Xóa', 'danger', []] : null,
+        isset($theoOp['receipts.postMaterial']) ? $theoOp['receipts.postMaterial'] : null,
         isset($theoOp['receipts.postProduct']) ? $theoOp['receipts.postProduct'] : null,
         isset($theoOp['receipts.postReturn']) ? $theoOp['receipts.postReturn'] : null,
         isset($theoOp['receipts.postRejected']) ? $theoOp['receipts.postRejected'] : null,
@@ -86,6 +90,11 @@ if ($resource['endpoint'] === '/issues' && ($resource['listParams']['kind'] ?? '
         isset($theoOp['issues.confirmAllocation']) ? ['issues.confirmAllocation', 'Xác nhận', 'primary', []] : null,
         isset($theoOp['issues.postSale']) ? ['issues.postSale', 'Giao hàng thành công', 'primary', []] : null,
     ]));
+}
+/* Yêu cầu cấp nguyên liệu chờ xưởng xác nhận: nút xác nhận đã nhận nguyên liệu ngay ở danh sách (lần xuất chưa xác nhận đầu tiên). */
+if ($resource['endpoint'] === '/material-requests' && !$showDetail && !empty($row->pendingReceiptIssueId)
+    && isset($allowed['materialRequests.confirmReceipt'])) {
+    $buttons[] = ['materialRequests.confirmReceipt', 'Xác nhận đã nhận nguyên liệu', 'primary', ['issueId' => (string) $row->pendingReceiptIssueId]];
 }
 ?>
 <div class="flex flex-wrap items-center gap-2 sm:min-w-max">

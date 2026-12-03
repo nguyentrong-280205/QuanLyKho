@@ -10,7 +10,7 @@ use Kho\LoiHttp;
 $tepHopLe = [
     'image/png' => "\x89PNG\r\n\x1A\n",
     'image/jpeg' => "\xFF\xD8\xFF\xE0",
-    'application/pdf' => '%PDF-1.7' . str_repeat(' ', 65528),
+    'application/pdf' => '%PDF-1.7' . str_repeat(' ', (500 * 1024) - strlen('%PDF-1.7')),
 ];
 foreach ($tepHopLe as $kieuTep => $noiDung) {
     if (BangChung::giaiMaNoiDung($kieuTep, base64_encode($noiDung)) !== $noiDung) {
@@ -42,4 +42,4 @@ if (array_keys(BangChungController::handlers()) !== ['evidence.create', 'evidenc
     throw new RuntimeException('Thiếu tuyến xử lý bằng chứng.');
 }
 
-echo "PASS: MIME, chữ ký PNG/JPEG/PDF, base64, giới hạn 64 KiB và điểm vào controller.\n";
+echo "PASS: MIME, chữ ký PNG/JPEG/PDF, base64, giới hạn 500 KiB và điểm vào controller.\n";

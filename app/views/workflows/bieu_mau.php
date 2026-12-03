@@ -122,7 +122,7 @@ $renderField = static function (array $f, array $schema, string $name, mixed $va
                     <a class="underline" href="<?= $url('api/v1/evidence/' . $id) ?>">Bằng chứng #<?= $e($id) ?></a>
                     <span class="text-xs text-slate-500">(bỏ chọn để không dùng)</span></label>
             <?php endforeach ?>
-            <label>Tải thêm tệp (PNG, JPEG hoặc PDF, tối đa 64 KiB mỗi tệp)
+            <label>Tải thêm tệp (PNG, JPEG hoặc PDF, tối đa <?= Kho\BangChung::KICH_THUOC_TOI_DA / 1024 ?> KiB mỗi tệp)
                 <input type="file" class="wms-input" name="<?= $e($fileKey) ?>[]" multiple accept="image/png,image/jpeg,application/pdf" data-evidence-input>
             </label>
             <p class="text-xs text-slate-500">Tệp được tải lên khi bấm Lưu; mã bằng chứng tự gắn vào thao tác.</p>
@@ -213,6 +213,22 @@ $renderField = static function (array $f, array $schema, string $name, mixed $va
         </label><?php
         return;
     }
+    if ($uiType === 'fixed-warehouse') {
+        // Kho cố định theo loại (ví dụ nhập nguyên liệu luôn vào Kho nguyên liệu): tự điền, không cho chọn.
+        $loaiKho = (string) ($f['filter']['type'] ?? '');
+        $khoPhuHop = array_values(array_filter($lookups[$f['lookup'] ?? '/lookups/warehouses'] ?? [], static fn (object $kho): bool =>
+            ($loaiKho === '' || ($kho->type ?? '') === $loaiKho) && ($kho->status ?? 'ACTIVE') === 'ACTIVE'));
+        $khoChon = null;
+        foreach ($khoPhuHop as $kho) {
+            if ((string) $kho->id === $text($value)) $khoChon = $kho;
+        }
+        $khoChon ??= $khoPhuHop[0] ?? null;
+        ?><label><?= $e($label) ?> *
+            <input class="wms-input" readonly aria-readonly="true" value="<?= $e($khoChon->name ?? '') ?>" placeholder="Chưa có kho phù hợp đang hoạt động">
+            <input type="hidden" name="<?= $e($name) ?>" value="<?= $e($khoChon === null ? '' : (string) $khoChon->id) ?>">
+        </label><?php
+        return;
+    }
     if ($uiType === 'packaging' || $field === 'packagingVersionId') {
         $packs = array_values(array_filter(BieuMauDong::quyCach($lookups), static fn (object $pack): bool => $pack->current));
         $product = $text($row['productId'] ?? $row['itemId'] ?? $root['itemId'] ?? $root['productId'] ?? '');
@@ -246,6 +262,7 @@ $renderField = static function (array $f, array $schema, string $name, mixed $va
     if (($f['type'] ?? '') === 'decimal' || (str_contains((string) ($schema['pattern'] ?? ''), '{1,14}') && str_contains((string) ($schema['pattern'] ?? ''), '{1,6}'))) $schema['uiType'] = 'decimal';
     if (($f['type'] ?? '') === 'datetime') $schema['format'] = 'date-time';
     if (($f['type'] ?? '') === 'date') $schema['format'] = 'date';
+    if (!empty($f['minToday'])) $schema['minToday'] = true;
     ?><label><?= $e($label) ?><?= $must ? ' *' : '' ?>
         <?php $schemaInput($name, $schema, $value, $must); ?>
         <?php if (!empty($f['autoExpiry'])): ?><span class="text-xs text-slate-500" data-auto-expiry-note>Tự tính theo ngày sản xuất và hạn dùng của thành phẩm; vẫn có thể sửa.</span><?php endif ?>
@@ -321,6 +338,9 @@ foreach ($fields as $field => $schema) {
     </div>
     <a class="wms-button wms-button--ghost wms-button--icon" href="<?= $return ?>" data-workflow-close aria-label="Đóng biểu mẫu">×</a>
 </div>
+<?php if ($selection === 'stocktakes.count'): ?>
+    <p class="text-sm text-slate-600">Vòng đầu điền sẵn từ tồn kho đã chốt. Khi đếm lại, form lấy số liệu vòng trước đã nộp. Hãy kiểm tra tại kho và sửa số lượng, chất lượng hoặc tình trạng theo thực tế trước khi lưu.</p>
+<?php endif ?>
 <?php if (in_array($selection, ['purchases.create', 'purchases.update'], true)): ?>
     <form method="get" action="<?= $url($pagePath) ?>" class="wms-toolbar wms-search-fields">
         <input type="hidden" name="op" value="<?= $e($selection) ?>">
@@ -355,7 +375,7 @@ foreach ($fields as $field => $schema) {
     <?php foreach ($contextQuery ?? [] as $contextKey => $contextValue): ?>
         <input type="hidden" name="context[<?= $e($contextKey) ?>]" value="<?= $e($contextValue) ?>">
     <?php endforeach ?>
-    <?php if ($selection === 'evidence.create'): ?><label>Tệp PNG, JPEG hoặc PDF (tối đa 64 KiB)
+    <?php if ($selection === 'evidence.create'): ?><label>Tệp PNG, JPEG hoặc PDF (tối đa <?= Kho\BangChung::KICH_THUOC_TOI_DA / 1024 ?> KiB)
         <input name="evidence" type="file" class="wms-input" accept="image/png,image/jpeg,application/pdf" required>
     </label><?php endif ?>
     <div class="wms-form-fields">

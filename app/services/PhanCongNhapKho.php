@@ -50,6 +50,7 @@ class PhanCongNhapKho
             $family === 'receipts' && $kind === PhanCongNhapKho::LOAI => PhanCongNhapKho::class,
             $family === 'receipts' && $kind === PhanCongNhapHangTra::LOAI => PhanCongNhapHangTra::class,
             $family === 'receipts' && $kind === PhanCongNhapHangLoi::LOAI => PhanCongNhapHangLoi::class,
+            $family === 'receipts' && $kind === PhanCongNhapNguyenLieu::LOAI => PhanCongNhapNguyenLieu::class,
             $family === 'issues' && $kind === PhanCongXuatBan::LOAI => PhanCongXuatBan::class,
             default => null,
         };

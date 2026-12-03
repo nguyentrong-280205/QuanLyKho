@@ -352,6 +352,10 @@ $createProductionService = function ($context = GiaTri::Thieu) use (&$fail, &$re
             if (TuongThich::dung(TuongThich::toan('>', TuongThich::lay($b_3, 'startDate'), TuongThich::lay($b_3, 'endDate')))) {
                 ($fail)(422, 'SCHEDULE_INVALID', 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.');
             }
+            // Chỉ lập kế hoạch từ ngày hôm nay trở đi (03/12/2026).
+            if ((string) TuongThich::lay($b_3, 'startDate') < NguCanhNghiepVu::businessDate()) {
+                ($fail)(422, 'SCHEDULE_IN_PAST', 'Ngày bắt đầu kế hoạch phải từ ngày hôm nay trở đi.');
+            }
             $id_3 = TuongThich::goi($repo, 'insert', [$c_5, 'KeHoachSanXuat', (object) [
                 'order_id' => TuongThich::lay($order_2, 'id'),
                 'start_date' => TuongThich::lay($b_3, 'startDate'),
@@ -390,6 +394,11 @@ $createProductionService = function ($context = GiaTri::Thieu) use (&$fail, &$re
             ($expectState)($order_3, TuongThich::mang(['XAC_NHAN', 'DANG_GIAO']));
             if (TuongThich::dung(TuongThich::toan('>', TuongThich::lay($b_4, 'startDate'), TuongThich::lay($b_4, 'endDate')))) {
                 ($fail)(422, 'SCHEDULE_INVALID', 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.');
+            }
+            // Sửa kế hoạch: ngày bắt đầu mới phải từ hôm nay trở đi (giữ nguyên ngày đã lưu thì vẫn cho).
+            if ((string) TuongThich::lay($b_4, 'startDate') < NguCanhNghiepVu::businessDate()
+                && (string) TuongThich::lay($b_4, 'startDate') !== substr((string) TuongThich::lay($row_3, 'start_date'), 0, 10)) {
+                ($fail)(422, 'SCHEDULE_IN_PAST', 'Ngày bắt đầu kế hoạch phải từ ngày hôm nay trở đi.');
             }
             $oldLines = TuongThich::goi($repo, 'find', [$c_6, 'ChiTietKeHoachSanXuat', (object) [
                 'plan_id' => TuongThich::lay($row_3, 'id'),

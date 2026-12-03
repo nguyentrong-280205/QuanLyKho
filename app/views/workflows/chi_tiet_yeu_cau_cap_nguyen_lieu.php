@@ -29,6 +29,7 @@ $return = $workflowUrl($listQuery);
             </div>
             <a class="wms-button wms-button--ghost wms-button--icon" href="<?= $return ?>" data-workflow-close aria-label="Đóng chi tiết">×</a>
         </header>
+        <?php $showSuccess(); ?>
 
         <section class="wms-material-request-source space-y-3" aria-labelledby="material-request-source-title">
             <h3 class="font-semibold" id="material-request-source-title">Phân công sản xuất</h3>

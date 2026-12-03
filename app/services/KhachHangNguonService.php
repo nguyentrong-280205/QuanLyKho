@@ -154,12 +154,17 @@ $createSourceLookupService = function ($context = GiaTri::Thieu) use (&$repo, &$
                                                 'code' => TuongThich::lay($r_3, 'code'),
                                                 'lines' => TuongThich::goi(TuongThich::goi($repo, 'find', [$c, 'ChiTietDonMuaNguyenLieu', (object) [
                                                     'purchase_id' => TuongThich::lay($r_3, 'id'),
-                                                ]]), 'map', [function ($l_4 = GiaTri::Thieu) {
+                                                ]]), 'map', [function ($l_4 = GiaTri::Thieu) use (&$repo, &$c) {
+                                                    // Tên nguyên liệu + đơn vị để ô "Dòng đơn mua" hiện đúng mặt hàng được mua.
+                                                    $nl = TuongThich::goi($repo, 'one', [$c, 'NguyenLieu', (object) ['id' => TuongThich::lay($l_4, 'material_id')]]);
+                                                    $dv = TuongThich::goi($repo, 'one', [$c, 'DonViTinh', (object) ['id' => TuongThich::lay($l_4, 'unit_id')]]);
                                                     return (object) [
                                                         'id' => TuongThich::chuyen('String', [TuongThich::lay($l_4, 'id')]),
                                                         'materialId' => TuongThich::chuyen('String', [TuongThich::lay($l_4, 'material_id')]),
+                                                        ...($nl instanceof \stdClass ? ['materialName' => TuongThich::lay($nl, 'name')] : []),
                                                         'quantityBase' => TuongThich::lay($l_4, 'qty_base'),
                                                         'unitId' => TuongThich::chuyen('String', [TuongThich::lay($l_4, 'unit_id')]),
+                                                        ...($dv instanceof \stdClass ? ['unitName' => TuongThich::lay($dv, 'name')] : []),
                                                     ];
                                                 }]),
                                             ]]);
@@ -333,6 +338,7 @@ $createSourceLookupService = function ($context = GiaTri::Thieu) use (&$repo, &$
                                                                             }
                                                                             return $extra;
                                                                         })(),
+                                                                        'inspectedBase' => TuongThich::lay($r_7, 'qty_inspected'),
                                                                         'acceptedBase' => TuongThich::lay($r_7, 'qty_accepted'),
                                                                         'rejectedBase' => TuongThich::lay($r_7, 'qty_rejected'),
                                                                         // Lượng còn chờ: trừ phần đã nằm trên phiếu đã gửi/đã ghi sổ (phiếu đang soạn không tính để sửa phiếu vẫn chọn lại được).

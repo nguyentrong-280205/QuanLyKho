@@ -47,6 +47,15 @@ $createRequestService = function ($context = GiaTri::Thieu) use (&$repo, &$fail,
             if ($detail) {
                 $handoff['deliveries'] = ($repo->deliveries)($c_2, (string) $row->id);
             }
+            // Lần xuất đầu tiên xưởng chưa xác nhận nhận: để danh sách hiện nút "Xác nhận đã nhận nguyên liệu" ngay ngoài hàng.
+            if ($handoff['receiptStatus'] === 'CHO_XAC_NHAN_NGUYEN_LIEU') {
+                foreach ($handoff['deliveries'] ?? ($repo->deliveries)($c_2, (string) $row->id) as $delivery) {
+                    if ($delivery->receivedAt === null) {
+                        $handoff['pendingReceiptIssueId'] = $delivery->id;
+                        break;
+                    }
+                }
+            }
         }
         return (object) [
             ...$handoff,
@@ -136,6 +145,9 @@ $createRequestService = function ($context = GiaTri::Thieu) use (&$repo, &$fail,
             }
             if (TuongThich::dung((TuongThich::bang($kind_4, 'materialRequests')))) {
                 ($exactMaterials)($c_5, TuongThich::lay($line, 'id'), TuongThich::lay($b, 'lines'));
+            }
+            if ($kind_4 === 'productRequests' && !NhanNguyenLieuXuong::daNhan($c_5, (string) TuongThich::lay($line, 'id'))) {
+                ($fail)(409, 'MATERIALS_NOT_RECEIVED', 'Xưởng chưa xác nhận đã nhận nguyên liệu cho phân công này nên chưa được lập yêu cầu nhập thành phẩm.');
             }
             $notes = (TuongThich::dung((TuongThich::bang($kind_4, 'materialRequests'))) ? TuongThich::goi((TuongThich::rong($_giaTri13 = TuongThich::lay($b, 'notes')) ? '' : $_giaTri13), 'trim', []) : null);
             if (TuongThich::dung((TuongThich::dung($_giaTri14 = $notes) ? TuongThich::toan('>', TuongThich::lay($notes, 'length'), 2000) : $_giaTri14))) {

@@ -13,6 +13,11 @@ foreach ($allowed as $opId => [$operationPath, $verb]) {
     }
 }
 $evidenceId = $_GET['evidenceId'] ?? null;
+$showSuccess = static function () use ($successNotice, $e): void {
+    if ($successNotice !== null) {
+        echo '<p class="wms-notice wms-tone-success" role="status">', $e($successNotice), '</p>';
+    }
+};
 $detailRows = static function (mixed $value, ?string $collection = null) use (&$detailRows, $e, $heading, $presentation, $url, $workflowUrl, $allowed, $contextId): void {
     if (!is_array($value) && !is_object($value)) {
         echo $e($presentation->value($value));
@@ -48,6 +53,7 @@ $detailRows = static function (mixed $value, ?string $collection = null) use (&$
 };
 ob_start();
 ?>
+<?php if ($detail === null && $message === null) $showSuccess(); ?>
 <?php if (is_string($evidenceId) && ctype_digit($evidenceId)): ?>
     <p class="wms-notice"><a class="underline" href="<?= $url('api/v1/evidence/' . $evidenceId) ?>">Tải tệp bằng chứng vừa lưu</a> · Mã <?= $e($evidenceId) ?></p>
 <?php endif ?>
@@ -173,7 +179,7 @@ if (isset($filters['status'])) {
                 <thead><tr><?php foreach ($columns as $column): ?><th scope="col"><?= $e($heading($column)) ?></th><?php endforeach ?><th scope="col">Thao tác</th></tr></thead>
                 <tbody>
                 <?php if ($rows === []): ?>
-                    <tr><td colspan="<?= count($columns) + 1 ?>" class="wms-table-message"><?= $listQuery !== []
+                    <tr><td colspan="<?= count($columns) + 1 ?>" class="wms-table-message"><?= array_intersect_key($listQuery, ['q' => true, 'status' => true]) !== []
                         ? 'Không có bản ghi phù hợp với bộ lọc.'
                         : ($selection === 'productLots.list' ? 'Chưa có lô thành phẩm. Lô sẽ xuất hiện trong Tra cứu tồn sau khi ghi sổ nhập kho.' : 'Chưa có bản ghi.') ?></td></tr>
                 <?php endif ?>
@@ -231,6 +237,54 @@ if (isset($filters['status'])) {
         <p class="wms-table-message">Không có dữ liệu.</p>
     <?php else: ?>
         <?php foreach ($rows as $row): ?>
+        <?php if ($selection === 'reports.stocktake-variances'): ?>
+        <?php
+            // Chênh lệch kiểm kê: chỉ hiện thông tin đọc được (tên thay mã, số định dạng, nhãn tiếng Việt); ẩn khóa nội bộ.
+            $soLuong = static fn ($v): string => is_numeric($v) ? Kho\SoLuongHienThi::dinhDang((string) $v) : '—';
+            $lech = (string) ($row->delta ?? '0');
+            $tyLe = '—';
+            if (is_numeric($row->qtySystem ?? null) && bccomp((string) $row->qtySystem, '0', 6) !== 0 && is_numeric($lech)) {
+                $tyLe = Kho\SoLuongHienThi::dinhDang(bcdiv(bcmul($lech, '100', 6), (string) $row->qtySystem, 2)) . '%';
+            } elseif (is_numeric($lech) && bccomp($lech, '0', 6) !== 0) {
+                $tyLe = 'Sổ sách bằng 0 (hàng thừa)';
+            }
+            $thoiDiemChot = '—';
+            if (!empty($row->cutoffAt)) {
+                try {
+                    $thoiDiemChot = (new DateTimeImmutable((string) $row->cutoffAt))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i');
+                } catch (Exception) {
+                }
+            }
+            $trangThaiChenhLech = [
+                'CHO_XAC_MINH' => 'Chờ xác minh', 'DA_XAC_MINH' => 'Đã xác minh', 'CHO_DUYET' => 'Chờ duyệt điều chỉnh',
+                'DA_DIEU_CHINH' => 'Đã điều chỉnh tồn', 'KHONG_DIEU_CHINH' => 'Không điều chỉnh tồn', 'TU_CHOI' => 'Từ chối điều chỉnh',
+                'VO_HIEU' => 'Vô hiệu (biên bản đã hủy)',
+            ];
+            $thongTin = [
+                'Biên bản kiểm kê' => $row->stocktakeCode ?? '—',
+                'Thời điểm chốt số liệu' => $thoiDiemChot,
+                'Kho' => $row->warehouseName ?? '—',
+                'Vị trí' => $row->locationName ?? '—',
+                'Mặt hàng' => $row->itemName ?? '—',
+                'Lô' => $row->lotCode ?? '—',
+                'Chất lượng' => $presentation->value($row->qualityBucket ?? '—'),
+                'Tồn sổ sách' => $soLuong($row->qtySystem ?? null),
+                'Thực đếm' => $soLuong($row->qtyCounted ?? null),
+                'Chênh lệch' => is_numeric($lech) ? (bccomp($lech, '0', 6) > 0 ? '+' : '') . Kho\SoLuongHienThi::dinhDang($lech) . (bccomp($lech, '0', 6) > 0 ? ' (thừa)' : (bccomp($lech, '0', 6) < 0 ? ' (thiếu)' : '')) : '—',
+                'Tỷ lệ chênh lệch' => $tyLe,
+                'Trạng thái' => $trangThaiChenhLech[$row->status ?? ''] ?? $presentation->value($row->status ?? '—'),
+                'Lý do' => ($row->reason ?? '') !== '' ? $row->reason : '—',
+            ];
+        ?>
+        <section class="wms-web-card">
+            <dl class="wms-record">
+                <?php foreach ($thongTin as $nhan => $giaTri): ?><div><dt><?= $e($nhan) ?></dt><dd><?= $e($giaTri) ?></dd></div><?php endforeach ?>
+            </dl>
+            <?php if (isset($allowed['stocktakes.read'], $row->stocktakeId)): ?>
+                <a class="wms-button" href="<?= $workflowUrl(['op' => 'stocktakes.read', 'id' => $row->stocktakeId]) ?>">Xem biên bản</a>
+            <?php endif ?>
+        </section>
+        <?php continue; endif ?>
         <section class="wms-web-card">
             <?php $detailRows($row); ?>
             <?php if ($selection === 'warehouses.createLocation' || $selection === 'locations.list'): ?>
@@ -268,6 +322,7 @@ if (isset($filters['status'])) {
             <h2 class="wms-section-title" id="workflow-title"><?= $e('Chi tiết ' . mb_strtolower($title, 'UTF-8')) ?></h2>
             <?php if (isset($detail->code)): ?><p class="font-semibold"><?= $e($detail->code) ?></p><?php endif ?>
         </div><a class="wms-button wms-button--icon" href="<?= $workflowUrl($listQuery) ?>" data-workflow-close aria-label="Đóng chi tiết">×</a></div>
+        <?php $showSuccess(); ?>
         <?php $detailRows($detail); ?>
         <?php $row = $detail; $showDetail = true; require __DIR__ . '/nut_ban_ghi.php'; ?>
         <?php require __DIR__ . '/thao_tac.php'; ?>

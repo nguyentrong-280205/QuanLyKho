@@ -60,8 +60,11 @@ final class YeuCau
         if (!preg_match('~^application/(?:json|[a-z0-9.+-]+\+json)(?:\s*;|$)~i', $this->header('Content-Type') ?? '')) {
             return;
         }
-        $payload = file_get_contents('php://input', false, null, 0, 102401);
-        if (strlen($payload) > 102400) {
+        // Evidence JSON contains base64 plus metadata. Other JSON endpoints keep the standard limit.
+        $maxBytes = $this->method === 'POST' && rtrim($this->path, '/') === '/api/v1/evidence'
+            ? 700 * 1024 : 100 * 1024;
+        $payload = file_get_contents('php://input', false, null, 0, $maxBytes + 1);
+        if (strlen($payload) > $maxBytes) {
             throw new LoiHttp(413, 'PAYLOAD_TOO_LARGE', 'Payload too large');
         }
         if ($payload === '') {

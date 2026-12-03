@@ -281,7 +281,7 @@ Trạng thái phiên: `NHAP` → (chốt) `DANG_DEM` → (nộp vòng đếm) `C
 | 1 | warehouse, board, staff, customer, qc | Thử nhập số đếm | Bị chặn |
 | 2 | council | Nhập số đếm vòng 1, nhưng **bỏ sót** một dòng vị trí | Bị chặn (phải đếm hoặc xác nhận trống mọi vị trí) |
 | 3 | council | Nhập chai lẻ **1,5** | Bị chặn (phải là số nguyên) |
-| 4 | council | Đếm theo **thùng/lốc/pallet** mà không chọn quy cách | Bị chặn |
+| 4 | council | Đếm theo **thùng/lốc/pallet** của lô đã đăng ký | Dùng quy cách gắn với lô, lưu đúng số bao gói đã nhập |
 | 5 | council | Không ghi tình trạng hàng | Bị chặn |
 | 6 | council | Nhập số lô 1 = **40 thùng + 0 chai lẻ**, lô 2 = **10 thùng** → **Nộp** | Vòng 1 `DA_NOP`; phiên `CHO_XAC_NHAN` |
 | 7 | council2 | Nộp phiên của council | Bị chặn |

@@ -43,7 +43,13 @@ $schemaInput = static function (string $name, array $schema, mixed $value, bool 
             $value = '';
         }
     }
-    ?><input name="<?= $e($name) ?>" class="wms-input" type="<?= $e($type) ?>" value="<?= $e($value ?? '') ?>"
+    // minToday: chỉ chọn từ ngày hôm nay (giờ Việt Nam) trở đi.
+    $minAttr = '';
+    if (!empty($schema['minToday']) && in_array($type, ['date', 'datetime-local'], true)) {
+        $homNay = (new DateTimeImmutable('today', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d');
+        $minAttr = ' min="' . $e($type === 'date' ? $homNay : $homNay . 'T00:00:00') . '" title="Chỉ chọn từ ngày hôm nay trở đi"';
+    }
+    ?><input name="<?= $e($name) ?>" class="wms-input" type="<?= $e($type) ?>" value="<?= $e($value ?? '') ?>"<?= $minAttr ?>
         <?= $type === 'datetime-local' ? 'data-workflow-datetime step="1"' : '' ?>
         <?= $decimal ? 'data-workflow-decimal pattern="(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+)(?:,[0-9]{1,6})?"' : '' ?>
         <?= $decimal || in_array($schema['type'] ?? '', ['integer', 'number'], true) ? 'inputmode="decimal"' : '' ?>

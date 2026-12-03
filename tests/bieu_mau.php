@@ -326,7 +326,7 @@ if (($body->lines[0]->quantity ?? null) !== '99999999999999.999999') {
 set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
-$shared = ['principal' => $principal, 'logoutKey' => 'x', 'choices' => [], 'listQuery' => [], 'presentation' => $contract,
+$shared = ['principal' => $principal, 'logoutKey' => 'x', 'choices' => [], 'listQuery' => [], 'presentation' => $contract, 'successNotice' => null,
     'warehouseNotices' => [], 'names' => $names, 'keyToken' => 'k', 'message' => null, 'fieldErrors' => [], 'stale' => false];
 $view = static function (string $name, array $data, callable $check, string $label) use ($fail, $shared): void {
     try {
@@ -352,8 +352,9 @@ foreach ([false, true] as $editing) {
         if (!str_contains($html, 'name="ui[lines][0][_balance]"') || !str_contains($html, 'value="95|21|1" selected')) {
             $fail('Xuất TP: ô chọn tồn phải là ui[...][_balance] và chọn sẵn lô/vị trí đã phân bổ.');
         }
-        if (!preg_match('/<select[^>]+name="sourceId"/', $html)) {
-            $fail('Xuất TP: đơn hàng nguồn phải là <select>.');
+        // Từ commit 85e0046: đã có đơn nguồn thì đơn hàng được cố định (input ẩn), chưa có thì là <select>.
+        if (!preg_match('/<input type="hidden" name="sourceId" value="92"/', $html) && !preg_match('/<select[^>]+name="sourceId"/', $html)) {
+            $fail('Xuất TP: thiếu đơn hàng nguồn (cố định hoặc <select>).');
         }
         if ($editing && !str_contains($html, 'name="params[id]" value="7"')) {
             $fail('Xuất TP (sửa): thiếu params[id].');
@@ -443,6 +444,25 @@ $view('inventory/tra_cuu', [
     }
 }, 'Tra cứu kho');
 $stocktakes = $contract->resource('stocktakes');
+// Báo cáo chênh lệch kiểm kê: thẻ chỉ hiện tên, số định dạng, nhãn tiếng Việt; "Xem biên bản" mở đúng biên bản (03/12/2026).
+$view('workflows/danh_sach', [
+    'pagePath' => 'inventory-counts', 'title' => 'Kiểm kê kho', 'resource' => $stocktakes,
+    'allowed' => $contract->allowed($stocktakes, 'stocktakes', $principal), 'selection' => 'reports.stocktake-variances', 'query' => [],
+    'filterFields' => [], 'paramFields' => [], 'meta' => (object) ['page' => 1, 'pageSize' => 20, 'total' => 1], 'isPrimary' => false, 'contextId' => null, 'params' => [],
+    'label' => 'Chênh lệch kiểm kê', 'inbox' => [], 'pendingOrders' => [], 'materialRequestReference' => null, 'issueQueue' => null, 'issueSource' => null,
+    'requestAssignments' => [], 'locationOverview' => null, 'detail' => null,
+    'rows' => [$o(['id' => '20', 'stocktakeId' => '1', 'stocktakeCode' => 'KK01', 'scopeGeneration' => 1, 'snapshotId' => null, 'acceptedCountId' => '2',
+        'locationId' => '6', 'locationName' => 'Vị trí vật tư khởi tạo', 'materialLotId' => '20', 'lotCode' => 'LO-CO2-01', 'itemId' => '24', 'itemName' => 'CO2 thực phẩm',
+        'warehouseId' => '1', 'warehouseName' => 'Kho nguyên liệu', 'qualityBucket' => 'DAT', 'qtySystem' => '0.000000', 'qtyCounted' => '100.000000',
+        'delta' => '100.000000', 'status' => 'DA_DIEU_CHINH', 'cutoffAt' => '2026-11-20T12:21:28.223Z', 'reason' => 'Khởi tạo số liệu', 'varianceRatio' => null, 'version' => 2])],
+], static function (string $html) use ($fail): void {
+    foreach (['KK01', 'Kho nguyên liệu', 'CO2 thực phẩm', 'LO-CO2-01', '+100 (thừa)', 'Đã điều chỉnh tồn', '20/11/2026 19:21', 'op=stocktakes.read&amp;id=1'] as $needle) {
+        if (!str_contains($html, $needle)) $fail("Chênh lệch kiểm kê: thiếu \"$needle\".");
+    }
+    foreach (['acceptedCountId', 'snapshotId', 'qtySystem', 'Thế hệ phạm vi', 'DA_DIEU_CHINH', 'cutoffAt'] as $needle) {
+        if (str_contains($html, $needle)) $fail("Chênh lệch kiểm kê: vẫn còn \"$needle\".");
+    }
+}, 'Chênh lệch kiểm kê');
 $view('workflows/danh_sach', [
     'pagePath' => 'inventory-counts', 'title' => 'Kiểm kê kho', 'resource' => $stocktakes,
     'allowed' => $contract->allowed($stocktakes, 'stocktakes', $principal), 'selection' => 'stocktakes.read', 'query' => [],
@@ -450,11 +470,18 @@ $view('workflows/danh_sach', [
     'label' => 'Chi tiết', 'inbox' => [], 'pendingOrders' => [], 'materialRequestReference' => null, 'issueQueue' => null, 'issueSource' => null,
     'requestAssignments' => [], 'locationOverview' => null,
     'detail' => $o(['id' => '1', 'code' => 'KK-1', 'status' => 'CHO_XAC_NHAN', 'version' => 3, 'warehouseId' => '1',
+        'locationIds' => ['11'], 'locations' => [['id' => '5', 'locationId' => '11']], 'members' => ['19'], 'memberNames' => 'kiemke01', 'scopeGeneration' => 1,
         'variances' => [['id' => '71', 'version' => 2, 'locationId' => '11', 'lotId' => '95', 'lotKind' => 'PRODUCT', 'qualityBucket' => 'DAT', 'delta' => '-1']]]),
 ], static function (string $html) use ($fail): void {
-    foreach (['Kho nguyên liệu', 'Vị trí A1', 'LOT-95', 'stocktakeId=1'] as $needle) {
+    foreach (['Kho nguyên liệu', 'Vị trí A1', 'LOT-95', 'stocktakeId=1', 'kiemke01'] as $needle) {
         if (!str_contains($html, $needle)) {
             $fail("Chi tiết kiểm kê: thiếu \"$needle\".");
+        }
+    }
+    // Yêu cầu 03/12/2026: bỏ mục "Phạm vi vị trí" (mã vị trí, trùng bảng Vị trí kiểm kê) và "Thế hệ phạm vi"; thành viên hiện tên đăng nhập.
+    foreach (['Phạm vi vị trí', 'Thế hệ phạm vi'] as $needle) {
+        if (str_contains($html, $needle)) {
+            $fail("Chi tiết kiểm kê: vẫn còn \"$needle\".");
         }
     }
 }, 'Chi tiết kiểm kê');

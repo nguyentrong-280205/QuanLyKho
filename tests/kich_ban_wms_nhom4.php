@@ -25,6 +25,12 @@ $case('MYSQL-PRODUCT-RETURN', 'API', function () use ($nguoi, $http, $dat, $mot,
         JOIN ThanhPham t ON t.id=l.product_id
         WHERE p.status IN ('DA_DUYET','DANG_THUC_HIEN') AND o.status IN ('XAC_NHAN','DANG_GIAO') AND o.customer_id=?
         AND l.qty_base>COALESCE((SELECT SUM(r.qty_completed) FROM ChiTietYeuCauNhapTP r WHERE r.plan_line_id=l.id),0)
+        AND EXISTS(SELECT 1 FROM PhieuXuatKhoNguyenLieu y JOIN PhieuXuatKho i ON i.material_request_id=y.id AND i.kind='MATERIAL' AND i.status='HOAN_THANH' AND i.posted_at IS NOT NULL
+            WHERE y.plan_line_id=l.id AND y.status='HOAN_THANH'
+              AND EXISTS(SELECT 1 FROM AuditLog a WHERE a.target_type='PhieuXuatKho' AND a.target_id=i.id AND a.action='materialRequests.confirmReceipt'))
+        AND NOT EXISTS(SELECT 1 FROM PhieuXuatKhoNguyenLieu y JOIN PhieuXuatKho i ON i.material_request_id=y.id AND i.kind='MATERIAL' AND i.status='HOAN_THANH' AND i.posted_at IS NOT NULL
+            WHERE y.plan_line_id=l.id AND y.status<>'HUY'
+              AND NOT EXISTS(SELECT 1 FROM AuditLog a WHERE a.target_type='PhieuXuatKho' AND a.target_id=i.id AND a.action='materialRequests.confirmReceipt'))
         ORDER BY l.id", [$customer->me->customerId]);
     if (!$source || !$source['pack']) throw new ThieuDieuKien('Thiếu kế hoạch thành phẩm có quy cách cơ sở.');
     $tp = $mot("SELECT TOP (1) id FROM ViTriLuuKho WHERE warehouse_id=2 AND status='ACTIVE' ORDER BY id");

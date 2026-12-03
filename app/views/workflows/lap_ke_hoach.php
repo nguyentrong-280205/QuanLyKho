@@ -104,8 +104,9 @@ $money = static fn (mixed $n): string => $n === null || $n === '' ? '—' : Kho\
                 <?php endforeach ?>
             </select>
         </label>
-        <label>Bắt đầu <input class="wms-input" type="date" name="startDate" value="<?= $e($values['startDate'] ?? $today) ?>"></label>
-        <label>Kết thúc <input class="wms-input" type="date" name="endDate" value="<?= $e($values['endDate'] ?? '') ?>"></label>
+        <?php $ngayToiThieu = $editing && ($values['startDate'] ?? '') !== '' && $values['startDate'] < $today ? $values['startDate'] : $today; ?>
+        <label>Bắt đầu <input class="wms-input" type="date" name="startDate" min="<?= $e($ngayToiThieu) ?>" title="Chỉ chọn từ ngày hôm nay trở đi" value="<?= $e($values['startDate'] ?? $today) ?>"></label>
+        <label>Kết thúc <input class="wms-input" type="date" name="endDate" min="<?= $e($ngayToiThieu) ?>" title="Chỉ chọn từ ngày hôm nay trở đi" value="<?= $e($values['endDate'] ?? '') ?>"></label>
         <div class="self-end"><button type="submit" class="wms-button">Tải theo lịch</button></div>
     </form>
     <?php if ($message !== null): ?>

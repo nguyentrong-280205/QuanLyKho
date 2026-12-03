@@ -9,7 +9,7 @@ use stdClass;
 
 final class BangChung
 {
-    private const KICH_THUOC_TOI_DA = 65536;
+    public const KICH_THUOC_TOI_DA = 500 * 1024;
     private const KIEU_TEP = [
         'image/png' => "\x89PNG\r\n\x1A\n",
         'image/jpeg' => "\xFF\xD8\xFF",
@@ -111,7 +111,7 @@ final class BangChung
         $noiDung = base64_decode($chuoiMaHoa, true);
         if ($noiDung === false || $noiDung === '' || strlen($noiDung) > self::KICH_THUOC_TOI_DA
             || !str_starts_with($noiDung, self::KIEU_TEP[$kieuTep]) || ($kieuTep === 'image/jpeg' && strlen($noiDung) <= 3)) {
-            throw new LoiHttp(422, 'EVIDENCE_SIZE_OR_SIGNATURE', 'Tệp phải có chữ ký đúng và không quá 64 KiB.');
+            throw new LoiHttp(422, 'EVIDENCE_SIZE_OR_SIGNATURE', 'Tệp phải đúng định dạng và không quá ' . (self::KICH_THUOC_TOI_DA / 1024) . ' KiB.');
         }
         return $noiDung;
     }

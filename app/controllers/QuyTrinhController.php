@@ -128,6 +128,9 @@ final class QuyTrinhController
         $listQuery = array_filter(array_intersect_key($request->query, array_flip($listKeys)), static fn ($value) => $value !== '');
         $context = compact('principal', 'pagePath', 'title', 'logoutKey', 'resource', 'allowed', 'choices', 'listQuery');
         $context['presentation'] = $this->contract;
+        $noticeOperation = self::text($request->query['notice'] ?? null);
+        $context['successNotice'] = isset($allowed[$noticeOperation])
+            ? self::successNotice($noticeOperation, $allowed[$noticeOperation], $resource) : null;
 
         if ($selection === null) {
             if ($request->method === 'POST') {
@@ -242,7 +245,10 @@ final class QuyTrinhController
             $pendingSaleOrders = [];
             if ($isPrimary && $pagePath === 'finished-goods/issues' && isset($allowed['issues.allocate']) && $selection === 'issues.list') {
                 foreach ($ops->doc('/lookups/allocation-sources', [], $request, $principal)->data as $source) {
-                    if (($source->family ?? '') === 'ISSUE' && ($source->kind ?? '') === 'SALE') {
+                    // Chỉ đơn mà kế hoạch đã nhập kho thành phẩm (hoặc đơn đủ hàng sẵn trong kho, không cần sản xuất).
+                    // Đơn đã lập phiếu xuất cho đủ số lượng thì không hiện nữa.
+                    if (($source->family ?? '') === 'ISSUE' && ($source->kind ?? '') === 'SALE' && DonHangSanSangXuat::sanSang((string) $source->id)
+                        && DonHangSanSangXuat::conPhaiLapPhieu((string) $source->id)) {
                         $pendingSaleOrders[] = $source;
                     }
                 }
@@ -304,6 +310,10 @@ final class QuyTrinhController
         }
         $values = $method === 'PUT' ? self::mang($record) : [];
         $values['expectedVersion'] = ($request->query['version'] ?? '') !== '' ? $request->query['version'] : ($record->version ?? null);
+        if ($selection === 'stocktakes.submitCount' && ($request->query['version'] ?? '') === '') {
+            $counts = array_column((array) ($record->counts ?? []), null, 'id');
+            $values['expectedVersion'] = $counts[$params['countId'] ?? '']->version ?? null;
+        }
         $values['expectedAllocationVersion'] = $record->allocationVersion ?? null;
         $values['scopeGeneration'] = $record->scopeGeneration ?? null;
         foreach ($fields as $name => $schema) {
@@ -357,26 +367,20 @@ final class QuyTrinhController
             if ($stocktake !== null) {
                 $lookups['/count-locations'] = array_map(static fn (stdClass $location): stdClass => (object) [
                     'id' => (string) ($location->locationId ?? $location->id),
-                    'name' => $names->resolve('locationId', $location->locationId ?? $location->id, $location),
+                    // Tên vị trí do biên bản gắn sẵn (Hội đồng kiểm kê không có quyền tra danh mục kho).
+                    'name' => $location->locationName ?? $names->resolve('locationId', $location->locationId ?? $location->id, $location),
                 ], (array) ($stocktake->locations ?? []));
+                $statusLabels = $this->contract->statusLabels();
                 $lookups['/stocktake-rounds'] = array_map(static fn (stdClass $count): stdClass => (object) [
                     'id' => (string) ($count->sequence ?? $count->round ?? ''),
-                    'name' => 'Vòng ' . ($count->sequence ?? $count->round ?? '') . (isset($count->status) ? ' — ' . TenThamChieuGiaoDien::nhan($count->status, $this->contract->statusLabels()) : ''),
+                    'name' => 'Vòng ' . ($count->sequence ?? $count->round ?? '') . (isset($count->status) ? ' — ' . TenThamChieuGiaoDien::nhan($count->status, $statusLabels) : ''),
                 ], (array) ($stocktake->counts ?? []));
                 $values['_stocktakeId'] = (string) $stocktake->id;
                 $values['_evidenceWarehouse'] = (string) ($stocktake->warehouseId ?? '');
             }
         }
         if ($selection === 'stocktakes.count' && $request->method !== 'POST' && $record !== null) {
-            $values['round'] = count((array) ($record->counts ?? [])) + 1;
-            $lots = array_column(array_map(static fn ($lot): array => (array) $lot, $lookups['/lookups/count-lots'] ?? []), null, 'id');
-            $values['lines'] = array_map(static fn (stdClass $snapshot): array => [
-                'locationId' => (string) $snapshot->locationId,
-                'lotKind' => isset($snapshot->materialLotId) ? 'MATERIAL' : 'PRODUCT',
-                'lotId' => (string) ($snapshot->materialLotId ?? $snapshot->productLotId ?? ''),
-                'qualityBucket' => $snapshot->qualityBucket ?? '',
-                'packagingVersionId' => (string) ($lots[(string) ($snapshot->materialLotId ?? $snapshot->productLotId ?? '')]['packagingVersionId'] ?? ''),
-            ], (array) ($record->snapshots ?? []));
+            $values = BieuMauDong::kiemKeMacDinh($record, KetNoi::pdo()) + $values;
         }
         if ($selection === 'purchases.update' && $request->method !== 'POST' && ($request->query['suggest'] ?? '') !== '1') {
             $values['planId'] ??= $record->planId ?? null;
@@ -415,14 +419,16 @@ final class QuyTrinhController
                     return PhanHoi::chuyenHuong($baseUrl . '?' . http_build_query(['op' => 'locations.list', 'id' => $params['id']]));
                 }
                 $read = $this->operationId($allowed, $endpoint . '/{id}', 'GET');
+                $noticeQuery = self::successNotice($selection, $allowed[$selection], $resource) === null
+                    ? [] : ['notice' => $selection];
                 if ($read !== null && isset($contextQuery['stocktakeId']) && $selection === 'variances.verify') {
-                    return PhanHoi::chuyenHuong($baseUrl . '?' . http_build_query($choices + ['op' => $read, 'id' => $contextQuery['stocktakeId']] + $listQuery));
+                    return PhanHoi::chuyenHuong($baseUrl . '?' . http_build_query($choices + ['op' => $read, 'id' => $contextQuery['stocktakeId']] + $noticeQuery + $listQuery));
                 }
                 if ($read !== null && $returnId !== null && $method !== 'DELETE'
                     && ($path === $endpoint || str_starts_with($path, $endpoint . '/{id}'))) {
-                    return PhanHoi::chuyenHuong($baseUrl . '?' . http_build_query($choices + ['op' => $read, 'id' => $returnId] + $listQuery));
+                    return PhanHoi::chuyenHuong($baseUrl . '?' . http_build_query($choices + ['op' => $read, 'id' => $returnId] + $noticeQuery + $listQuery));
                 }
-                $returnQuery = $choices + array_diff_key($listQuery, ['page' => true]);
+                $returnQuery = $choices + $noticeQuery + array_diff_key($listQuery, ['page' => true]);
                 return PhanHoi::chuyenHuong($baseUrl . ($returnQuery === [] ? '' : '?' . http_build_query($returnQuery)));
             } catch (LoiHttp $error) {
                 if (!in_array($error->status, [409, 422], true)) {
@@ -434,10 +440,10 @@ final class QuyTrinhController
                 $stale = $error->errorCode === 'STALE_VERSION';
             }
         }
-        if ($record !== null && (in_array($selection, ['materialRequests.submit', 'productRequests.submit', 'productQc.confirm', 'materialQc.confirm', 'returnQc.confirm', 'receipts.postProduct', 'receipts.postReturn', 'receipts.postRejected', 'materialRequests.confirmReceipt', 'issues.postMaterial'], true)
+        if ($record !== null && (in_array($selection, ['materialRequests.submit', 'productRequests.submit', 'productQc.confirm', 'materialQc.confirm', 'returnQc.confirm', 'receipts.postProduct', 'receipts.postReturn', 'receipts.postRejected', 'receipts.postMaterial', 'materialRequests.confirmReceipt', 'issues.postMaterial', 'stocktakes.confirm', 'stocktakes.submitCount'], true)
             || ($materialIssuePage && $selection === 'issues.cancel')
             || ($pagePath === 'finished-goods/issues' && in_array($selection, ['issues.cancel', 'issues.confirmAllocation', 'issues.postSale'], true))
-            || (in_array($pagePath, ['finished-goods/receipts', 'returns/receipts', 'returns/rejected-receipts'], true) && $selection === 'receipts.cancel')
+            || (in_array($pagePath, ['finished-goods/receipts', 'returns/receipts', 'returns/rejected-receipts', 'materials/receipts'], true) && $selection === 'receipts.cancel')
             || ($selection === 'plans.decide' && in_array($values['decision'] ?? null, ['APPROVE', 'REJECT'], true)))) {
             // Xác nhận phiếu xuất bán: chọn nhân viên giao hàng thuộc kho của phiếu.
             $staffOptions = [];
@@ -585,7 +591,8 @@ final class QuyTrinhController
         $sources = [];
         try {
             foreach ($ops->doc('/lookups/allocation-sources', [], $request, $principal)->data as $item) {
-                if (($item->family ?? '') === 'ISSUE' && ($item->kind ?? '') === 'SALE') {
+                if (($item->family ?? '') === 'ISSUE' && ($item->kind ?? '') === 'SALE'
+                    && ($record !== null || (DonHangSanSangXuat::sanSang((string) $item->id) && DonHangSanSangXuat::conPhaiLapPhieu((string) $item->id)))) {
                     $sources[(string) $item->id] = $item;
                 }
             }
@@ -1021,6 +1028,36 @@ final class QuyTrinhController
         }
     }
 
+    private static function successNotice(string $selection, array $operation, array $resource): ?string
+    {
+        [$path, $method] = $operation;
+        if ($method === 'GET') {
+            return null;
+        }
+
+        foreach ($resource['actions'] ?? [] as $action) {
+            if ($action['name'] === basename($path) && isset($action['successMessage'])) {
+                return $action['successMessage'];
+            }
+        }
+
+        return match ($selection) {
+            'plans.create' => 'Đã lập kế hoạch sản xuất.',
+            'materialRequests.create' => 'Đã tạo yêu cầu cấp nguyên liệu.',
+            'productRequests.create' => 'Đã tạo yêu cầu nhập thành phẩm.',
+            'materialRequests.submit' => 'Đã gửi yêu cầu cấp nguyên liệu.',
+            'materialRequests.confirmReceipt' => 'Đã xác nhận nhận nguyên liệu.',
+            'productRequests.submit' => 'Đã gửi yêu cầu nhập thành phẩm.',
+            'issues.allocate' => 'Đã lưu phân bổ cho phiếu xuất kho.',
+            'issues.cancel' => 'Đã hủy phiếu xuất kho.',
+            default => match ($method) {
+                'PUT' => 'Đã cập nhật bản ghi.',
+                'DELETE' => 'Đã xóa bản ghi.',
+                default => null,
+            },
+        };
+    }
+
     private function operationId(array $allowed, string $path, string $verb): ?string
     {
         foreach ($allowed as $id => [$route, $method]) {
@@ -1062,7 +1099,7 @@ final class QuyTrinhController
                     }
                     $want($lookup, $query);
                 }
-                if ($type === 'packaging' || !empty($f['productUnits']) || !empty($f['autoExpiry']) || $f['name'] === 'packagingVersionId') {
+                if ($type === 'packaging' || !empty($f['productUnits']) || !empty($f['autoExpiry']) || ($f['name'] === 'packagingVersionId' && $type !== 'hidden')) {
                     $want('/lookups/products');
                 }
                 if ($type === 'material-base-unit' || $type === 'child-select') {
@@ -1112,11 +1149,11 @@ final class QuyTrinhController
     {
         $tmp = $file['tmp_name'] ?? null;
         if (($file['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($tmp)
-            || !is_uploaded_file($tmp) || ($file['size'] ?? 0) > 65536) {
-            throw new LoiHttp(422, 'EVIDENCE_INVALID', 'Chọn tệp PNG, JPEG hoặc PDF tối đa 64 KiB.');
+            || !is_uploaded_file($tmp) || ($file['size'] ?? 0) > BangChung::KICH_THUOC_TOI_DA) {
+            throw new LoiHttp(422, 'EVIDENCE_INVALID', 'Chọn tệp PNG, JPEG hoặc PDF tối đa ' . (BangChung::KICH_THUOC_TOI_DA / 1024) . ' KiB.');
         }
-        $bytes = file_get_contents($tmp, length: 65537);
-        if ($bytes === false || strlen($bytes) > 65536) {
+        $bytes = file_get_contents($tmp, length: BangChung::KICH_THUOC_TOI_DA + 1);
+        if ($bytes === false || strlen($bytes) > BangChung::KICH_THUOC_TOI_DA) {
             throw new LoiHttp(422, 'EVIDENCE_INVALID', 'Không thể đọc tệp bằng chứng.');
         }
         $body->contentBase64 = base64_encode($bytes);

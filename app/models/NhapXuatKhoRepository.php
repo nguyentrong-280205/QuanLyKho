@@ -73,7 +73,7 @@ $page = function ($c_8 = GiaTri::Thieu, $table = GiaTri::Thieu, $principal = Gia
         TuongThich::goi($clauses, 'push', ['(h.kind<>\'MATERIAL\' OR h.status NOT IN (\'NHAP\',\'DA_PHAN_BO\'))']);
     }
     // Nhân viên: phiếu nhập thành phẩm / xuất bán chỉ hiện khi đã gửi và (nếu có phân công) được giao cho chính mình.
-    $phanCongs = $table === 'PhieuNhapKho' ? [PhanCongNhapKho::class, PhanCongNhapHangTra::class, PhanCongNhapHangLoi::class] : [PhanCongXuatBan::class];
+    $phanCongs = $table === 'PhieuNhapKho' ? [PhanCongNhapKho::class, PhanCongNhapHangTra::class, PhanCongNhapHangLoi::class, PhanCongNhapNguyenLieu::class] : [PhanCongXuatBan::class];
     foreach ($phanCongs as $phanCong) {
         if (!$phanCong::laQuanLy($principal)) {
             TuongThich::goi($clauses, 'push', [$phanCong::dieuKienDanhSach()]);

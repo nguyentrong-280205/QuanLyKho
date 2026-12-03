@@ -93,7 +93,7 @@ $createInventoryService = function ($context = GiaTri::Thieu) use (&$repo, &$doc
             'postedAt' => (TuongThich::dung(TuongThich::lay($row_4, 'posted_at')) ? TuongThich::toan('+', TuongThich::goi(TuongThich::chuyen('String', [TuongThich::lay($row_4, 'posted_at')]), 'replace', [' ', 'T']), 'Z') : null),
             'onHandChanged' => (TuongThich::bang(TuongThich::lay($row_4, 'status'), 'HOAN_THANH')),
             'capacitySnapshot' => TuongThich::lay($row_4, 'capacity_snapshot'),
-            ...(($family_4 === 'receipts' && in_array((string) TuongThich::lay($row_4, 'kind'), [PhanCongNhapKho::LOAI, PhanCongNhapHangTra::LOAI, PhanCongNhapHangLoi::LOAI], true)) ? (static function (array $staff): array {
+            ...(($family_4 === 'receipts' && in_array((string) TuongThich::lay($row_4, 'kind'), [PhanCongNhapKho::LOAI, PhanCongNhapHangTra::LOAI, PhanCongNhapHangLoi::LOAI, PhanCongNhapNguyenLieu::LOAI], true)) ? (static function (array $staff): array {
                 return [
                     'staffIds' => array_column($staff, 'id'),
                     'assignedStaffNames' => $staff === [] ? 'Chưa phân công (mọi nhân viên của kho)' : implode(', ', array_column($staff, 'name')),
@@ -471,6 +471,10 @@ $createInventoryService = function ($context = GiaTri::Thieu) use (&$repo, &$doc
             }
             if (TuongThich::dung((TuongThich::bang($family_8, 'receipts')))) {
                 $type = (TuongThich::dung((TuongThich::bang(TuongThich::lay($b_3, 'kind'), 'MATERIAL'))) ? 'MATERIAL' : (in_array((string) TuongThich::lay($b_3, 'kind'), ['FINISHED', 'RETURN'], true) ? 'FINISHED' : 'CONTROLLED'));
+                // Phiếu nhập nguyên liệu chỉ vào Kho nguyên liệu (MATERIAL), không cho nhập sang kho khác.
+                if ($type === 'MATERIAL' && (string) TuongThich::lay($warehouse_2, 'type') !== 'MATERIAL') {
+                    ($fail)(422, 'WAREHOUSE_TYPE', 'Phiếu nhập nguyên liệu chỉ được nhập vào Kho nguyên liệu.');
+                }
                 if (TuongThich::dung((TuongThich::dung($_giaTri57 = (!TuongThich::bang(TuongThich::lay($warehouse_2, 'type'), $type))) ? (!TuongThich::bang(TuongThich::lay($warehouse_2, 'type'), 'CONTROLLED')) : $_giaTri57))) {
                     ($fail)(422, 'WAREHOUSE_TYPE', 'Loại kho không phù hợp phiếu nhập.');
                 }
@@ -1182,7 +1186,7 @@ $createInventoryService = function ($context = GiaTri::Thieu) use (&$repo, &$doc
             return TuongThich::goi($context, 'read', [function ($c_r = GiaTri::Thieu) use (&$req_r) {
                 // Gồm nhân viên nhập thành phẩm (loai=FINISHED) và nhập hàng trả (loai=RETURN); form lọc theo loai.
                 $p_r = TuongThich::lay($req_r, 'principal');
-                return (object) ['data' => TuongThich::mang([...PhanCongNhapKho::luaChon($c_r, $p_r), ...PhanCongNhapHangTra::luaChon($c_r, $p_r), ...PhanCongNhapHangLoi::luaChon($c_r, $p_r)])];
+                return (object) ['data' => TuongThich::mang([...PhanCongNhapKho::luaChon($c_r, $p_r), ...PhanCongNhapHangTra::luaChon($c_r, $p_r), ...PhanCongNhapHangLoi::luaChon($c_r, $p_r), ...PhanCongNhapNguyenLieu::luaChon($c_r, $p_r)])];
             }]);
         },
         'materialSuggestions' => function ($req_15 = GiaTri::Thieu) use (&$context) {

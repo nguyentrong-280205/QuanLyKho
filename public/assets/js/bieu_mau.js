@@ -7,9 +7,11 @@ function openWorkflowDialog(dialog, trigger) {
     /* Form mở lại (sửa / báo lỗi): ô tự điền hiển thị tên theo lựa chọn đang chọn thay cho ID nội bộ. */
     for (const select of dialog.querySelectorAll('select[data-workflow-pick]')) {
         if (select.value && select.selectedOptions?.[0]?.dataset.copyLabels) applyWorkflowCopy(select);
+        else showQcSummary(select);
     }
     const form = dialog.querySelector('[data-workflow-fields]');
     if (form) refreshAutoExpiry(form);
+    if (form) fillCompletedQuantity(form);
     dialog.removeAttribute('open');
     dialog.showModal();
     function close() {
@@ -132,8 +134,25 @@ function refreshWorkflowPicks(root) {
 }
 
 /* copy: chọn option thì điền các ô đích cùng cấp (data-copy='{"đích":"giá trị"}'). */
+/* Dòng tóm tắt kết quả QC (lượng kiểm · đạt · không đạt · còn chờ) ngay dưới ô chọn "Kết quả QC đã xác nhận". */
+function showQcSummary(select) {
+    if (!select.querySelector('option[data-qc-summary]')) return;
+    let box = select.closest('label')?.querySelector('[data-qc-summary-box]');
+    if (!box) {
+        box = document.createElement('span');
+        box.className = 'wms-qc-summary text-sm font-normal text-slate-700 whitespace-normal';
+        box.setAttribute('data-qc-summary-box', '');
+        box.setAttribute('aria-live', 'polite');
+        select.insertAdjacentElement('afterend', box);
+    }
+    const option = select.selectedOptions?.[0];
+    box.textContent = option?.value ? (option.dataset.qcSummary ?? '') : '';
+    box.hidden = box.textContent === '';
+}
+
 function applyWorkflowCopy(select) {
     const option = select.selectedOptions?.[0];
+    showQcSummary(select);
     if (!option?.dataset.copy) return;
     let copy;
     let labels = {};
@@ -209,8 +228,10 @@ if (typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototy
     const initial = document.querySelector('.workflow-dialog');
     if (initial) {
         refreshWorkflowPicks(initial);
+        for (const select of initial.querySelectorAll('select[data-workflow-pick]')) showQcSummary(select);
         const form = initial.querySelector('[data-workflow-fields]');
         if (form) refreshAutoExpiry(form);
+        if (form) fillCompletedQuantity(form);
     }
 }
 
@@ -226,6 +247,7 @@ document.addEventListener('click', (event) => {
         rows.append(row.content);
         group.dataset.next = String(Number(group.dataset.next) + 1);
         refreshWorkflowPicks(group);
+        fillCompletedQuantity(group.closest('form'));
         return;
     }
     const remove = event.target.closest('[data-remove]');
@@ -329,6 +351,33 @@ function qcText(micro) {
     return (micro / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 6 });
 }
 
+/* Yêu cầu nhập thành phẩm: tự điền "Sản lượng hoàn thành" = sản lượng còn lại của phân công (data-remaining-completed),
+   trừ phần người dùng đã tự nhập ở các dòng khác. Ô vẫn sửa được; đã sửa tay thì không bị ghi đè. */
+function fillCompletedQuantity(form, resetAuto = false) {
+    const plan = form?.elements?.namedItem('body[planLineId]');
+    if (!plan || plan instanceof RadioNodeList || !plan.selectedOptions) return;
+    const inputs = [...form.querySelectorAll('input[name$="[quantityCompletedBase]"]')];
+    if (inputs.length === 0) return;
+    const remainingRaw = plan.selectedOptions[0]?.dataset.remainingCompleted;
+    const remaining = remainingRaw === undefined || !plan.value ? null : Math.round(Number(remainingRaw) * 1e6);
+    if (resetAuto) {
+        for (const input of inputs) if (input.dataset.autoFilled === 'true') input.value = '';
+    }
+    let used = 0;
+    for (const input of inputs) {
+        if (input.dataset.autoFilled !== 'true') used += qcAmount(input) ?? 0;
+    }
+    for (const input of inputs) {
+        const manual = input.dataset.autoFilled !== 'true' && input.value.trim() !== '';
+        if (manual) continue;
+        const left = remaining === null || !Number.isFinite(remaining) ? 0 : Math.max(remaining - used, 0);
+        input.value = left > 0 ? qcText(left) : '';
+        input.dataset.autoFilled = left > 0 ? 'true' : '';
+        if (left > 0) input.title = 'Tự điền theo sản lượng còn lại của phân công; có thể sửa.';
+        used += left;
+    }
+}
+
 function refreshQcLimits(form) {
     const rows = [...form.querySelectorAll('[data-row]')]
         .filter(row => row.querySelector('[name$="[quantityInspectedBase]"]') && row.querySelector('[name$="[acceptedBase]"]'));
@@ -384,6 +433,8 @@ for (const type of ['input', 'change']) {
     document.addEventListener(type, event => {
         const form = event.target.form;
         if (!form?.matches?.('[data-workflow-fields]')) return;
+        if (event.target.matches?.('input[name$="[quantityCompletedBase]"]')) delete event.target.dataset.autoFilled; // người dùng tự sửa
+        if (type === 'change' && event.target.name === 'body[planLineId]') fillCompletedQuantity(form, true);
         refreshQcLimits(form);
         /* Báo ngay khi rời ô (change), không bật thông báo theo từng phím gõ. */
         if (type === 'change' && event.target.validationMessage && event.target.matches('input')) event.target.reportValidity();

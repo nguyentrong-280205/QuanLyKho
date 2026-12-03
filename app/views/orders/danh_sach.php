@@ -50,7 +50,7 @@ ob_start();
                     <?php foreach (['Mã hồ sơ', 'Ngày giao', 'Người nhận', 'Trạng thái', 'Tiến độ xử lý', 'Tổng tiền VND', 'Thao tác'] as $label): ?><th scope="col" role="columnheader"><?= $e($label) ?></th><?php endforeach ?>
                 </tr></thead>
                 <tbody role="rowgroup">
-                    <?php if ($result->data === []): ?><tr role="row"><td role="cell" colspan="6" class="wms-table-message"><?= isset($query['q']) || isset($query['status']) ? 'Không có bản ghi phù hợp với bộ lọc.' : 'Chưa có bản ghi.' ?></td></tr><?php endif ?>
+                    <?php if ($result->data === []): ?><tr role="row"><td role="cell" colspan="7" class="wms-table-message"><?= isset($query['q']) || isset($query['status']) ? 'Không có bản ghi phù hợp với bộ lọc.' : 'Chưa có đơn hàng.' ?></td></tr><?php endif ?>
                     <?php foreach ($result->data as $row): ?>
                     <?php $draft = $row->status === 'NHAP'; $amount = $draft ? ($row->estimatedTotalAmount ?? null) : ($row->totalAmount ?? null); ?>
                     <tr role="row" class="responsive-record hover:bg-slate-50/60">

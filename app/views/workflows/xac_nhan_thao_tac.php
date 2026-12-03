@@ -2,9 +2,14 @@
 require __DIR__ . '/duong_dan.php';
 $sending = $selection === 'materialRequests.submit';
 $sendingProduct = $selection === 'productRequests.submit'; // gửi yêu cầu nhập TP sang QC: chỉ xác nhận, không nhập lý do
-$postingProduct = in_array($selection, ['receipts.postProduct', 'receipts.postReturn', 'receipts.postRejected'], true); // nhân viên được giao xác nhận đã nhập kho → ghi sổ, cộng tồn
+$postingProduct = in_array($selection, ['receipts.postProduct', 'receipts.postReturn', 'receipts.postRejected', 'receipts.postMaterial'], true); // nhân viên được giao xác nhận đã nhập kho → ghi sổ, cộng tồn
 $qcConfirm = in_array($selection, ['productQc.confirm', 'materialQc.confirm', 'returnQc.confirm'], true); // chốt biên bản QC: không nhập lý do
 $accepting = $selection === 'issues.postMaterial';
+$stocktakeConfirm = $selection === 'stocktakes.confirm';
+$stocktakeSubmit = $selection === 'stocktakes.submitCount';
+$count = $stocktakeSubmit ? (array_column($record->counts ?? [], null, 'id')[$params['countId'] ?? ''] ?? null) : null;
+$countCanSubmit = $count !== null && $count->status === 'NHAP'
+    && (string) $count->scopeGeneration === (string) $record->scopeGeneration;
 $receivingMaterial = $selection === 'materialRequests.confirmReceipt';
 $delivery = $receivingMaterial ? (array_column($record->deliveries ?? [], null, 'id')[$values['issueId'] ?? ''] ?? null) : null;
 $saleIssue = ($resource['listParams']['kind'] ?? '') === 'SALE' && $resource['endpoint'] === '/issues';
@@ -20,18 +25,26 @@ $reject = ($values['decision'] ?? null) === 'REJECT';
         'Bạn có muốn gửi yêu cầu cấp nguyên liệu này cho quản lý kho?', 'Xác nhận gửi'],
     $sendingProduct => ['Xác nhận gửi yêu cầu', 'productRequests.read', ['NHAP'], 'Phiếu yêu cầu',
         'Bạn có muốn gửi yêu cầu nhập thành phẩm này cho bộ phận QC kiểm tra?', 'Xác nhận gửi'],
-    $postingProduct => [match ($selection) { 'receipts.postReturn' => 'Xác nhận đã nhập hàng trả đạt QC', 'receipts.postRejected' => 'Xác nhận đã nhập hàng lỗi vào kho', default => 'Xác nhận đã nhập kho thành phẩm' }, 'receipts.read', ['DA_XAC_NHAN'], 'Phiếu nhập',
-        $selection === 'receipts.postRejected'
+    $postingProduct => [match ($selection) { 'receipts.postReturn' => 'Xác nhận đã nhập hàng trả đạt QC', 'receipts.postRejected' => 'Xác nhận đã nhập hàng lỗi vào kho', 'receipts.postMaterial' => 'Xác nhận đã nhập kho nguyên liệu', default => 'Xác nhận đã nhập kho thành phẩm' }, 'receipts.read', ['DA_XAC_NHAN'], 'Phiếu nhập',
+        $selection === 'receipts.postMaterial'
+            ? 'Bạn xác nhận đã đưa đủ nguyên liệu QC đạt vào đúng vị trí ở Kho nguyên liệu theo phiếu này? Sau khi xác nhận, tồn kho nguyên liệu được cộng ngay và phiếu chuyển Hoàn thành.'
+            : ($selection === 'receipts.postRejected'
             ? 'Bạn xác nhận đã đưa đủ hàng lỗi vào đúng vị trí ở Kho hàng lỗi theo phiếu này? Sau khi xác nhận, hàng được ghi vào tồn hàng lỗi (không bán được) để chờ phương án xử lý.'
             : ($selection === 'receipts.postReturn'
             ? 'Bạn xác nhận đã chuyển đủ hàng trả đạt QC vào đúng vị trí theo phiếu này? Sau khi xác nhận, hàng chuyển từ cách ly sang tồn đạt (bán được) và phiếu chuyển Hoàn thành.'
-            : 'Bạn xác nhận đã đưa đủ hàng vào đúng vị trí theo phiếu này? Sau khi xác nhận, tồn kho thành phẩm được cộng ngay và phiếu chuyển Hoàn thành.'),
+            : 'Bạn xác nhận đã đưa đủ hàng vào đúng vị trí theo phiếu này? Sau khi xác nhận, tồn kho thành phẩm được cộng ngay và phiếu chuyển Hoàn thành.')),
         'Xác nhận đã nhập kho'],
     $qcConfirm => ['Xác nhận kết quả QC', strtok($selection, '.') . '.read', ['NHAP'], 'Biên bản QC',
-        'Sau khi xác nhận, kết quả đạt/không đạt được chốt và không sửa được nữa. Phần đạt chuyển sang lập phiếu nhập kho, phần không đạt chuyển sang tiếp nhận hàng lỗi.',
+        $selection === 'materialQc.confirm'
+            ? 'Sau khi xác nhận, kết quả đạt/không đạt được chốt và không sửa được nữa. Phần nguyên liệu đạt được gửi cho quản lý kho để lập phiếu nhập kho nguyên liệu. Phần không đạt không nhập kho: trả trực tiếp cho bên giao hàng mang về nhà cung cấp, đơn mua được mở lại để nhà cung cấp giao bù.'
+            : 'Sau khi xác nhận, kết quả đạt/không đạt được chốt và không sửa được nữa. Phần đạt chuyển sang lập phiếu nhập kho, phần không đạt chuyển sang tiếp nhận hàng lỗi.',
         'Xác nhận kết quả QC'],
     $receivingMaterial => ['Xác nhận đã nhận nguyên liệu', 'materialRequests.read', ['DANG_CAP', 'HOAN_THANH'], 'Phiếu yêu cầu',
         'Bạn xác nhận xưởng đã nhận đủ nguyên liệu của phiếu xuất này?', 'Xác nhận đã nhận'],
+    $stocktakeSubmit => ['Gửi lượt đếm', 'stocktakes.read', ['DANG_DEM'], 'Phiếu kiểm kê',
+        'Bạn có muốn gửi kết quả lượt đếm này?', 'Gửi lượt đếm'],
+    $stocktakeConfirm => ['Xác nhận kiểm kê', 'stocktakes.read', ['CHO_XAC_NHAN'], 'Phiếu kiểm kê',
+        'Bạn có muốn xác nhận kết quả kiểm kê của phiếu này?', 'Xác nhận kiểm kê'],
     $accepting => ['Xác nhận tiếp nhận phiếu', 'issues.read', ['DA_XAC_NHAN'], 'Phiếu xuất',
         'Xác nhận sẽ ghi sổ xuất, trừ tồn kho theo số lượng trên phiếu và chuyển phiếu cho xưởng xác nhận đã nhận nguyên liệu.', 'Xác nhận tiếp nhận'],
     $cancelling => ['Xác nhận hủy phiếu xuất', 'issues.read',
@@ -67,15 +80,24 @@ ob_start();
             <p class="wms-notice wms-tone-danger" role="alert"><?= $e($message) ?></p>
         <?php endif ?>
         <?php if ($stale || !in_array($record->status, $allowedStates, true) || ($cancelling && !empty($record->postedAt))
-            || ($receivingMaterial && ($delivery === null || $delivery->receivedAt !== null))): ?>
-            <?php if ($message === null): ?><p><?= $e($recordLabel) ?> này đã được xử lý.</p><?php endif ?>
+            || ($receivingMaterial && ($delivery === null || $delivery->receivedAt !== null)) || ($stocktakeSubmit && !$countCanSubmit)): ?>
+            <?php if ($message === null): ?>
+                <?php if ($stocktakeConfirm && $record->status === 'DANG_DEM'): ?>
+                    <p>Hãy nộp lượt đếm trước khi xác nhận kiểm kê.</p>
+                <?php elseif ($stocktakeSubmit): ?>
+                    <p>Lượt đếm này không còn ở trạng thái có thể gửi.</p>
+                <?php else: ?>
+                    <p><?= $e($recordLabel) ?> này đã được xử lý.</p>
+                <?php endif ?>
+            <?php endif ?>
             <div class="wms-dialog-footer"><a class="wms-button" href="<?= $return ?>">Xem chi tiết hiện tại</a></div>
         <?php else: ?>
             <form method="post" action="<?= $action ?>" class="space-y-4">
                 <input type="hidden" name="_csrf" value="<?= $e($principal->csrfToken) ?>">
                 <input type="hidden" name="_key" value="<?= $e($keyToken) ?>">
                 <input type="hidden" name="params[id]" value="<?= $e($params['id']) ?>">
-                <input type="hidden" name="body[expectedVersion]" value="<?= $e($values['expectedVersion'] ?? $record->version) ?>">
+                <?php if ($stocktakeSubmit): ?><input type="hidden" name="params[countId]" value="<?= $e($count->id) ?>"><?php endif ?>
+                <input type="hidden" name="body[expectedVersion]" value="<?= $e($values['expectedVersion'] ?? $count->version ?? $record->version) ?>">
                 <?php if ($accepting || $postingProduct || $saleDeliver): ?>
                     <input type="hidden" name="body[expectedAllocationVersion]" value="<?= $e($values['expectedAllocationVersion'] ?? $record->allocationVersion) ?>">
                 <?php elseif ($receivingMaterial): ?>

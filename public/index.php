@@ -72,7 +72,7 @@ try {
     } else {
         $response = GiaoDienController::hienThi('errors/thong_bao', [
             'statusCode' => $status,
-            'displayMessage' => $message,
+            'displayMessage' => $message === 'Internal server error' ? 'Hệ thống gặp lỗi khi xử lý yêu cầu. Vui lòng thử lại.' : $message,
         ], $status);
     }
     foreach (['allow' => 'Allow', 'retryAfter' => 'Retry-After'] as $key => $header) {

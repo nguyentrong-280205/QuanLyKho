@@ -16,12 +16,16 @@ $receiptSource = static fn (string $kind, string $label): array => [
 ];
 
 return [
+    '/orders' => [
+        $status('orders.confirm', '/orders', 'CHO_XAC_NHAN', 'đơn hàng khách đặt chờ giám đốc xác nhận'),
+    ],
     '/production-plans' => [
         $status('plans.decide', '/production-plans', 'CHO_DUYET', 'kế hoạch sản xuất chờ duyệt'),
         ['plans.create', '/production-plans/pending-orders', [], ['op' => 'plans.create'], 'đơn hàng chờ lập kế hoạch', 'planning'],
     ],
     '/purchases' => [
         $status('purchases.decide', '/purchases', 'CHO_DUYET', 'đơn mua nguyên liệu chờ duyệt'),
+        $status('purchases.submit', '/purchases', 'NHAP', 'đơn mua nguyên liệu chờ gửi duyệt'),
         ['purchases.create', '/production-plans/receiving-queue', ['audience' => 'PURCHASING'],
             ['op' => 'plans.queue', 'audience' => 'PURCHASING'], 'kế hoạch cần mua bổ sung nguyên liệu'],
     ],
@@ -54,9 +58,9 @@ return [
         $issue('issues.allocate', 'SALE', 'HET_HAN', 'phiếu xuất thành phẩm hết hạn giữ tồn'),
     ],
     '/materials/receipts' => [
-        $receiptSource('MATERIAL', 'biên bản QC nguyên liệu chờ lập phiếu nhập'),
-        $receipt('receipts.postMaterial', 'MATERIAL', 'DA_XAC_NHAN', 'phiếu nhập nguyên liệu chờ ghi sổ'),
-        $receipt('receipts.confirmAllocation', 'MATERIAL', 'DA_PHAN_BO', 'phiếu nhập nguyên liệu chờ xác nhận phân bổ'),
+        $receiptSource('MATERIAL', 'nguyên liệu QC đạt chờ lập phiếu nhập kho'),
+        $receipt('receipts.postMaterial', 'MATERIAL', 'DA_XAC_NHAN', 'phiếu nhập nguyên liệu được giao chờ nhập kho'),
+        $receipt('receipts.confirmAllocation', 'MATERIAL', 'DA_PHAN_BO', 'phiếu nhập nguyên liệu chưa gửi nhân viên (bấm Sửa để chọn nhân viên)'),
     ],
     '/finished-goods/receipts' => [
         $receiptSource('FINISHED', 'biên bản QC thành phẩm chờ lập phiếu nhập'),
