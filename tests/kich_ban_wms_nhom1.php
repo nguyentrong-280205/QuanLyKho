@@ -326,10 +326,10 @@ $case('UC19-T05', 'Form', function () use ($nguoi, $http, $dat, &$warehouse, &$l
     $http($opForm($m, 'storage-locations', 'warehouses.lockLocation', ['expectedVersion' => (string) $location->version, 'reason' => 'Kiểm thử khóa'], ['id' => $warehouse->id, 'locationId' => $location->id]), 303);
     foreach ($http($m->api('GET', '/warehouses/' . $warehouse->id . '/locations'), 200)->data as $x) if ($x->id === $location->id) $location = $x;
     $dat($location->status === 'LOCKED', 'Vị trí chưa khóa.');
-    [, $lk] = $m->api('GET', '/lookups/warehouses');
-    $usable = true;
-    foreach ($lk->data as $w) foreach ($w->locations ?? [] as $l) if ($l->id === $location->id) $usable = ($l->status ?? 'ACTIVE') === 'ACTIVE';
-    return 'Khóa qua form → LOCKED' . ($usable ? '' : '; danh mục chọn vị trí đánh dấu đã khóa') . '.';
+    $form = $http($m->mo('/materials/receipts?op=receipts.allocate'), 200);
+    $option = '~<option value="' . $location->id . '"[^>]*data-group="' . $warehouse->id . '"~s';
+    $dat(!preg_match($option, $form->html), 'Phiếu nhập kho còn cho chọn vị trí đã khóa.');
+    return 'Khóa qua form → LOCKED; vị trí vắng khỏi lựa chọn trên phiếu nhập nguyên liệu.';
 });
 $case('UC19-T06', 'Form', function () use ($nguoi, $http, $dat, &$warehouse, &$location, $opForm) {
     if ($location === null || $location->status !== 'LOCKED') throw new ThieuDieuKien('Phụ thuộc UC19-T05.');
@@ -337,7 +337,13 @@ $case('UC19-T06', 'Form', function () use ($nguoi, $http, $dat, &$warehouse, &$l
     $http($opForm($m, 'storage-locations', 'warehouses.unlockLocation', ['expectedVersion' => (string) $location->version, 'reason' => 'Kiểm thử mở'], ['id' => $warehouse->id, 'locationId' => $location->id]), 303);
     foreach ($http($m->api('GET', '/warehouses/' . $warehouse->id . '/locations'), 200)->data as $x) if ($x->id === $location->id) $location = $x;
     $dat($location->status === 'ACTIVE', 'Vị trí chưa mở khóa.');
-    return 'Mở khóa qua form → ACTIVE; vị trí ' . $location->code . ' vẫn còn với lịch sử.';
+    $form = $http($m->mo('/materials/receipts?op=receipts.allocate'), 200);
+    $option = '~<option value="' . $location->id . '"[^>]*data-group="' . $warehouse->id . '"~s';
+    $dat(preg_match('~<select[^>]*name="body\[warehouseId\]"[^>]*>(.*?)</select>~s', $form->html, $warehouseSelect)
+        && str_contains($warehouseSelect[1], 'value="' . $warehouse->id . '"')
+        && !str_contains($warehouseSelect[1], 'data-historical') && preg_match($option, $form->html),
+        'Kho hoặc vị trí đã mở khóa chưa có trong lựa chọn của phiếu nhập.');
+    return 'Mở khóa qua form → ACTIVE; kho và vị trí ' . $location->code . ' có trong phiếu nhập nguyên liệu.';
 });
 $case('UC19-T07', 'Form', function () use ($nguoi, $http, $dat, $mot, $opForm) {
     $row = $mot("SELECT id, warehouse_id, version, status FROM ViTriLuuKho WHERE code='VT_NVL_KHOITAO'");
@@ -490,7 +496,7 @@ $case('UC20-T06', 'Form', function () use ($nguoi, $http, $dat, $mot, $opForm) {
     return 'Lô ' . $lot->code . ' có ledger: sửa HSD → HTTP ' . $r->status . ' "' . $r->canhBao() . '"; HSD giữ ' . $lot->expiresOn . '.';
 });
 $case('UC20-T07', 'Form', function () use ($nguoi, $http, $dat, $nhieu) {
-    $row = $nhieu("SELECT TOP 1 l.code FROM LoThanhPham l JOIN TonKho t ON t.product_lot_id=l.id WHERE t.qty_on_hand>0 GROUP BY l.code HAVING COUNT(DISTINCT t.location_id)>=2");
+    $row = $nhieu("SELECT TOP 1 l.code, l.expires_on FROM LoThanhPham l JOIN TonKho t ON t.product_lot_id=l.id WHERE t.qty_on_hand>0 GROUP BY l.code, l.expires_on HAVING COUNT(DISTINCT t.location_id)>=2");
     if ($row === []) throw new ThieuDieuKien('Không có lô thành phẩm có tồn ở hai vị trí; cần dựng bằng phiếu nhập (nhóm 4).');
     $code = $row[0]['code'];
     $m = $nguoi('manager');
@@ -504,7 +510,12 @@ $case('UC20-T07', 'Form', function () use ($nguoi, $http, $dat, $nhieu) {
     $dat($filter !== [] && array_unique(array_column($filter, 'lotCode')) === [$code]
         && $ledger->co('name="lotCode"') && substr_count($ledger->html, $code) >= 2 && $empty === [],
         'Sổ biến động chưa lọc được theo mã lô.');
-    return 'Tra cứu có ' . count($api) . ' dòng ở ' . count($locs) . ' vị trí; Sổ biến động chỉ hiện giao dịch có mã lô ' . $code . '.';
+    $expiry = new DateTimeImmutable($row[0]['expires_on']);
+    $dat(array_unique(array_column($api, 'expiresOn')) === [$expiry->format('Y-m-d')]
+        && array_unique(array_column($filter, 'expiresOn')) === [$expiry->format('Y-m-d')]
+        && str_contains($html, $expiry->format('d/m/Y')) && $ledger->co($expiry->format('d/m/Y')),
+        'Hạn sử dụng trên tồn kho hoặc sổ biến động không khớp lô thành phẩm.');
+    return 'Tra cứu có ' . count($api) . ' dòng ở ' . count($locs) . ' vị trí; Sổ biến động lọc đúng mã lô và hai màn hình cùng hiển thị HSD ' . $expiry->format('d/m/Y') . '.';
 });
 $case('UC20-T08', 'Form', function () use ($nguoi, $http, $dat, $mot, $opForm) {
     $row = $mot('SELECT TOP 1 l.id FROM LoThanhPham l JOIN TonKho t ON t.product_lot_id=l.id JOIN LichSuBienDongTon h ON h.balance_id=t.id ORDER BY l.id DESC');

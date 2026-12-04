@@ -1107,6 +1107,16 @@ $createInventoryService = function ($context = GiaTri::Thieu) use (&$repo, &$doc
             $total_2 = TuongThich::lay($_giaTri99, 'total');
             return (object) [
                 'data' => TuongThich::goi(CacMoDun::lay('shared/reference-names'), 'describeRows', [$c_16, TuongThich::goi($rows_2, 'map', [function ($r_2 = GiaTri::Thieu) use (&$businessDate, &$d, &$c_16) {
+                    $quality = TuongThich::lay($r_2, 'quality_bucket');
+                    $expiry = TuongThich::lay($r_2, 'expires_on');
+                    $availabilityReason = match (true) {
+                        $quality === 'QUARANTINE' => 'Hàng đang cách ly',
+                        $quality === 'FAILED' => 'Hàng không đạt QC',
+                        $quality === 'EXPIRED', $expiry && $expiry < ($businessDate)() => 'Lô hết hạn',
+                        TuongThich::dung(TuongThich::lay($r_2, 'count_locked')) => 'Vị trí đang khóa kiểm kê',
+                        !TuongThich::dung(TuongThich::lay($r_2, 'eligible')) => 'Kho, vị trí hoặc lô ngừng hoạt động',
+                        default => null,
+                    };
                     return (object) [
                         'id' => TuongThich::chuyen('String', [TuongThich::lay($r_2, 'id')]),
                         'warehouseId' => TuongThich::chuyen('String', [TuongThich::lay($r_2, 'warehouse_id')]),
@@ -1119,6 +1129,7 @@ $createInventoryService = function ($context = GiaTri::Thieu) use (&$repo, &$doc
                         'lotCode' => TuongThich::lay($r_2, 'lot_code'),
                         'qualityBucket' => TuongThich::lay($r_2, 'quality_bucket'),
                         'unitId' => TuongThich::chuyen('String', [TuongThich::lay($r_2, 'unit_id')]),
+                        'availabilityReason' => $availabilityReason,
                         'onHand' => TuongThich::lay($r_2, 'qty_on_hand'),
                         'reserved' => TuongThich::lay($r_2, 'active_reserved'),
                         'available' => (TuongThich::dung((TuongThich::dung($_giaTri101 = (TuongThich::dung($_giaTri102 = TuongThich::lay($r_2, 'eligible')) ? (TuongThich::bang(TuongThich::lay($r_2, 'quality_bucket'), 'DAT')) : $_giaTri102)) ? (TuongThich::dung($_giaTri103 = !TuongThich::dung(TuongThich::lay($r_2, 'expires_on'))) ? $_giaTri103 : TuongThich::toan('>=', TuongThich::lay($r_2, 'expires_on'), ($businessDate)())) : $_giaTri101)) ? TuongThich::goi($d, 'format', [TuongThich::toan('-', TuongThich::goi($d, 'parse', [TuongThich::lay($r_2, 'qty_on_hand')]), TuongThich::goi($d, 'parse', [TuongThich::lay($r_2, 'active_reserved')]))]) : '0.000000'),

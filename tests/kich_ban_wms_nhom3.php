@@ -20,10 +20,14 @@ $case('UC07-T01', 'API', function () use ($nguoi, $http, $dat, $mot) {
     $loc = $mot("SELECT id FROM ViTriLuuKho WHERE warehouse_id=1 AND code='VITRi-A'");
     $dat($loc !== false, 'Thiếu vị trí kiểm kê mẫu.');
     $counter = $nguoi('counter');
-    $new = $http($manager->api('POST', '/stocktakes', [
+    $payload = [
         'warehouseId' => '1', 'locationIds' => [(string) $loc['id']],
         'counterAccountIds' => [(string) $counter->me->accountId], 'mode' => 'FROZEN_SCOPE',
-    ]), 201);
+    ];
+    $yesterday = new DateTimeImmutable('yesterday', new DateTimeZone('Asia/Ho_Chi_Minh'));
+    $past = $http($manager->api('POST', '/stocktakes', $payload + ['plannedCutoff' => $yesterday->format(DATE_ATOM)]), 422);
+    $dat(str_contains(json_encode($past, JSON_THROW_ON_ERROR), 'PLANNED_CUTOFF_IN_PAST'), 'Không trả lỗi ngày dự kiến chốt trong quá khứ.');
+    $new = $http($manager->api('POST', '/stocktakes', $payload), 201);
     $draft = $new->data ?? $new;
     $base = '/stocktakes/' . $draft->id;
     $opened = $http($manager->api('POST', $base . '/cutoff', ['expectedVersion' => (int) $draft->version]), 200);
@@ -38,7 +42,7 @@ $case('UC07-T01', 'API', function () use ($nguoi, $http, $dat, $mot) {
         ]), 200);
     }
     $dat($mot('SELECT id FROM KhoaViTriKiemKe WHERE stocktake_id=?', [$live->id]) === false, 'Hủy chưa mở khóa vị trí.');
-    return 'Chốt snapshot, khóa đúng vị trí, hủy và xác minh vị trí đã được mở khóa.';
+    return 'Chặn ngày dự kiến chốt trong quá khứ; chốt snapshot, khóa đúng vị trí, hủy và xác minh vị trí đã được mở khóa.';
 });
 
 /* UC22: xưởng lập + gửi yêu cầu cấp NL từ KHSX đã duyệt, quản lý kho phân công nhân viên (dựng nguồn cho UC23). */

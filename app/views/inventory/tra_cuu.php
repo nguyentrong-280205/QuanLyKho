@@ -2,7 +2,7 @@
 $labels = [
     'varianceRatio' => 'Tỷ lệ chênh lệch', 'openingBase' => 'Tồn đầu kỳ', 'increasesBase' => 'Tăng trong kỳ',
     'decreasesBase' => 'Giảm trong kỳ', 'closingBase' => 'Tồn cuối kỳ', 'warehouseId' => 'Kho',
-    'locationId' => 'Vị trí', 'lotId' => 'Lô', 'lotCode' => 'Mã lô', 'itemName' => 'Tên hàng',
+    'locationId' => 'Vị trí', 'lotId' => 'Lô', 'lotCode' => 'Mã lô', 'itemName' => 'Tên hàng', 'itemCode' => 'Mã hàng (SKU)', 'availabilityReason' => 'Lý do không khả dụng',
     'itemKind' => 'Loại hàng', 'itemId' => 'Mặt hàng', 'qualityBucket' => 'Chất lượng', 'onHand' => 'Tồn thực tế',
     'reserved' => 'Đang giữ', 'available' => 'Khả dụng', 'unitId' => 'Đơn vị', 'expiresOn' => 'HSD',
     'daysRemaining' => 'Số ngày còn lại', 'qtyOnHand' => 'Tồn thực tế', 'quantityDelta' => 'Biến động',
@@ -32,7 +32,8 @@ $display = static function (object $row, string $column) use ($names, $quantity,
         return $references !== null ? $references->resolve($column, $value, $row) : (string) $value;
     }
     if (in_array($column, ['qualityBucket', 'itemKind', 'lotKind', 'status'], true)) {
-        return Kho\TenThamChieuGiaoDien::nhan($value, $statusLabels);
+        return $column === 'qualityBucket' && $value === 'QUARANTINE'
+            ? 'Cách ly (chờ kiểm tra)' : Kho\TenThamChieuGiaoDien::nhan($value, $statusLabels);
     }
     $numbered = match ($column) {
         'returnReceptionId' => 'TiepNhanTra',
@@ -58,7 +59,8 @@ $display = static function (object $row, string $column) use ($names, $quantity,
         return "$date[3]/$date[2]/$date[1]";
     }
     if (isset($quantity[$column])) {
-        return Kho\SoLuongHienThi::dinhDang((string) $value);
+        $formatted = Kho\SoLuongHienThi::dinhDang((string) $value);
+        return $column === 'quantityDelta' && bccomp((string) $value, '0', 6) > 0 ? '+' . $formatted : $formatted;
     }
     return is_scalar($value) ? (string) $value : '—';
 };
@@ -67,7 +69,7 @@ ob_start();
 ?>
 <nav class="flex gap-2 flex-wrap" aria-label="Chế độ xem">
     <?php foreach ($tabs as $id => [$label]): ?>
-        <a class="wms-button<?= (string) $id === $view ? ' wms-button--primary' : '' ?>" href="<?= $link(['view' => $id]) ?>" <?= (string) $id === $view ? 'aria-current="page"' : '' ?>><?= $e($label) ?></a>
+        <a class="wms-button<?= (string) $id === $view ? ' wms-button--primary' : '' ?>" href="<?= $link(['view' => $id] + ($pagePath === 'inventory' ? array_intersect_key($values, ['warehouseId' => true]) : [])) ?>" <?= (string) $id === $view ? 'aria-current="page"' : '' ?>><?= $e($label) ?></a>
     <?php endforeach ?>
 </nav>
 <form method="get" action="<?= $url($pagePath) ?>" class="wms-toolbar wms-search-fields">
@@ -82,6 +84,14 @@ ob_start();
     </label>
     <?php if ($filter === 'q'): ?>
         <input class="wms-input" type="search" name="q" aria-label="Tìm theo mã, tên hoặc lô" placeholder="Tìm theo mã, tên hoặc lô" maxlength="100" value="<?= $e($values['q'] ?? '') ?>">
+        <label class="wms-search-field"><span>Chất lượng</span>
+            <select class="wms-input" name="qualityBucket">
+                <option value="">Tất cả chất lượng</option>
+                <?php foreach (['DAT' => 'Đạt', 'QUARANTINE' => 'Cách ly (chờ kiểm tra)', 'FAILED' => 'Không đạt', 'EXPIRED' => 'Hết hạn'] as $bucket => $label): ?>
+                    <option value="<?= $e($bucket) ?>" <?= ($values['qualityBucket'] ?? '') === $bucket ? 'selected' : '' ?>><?= $e($label) ?></option>
+                <?php endforeach ?>
+            </select>
+        </label>
     <?php elseif (in_array($filter, ['dates', 'requiredDates', 'ledger'], true)): ?>
         <?php if ($filter === 'ledger'): ?>
             <input class="wms-input" type="search" name="lotCode" aria-label="Tìm theo mã lô" placeholder="Nhập mã lô" maxlength="50" value="<?= $e($values['lotCode'] ?? '') ?>">
@@ -97,7 +107,11 @@ ob_start();
         </select></label>
     <?php endif ?>
     <button class="wms-button" type="submit">Lọc</button>
+    <?php if ($values !== []): ?><a class="wms-button" href="<?= $link(['view' => $view]) ?>">Bỏ bộ lọc</a><?php endif ?>
 </form>
+<?php if ($filter === 'ledger'): ?>
+    <p class="text-sm text-slate-600">Lọc theo ngày ghi sổ (giờ Việt Nam), tính cả ngày bắt đầu và ngày kết thúc.</p>
+<?php endif ?>
 <?php if ($message !== null): ?><p role="status" class="wms-table-message"><?= $e($message) ?></p><?php endif ?>
 <?php if ($missing !== []): ?><p role="status" class="wms-table-message">Có mặt hàng chưa cấu hình ngưỡng cảnh báo.</p><?php endif ?>
 <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -112,7 +126,7 @@ ob_start();
                 <?php endforeach ?></tr>
             <?php endforeach ?>
             <?php if ($data === [] && $message === null): ?>
-                <tr><td colspan="<?= count($columns) ?>" class="wms-table-message">Không có dữ liệu.</td></tr>
+                <tr><td colspan="<?= count($columns) ?>" class="wms-table-message"><?= $e($filter === 'ledger' && $values !== [] ? 'Không có biến động khớp với bộ lọc.' : 'Không có dữ liệu.') ?></td></tr>
             <?php endif ?>
         </tbody>
     </table>

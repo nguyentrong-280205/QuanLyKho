@@ -49,7 +49,8 @@ return static function (array $f, array $root, array $row, array $present, array
             foreach ($items as $warehouse) {
                 $rules = !empty($warehouse->materialLocationRulesEnabled);
                 foreach ($warehouse->{$f['collection'] ?? 'locations'} ?? [] as $location) {
-                    if (($location->code ?? '') === 'VT_NVL_KHOITAO' && ($location->status ?? '') === 'LOCKED') continue;
+                    $locked = ($location->status ?? '') === 'LOCKED';
+                    if ($locked && (($location->code ?? '') === 'VT_NVL_KHOITAO' || ($resource['endpoint'] ?? '') === '/receipts')) continue;
                     $add((string) $location->id, TenThamChieuGiaoDien::tenBanGhi($location) . (($location->status ?? '') === 'LOCKED' ? ' (đã khóa)' : ''),
                         (string) $warehouse->id, '', false, [],
                         $rules ? ['allowed-materials' => implode(' ', array_map('strval', $location->allowedMaterialIds ?? []))] : []);

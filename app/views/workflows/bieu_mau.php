@@ -214,7 +214,7 @@ $renderField = static function (array $f, array $schema, string $name, mixed $va
         return;
     }
     if ($uiType === 'fixed-warehouse') {
-        // Kho cố định theo loại (ví dụ nhập nguyên liệu luôn vào Kho nguyên liệu): tự điền, không cho chọn.
+        // Khi lập phiếu, cho chọn nếu có nhiều kho nguyên liệu đang hoạt động trong phạm vi.
         $loaiKho = (string) ($f['filter']['type'] ?? '');
         $khoPhuHop = array_values(array_filter($lookups[$f['lookup'] ?? '/lookups/warehouses'] ?? [], static fn (object $kho): bool =>
             ($loaiKho === '' || ($kho->type ?? '') === $loaiKho) && ($kho->status ?? 'ACTIVE') === 'ACTIVE'));
@@ -223,6 +223,15 @@ $renderField = static function (array $f, array $schema, string $name, mixed $va
             if ((string) $kho->id === $text($value)) $khoChon = $kho;
         }
         $khoChon ??= $khoPhuHop[0] ?? null;
+        if (count($khoPhuHop) > 1 && $root['_record'] === null) {
+            $f['type'] = 'select';
+            $options = $optionsFor($f, $root, $row, $present, $rowPresent);
+            $activeIds = array_map('strval', array_column($khoPhuHop, 'id'));
+            $options['choices'] = array_filter($options['choices'], static fn (array $choice): bool =>
+                in_array($choice['value'], $activeIds, true));
+            $selectField($f, $name, $label, (string) $khoChon->id, $must, $options, []);
+            return;
+        }
         ?><label><?= $e($label) ?> *
             <input class="wms-input" readonly aria-readonly="true" value="<?= $e($khoChon->name ?? '') ?>" placeholder="Chưa có kho phù hợp đang hoạt động">
             <input type="hidden" name="<?= $e($name) ?>" value="<?= $e($khoChon === null ? '' : (string) $khoChon->id) ?>">

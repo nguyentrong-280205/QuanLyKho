@@ -8,8 +8,8 @@ use stdClass;
 final class TraCuuKhoController
 {
     private const TON_KHO = [
-        '0' => ['Tồn theo lô/vị trí', '/inventory', 'q', 'warehouseId,locationId,itemName,lotCode,qualityBucket,onHand,reserved,available,expiresOn'],
-        'ledger' => ['Sổ biến động', '/inventory/ledger', 'ledger', 'createdAt,warehouseId,locationId,lotId,qualityBucket,quantityDelta,qtyBefore,qtyAfter,postingId,transferId,reason'],
+        '0' => ['Tồn theo lô/vị trí', '/inventory', 'q', 'warehouseId,locationId,itemCode,itemName,lotCode,qualityBucket,availabilityReason,unitId,onHand,reserved,available,expiresOn'],
+        'ledger' => ['Sổ biến động', '/inventory/ledger', 'ledger', 'createdAt,warehouseId,locationId,lotCode,expiresOn,qualityBucket,unitId,quantityDelta,qtyBefore,qtyAfter,receiptId,issueId,adjustmentId,returnReceptionId,dispositionId,transferId,postingId,reason'],
     ];
 
     private const BAO_CAO = [
@@ -67,7 +67,7 @@ final class TraCuuKhoController
         $alertTypes = self::LOAI_CANH_BAO;
 
         $filterFields = match ($filter) {
-            'q' => ['q'],
+            'q' => ['q', 'qualityBucket'],
             'dates', 'requiredDates' => ['from', 'to'],
             'ledger' => ['lotCode', 'from', 'to'],
             'type' => ['type'],
@@ -98,7 +98,10 @@ final class TraCuuKhoController
         $total = 0;
         $message = null;
         $status = 200;
-        if ($filter === 'requiredDates' && !isset($values['from'], $values['to'])) {
+        if (isset($values['warehouseId']) && !isset($names[$values['warehouseId']])) {
+            $message = 'Kho được chọn nằm ngoài phạm vi của tài khoản.';
+            $status = 403;
+        } elseif ($filter === 'requiredDates' && !isset($values['from'], $values['to'])) {
             $message = 'Chọn đủ ngày bắt đầu và kết thúc để xem tồn theo kỳ.';
         } else {
             try {

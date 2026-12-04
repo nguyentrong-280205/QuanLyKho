@@ -37,7 +37,12 @@ final class MoTaHangLoi
         $bangQc = $lotKind === 'MATERIAL' ? 'ChiTietQCNguyenLieu' : 'ChiTietQCThanhPham';
         $truyVan = [];
         if ($lotKind !== 'MATERIAL') {
-            $truyVan[] = ['SELECT defect_note AS v FROM LoThanhPham WHERE id=?', [$lotId]];
+            // Bản dữ liệu cũ có thể chưa có cột ghi chú trên lô.
+            $lo = self::mot($c, 'SELECT * FROM LoThanhPham WHERE id=?', [$lotId]);
+            $ghiChu = TuongThich::lay($lo, 'defect_note');
+            if (is_string($ghiChu) && trim($ghiChu) !== '') {
+                return trim($ghiChu);
+            }
         }
         $truyVan[] = ["SELECT rejection_reason AS v FROM $bangQc WHERE id=(SELECT MAX(id) FROM $bangQc WHERE $cot=? AND rejection_reason IS NOT NULL AND rejection_reason<>'')", [$lotId]];
         $truyVan[] = ["SELECT condition_note AS v FROM ChiTietLanDem WHERE id=(SELECT MAX(id) FROM ChiTietLanDem WHERE $cot=? AND quality_bucket=? AND condition_note IS NOT NULL AND condition_note<>'' AND condition_note<>'NGUYEN_VEN')", [$lotId, $qualityBucket]];
