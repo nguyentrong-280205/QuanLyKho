@@ -167,7 +167,7 @@ Chứng từ, danh mục và tài khoản có mã riêng của lượt thử đ�
 | --- | --- | --- | --- | --- |
 | **UC09-T01** Duyệt chênh lệch thiếu | Đề nghị Chờ duyệt, khóa còn hạn, BGĐ đúng scope, khác người đề nghị | Mở chi tiết và bấm Phê duyệt và ghi sổ | Tồn 100 kg, số đếm 90 kg | Tồn thành 90 kg. Sổ có một dòng −10 kg. Đề nghị Đã duyệt. |
 | **UC09-T02** Duyệt chênh lệch thừa | Có đề nghị tăng tồn hợp lệ và vị trí còn sức chứa | Duyệt điều chỉnh tăng | Tồn 100 kg, thực đếm 105 kg | Tồn thành 105 kg, ledger +5 kg và audit đúng người duyệt. |
-| **UC09-T03** Từ chối có lý do | Đề nghị Chờ duyệt | Chọn Từ chối, nhập lý do | Cần kiểm tra chứng cứ | Đề nghị Từ chối và không thay tồn; xử lý khóa theo trạng thái biên bản. |
+| **UC09-T03** Từ chối có lý do | Đề nghị Chờ duyệt | Chọn Từ chối, nhập lý do | Cần kiểm tra chứng cứ | Đề nghị cũ bị từ chối và tồn giữ nguyên. Dòng quay về Chờ xác minh, quản lý có thể lập đề nghị mới khi khóa còn hiệu lực. |
 | **UC09-T04** Từ chối thiếu lý do | Đề nghị Chờ duyệt | Chọn Từ chối rồi bỏ trống lý do | Chuỗi rỗng | Không ghi quyết định. Đề nghị vẫn Chờ duyệt. |
 | **UC09-T05** Người đề nghị tự duyệt | Fixture có actor đồng thời có quyền đề nghị và duyệt | Dùng người đề nghị thử duyệt | Cùng actor trên một đề nghị | Quy tắc tách người đề nghị và người duyệt chặn thao tác. |
 | **UC09-T06** Bấm lặp hoặc hai tab cùng duyệt | Cùng đề nghị đang mở ở hai tab | Duyệt từ tab 1 rồi thử tiếp tại tab 2 | Phiên bản cũ của cùng đề nghị | Chỉ một lần ghi sổ. Không giảm tồn hai lần. |

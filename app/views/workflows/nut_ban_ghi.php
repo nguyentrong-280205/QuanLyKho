@@ -35,6 +35,7 @@ if ($recordId !== null) {
         foreach ($resource['actions'] ?? [] as $action) {
             if ($route !== $resource['endpoint'] . '/{id}/' . $action['name']
                 || $method !== 'POST' || !in_array($recordStatus, $action['states'] ?? [], true)
+                || ($operationId === 'plans.cancel' && !($row->canCancel ?? false))
                 || ($materialIssue && $action['name'] === 'cancel' && !empty($row->postedAt))
                 || !in_array($action['permission'], $principal->permissions, true)) {
                 continue;
@@ -53,7 +54,7 @@ if ($recordId !== null) {
         }
     }
     // Đợt giao hàng không có thao tác xóa → không hiện nút Xóa mờ.
-    if (!$materialIssue && !empty($resource['document']) && $readId !== null && !$hasDelete && $resource['endpoint'] !== '/deliveries') {
+    if (!$materialIssue && !empty($resource['document']) && $readId !== null && !$hasDelete && !in_array($resource['endpoint'], ['/deliveries', '/production-plans'], true)) {
         array_splice($buttons, $showDetail ? 0 : 1, 0, [[null, 'Xóa', 'danger', []]]);
     }
 }

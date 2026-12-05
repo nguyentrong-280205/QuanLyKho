@@ -258,7 +258,7 @@ final class HopDongBieuMau
         $pattern = (string) ($schema['pattern'] ?? '');
         $decimal = $type === 'string' && str_contains($pattern, '[0-9]') && str_contains($pattern, '\\.');
         if (($decimal || $type === 'integer' || $type === 'number')
-            && (preg_match('/\A\d{1,3}(?:\.\d{3})+(?:,\d+)?\z/', $value) || preg_match('/\A\d+,\d+\z/', $value))) {
+            && (preg_match('/\A[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?\z/', $value) || preg_match('/\A\d+,\d+\z/', $value))) {
             return str_replace(',', '.', str_replace('.', '', $value));
         }
         return $value;

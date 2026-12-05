@@ -20,7 +20,7 @@ $plans = function ($c_4 = GiaTri::Thieu, $principal = GiaTri::Thieu, $_giaTri2 =
     $pageSize = (($_giaTri6 = TuongThich::lay($_giaTri4, 'pageSize')) === GiaTri::Thieu ? 20 : $_giaTri6);
     $status = TuongThich::lay($_giaTri4, 'status');
     $q = TuongThich::lay($_giaTri4, 'q');
-    $criteria = TuongThich::toan('+', (TuongThich::dung($status) ? ' AND p.status=?' : ''), (TuongThich::dung($q) ? ' AND UPPER(p.code) LIKE ? ESCAPE N\'~\'' : ''));
+    $criteria = TuongThich::toan('+', (TuongThich::dung($status) ? ' AND p.status=?' : ' AND p.status<>\'HUY\''), (TuongThich::dung($q) ? ' AND UPPER(p.code) LIKE ? ESCAPE N\'~\'' : ''));
     $params = TuongThich::mang([TuongThich::lay($principal, 'accountId'), ...TuongThich::phanTu((TuongThich::dung($status) ? TuongThich::mang([$status]) : TuongThich::mang([]))), ...TuongThich::phanTu((TuongThich::dung($q) ? TuongThich::mang([TuongThich::goi(CacMoDun::lay('shared/sql-pattern'), 'contains', [TuongThich::goi($q, 'toUpperCase', [])])]) : TuongThich::mang([])))]);
     $filter = (TuongThich::dung(TuongThich::goi(CacMoDun::lay('modules/production/workshop-access'), 'workshopReader', [$principal])) ? 'EXISTS(SELECT 1 FROM ChiTietKeHoachSanXuat l JOIN TaiKhoan_Xuong s ON s.workshop_id=l.workshop_id WHERE l.plan_id=p.id AND s.account_id=?)' : 'EXISTS (SELECT 1 AS present FROM ChiTietKeHoachSanXuat l WHERE l.plan_id=p.id) AND NOT EXISTS (SELECT 1 AS present FROM ChiTietKeHoachSanXuat l WHERE l.plan_id=p.id AND NOT EXISTS (SELECT 1 AS present FROM TaiKhoan_Xuong s WHERE s.workshop_id=l.workshop_id AND s.account_id=?))');
     $_giaTri7 = TuongThich::goi($c_4, 'execute', [TuongThich::toan('+', TuongThich::toan('+', 'SELECT COUNT(*) AS n FROM KeHoachSanXuat p WHERE ', $filter), $criteria), $params]);

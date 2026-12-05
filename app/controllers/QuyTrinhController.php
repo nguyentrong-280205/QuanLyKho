@@ -131,6 +131,13 @@ final class QuyTrinhController
         $noticeOperation = self::text($request->query['notice'] ?? null);
         $context['successNotice'] = isset($allowed[$noticeOperation])
             ? self::successNotice($noticeOperation, $allowed[$noticeOperation], $resource) : null;
+        if ($key === 'stocktakes' && isset($allowed['adjustments.decide'])) {
+            $context['successNotice'] = match ($noticeOperation) {
+                'adjustment.approved' => 'Đã duyệt và ghi sổ điều chỉnh tồn kho.',
+                'adjustment.rejected' => 'Đã từ chối và chuyển lại cho quản lý kho xác minh.',
+                default => $context['successNotice'],
+            };
+        }
 
         if ($selection === null) {
             if ($request->method === 'POST') {
@@ -342,6 +349,21 @@ final class QuyTrinhController
             }
             $values['warehouseId'] ??= $contextQuery['warehouseId'] ?? null;
         }
+        $adjustment = null;
+        if ($selection === 'adjustments.decide') {
+            if (!isset($contextQuery['stocktakeId'], $params['id'])
+                || !in_array($values['decision'] ?? null, ['APPROVE', 'REJECT'], true)) {
+                throw new LoiHttp(422, 'ADJUSTMENT_CONTEXT_REQUIRED', 'Hãy mở chi tiết biên bản rồi chọn Duyệt hoặc Từ chối ở đề nghị.');
+            }
+            $result = $ops->doc('/stocktakes/{id}', [], $request, $principal, ['id' => $contextQuery['stocktakeId']]);
+            $record = $result->data ?? $result;
+            $adjustment = array_column((array) ($record->adjustments ?? []), null, 'id')[$params['id']] ?? null;
+            if ($adjustment === null) {
+                throw new LoiHttp(404, 'NOT_FOUND', 'Không tìm thấy đề nghị trong biên bản này.');
+            }
+            $values['expectedVersion'] = $request->query['version'] ?? $adjustment->version;
+            $values['scopeGeneration'] = $record->scopeGeneration;
+        }
         $stocktake = null;
         if ($selection === 'variances.verify' && isset($contextQuery['stocktakeId'])) {
             $stocktake = $ops->doc('/stocktakes/{id}', [], $request, $principal, ['id' => $contextQuery['stocktakeId']]);
@@ -421,8 +443,18 @@ final class QuyTrinhController
                 $read = $this->operationId($allowed, $endpoint . '/{id}', 'GET');
                 $noticeQuery = self::successNotice($selection, $allowed[$selection], $resource) === null
                     ? [] : ['notice' => $selection];
+                if ($read !== null && $selection === 'adjustments.decide') {
+                    $notice = $values['decision'] === 'APPROVE' ? 'adjustment.approved' : 'adjustment.rejected';
+                    return PhanHoi::chuyenHuong($baseUrl . '?' . http_build_query($choices + [
+                        'op' => $read, 'id' => $contextQuery['stocktakeId'], 'notice' => $notice,
+                    ] + $listQuery));
+                }
                 if ($read !== null && isset($contextQuery['stocktakeId']) && $selection === 'variances.verify') {
                     return PhanHoi::chuyenHuong($baseUrl . '?' . http_build_query($choices + ['op' => $read, 'id' => $contextQuery['stocktakeId']] + $noticeQuery + $listQuery));
+                }
+                if ($selection === 'plans.cancel') {
+                    return PhanHoi::chuyenHuong($baseUrl . '?' . http_build_query($choices + $noticeQuery
+                        + array_diff_key($listQuery, ['page' => true])));
                 }
                 if ($read !== null && $returnId !== null && $method !== 'DELETE'
                     && ($path === $endpoint || str_starts_with($path, $endpoint . '/{id}'))) {
@@ -441,6 +473,7 @@ final class QuyTrinhController
             }
         }
         if ($record !== null && (in_array($selection, ['materialRequests.submit', 'productRequests.submit', 'productQc.confirm', 'materialQc.confirm', 'returnQc.confirm', 'receipts.postProduct', 'receipts.postReturn', 'receipts.postRejected', 'receipts.postMaterial', 'materialRequests.confirmReceipt', 'issues.postMaterial', 'stocktakes.confirm', 'stocktakes.submitCount'], true)
+            || in_array($selection, ['adjustments.decide', 'plans.cancel'], true)
             || ($materialIssuePage && $selection === 'issues.cancel')
             || ($pagePath === 'finished-goods/issues' && in_array($selection, ['issues.cancel', 'issues.confirmAllocation', 'issues.postSale'], true))
             || (in_array($pagePath, ['finished-goods/receipts', 'returns/receipts', 'returns/rejected-receipts', 'materials/receipts'], true) && $selection === 'receipts.cancel')
@@ -457,7 +490,7 @@ final class QuyTrinhController
                 }
             }
             return GiaoDienController::hienThi('workflows/xac_nhan_thao_tac', $context + compact(
-                'selection', 'record', 'params', 'values', 'keyToken', 'message', 'stale', 'staffOptions', 'pagePath',
+                'selection', 'record', 'params', 'values', 'keyToken', 'message', 'stale', 'staffOptions', 'pagePath', 'adjustment',
             ), $status);
         }
         if ($selection === 'materialRequests.create') {
@@ -507,6 +540,11 @@ final class QuyTrinhController
             ), $status);
         }
         if ($selection === 'plans.create' || $selection === 'plans.update') {
+            if ($request->method === 'POST') {
+                // Số đã nhập dùng định dạng Việt Nam. Bảng tồn cần cùng giá trị chuẩn như lúc lưu.
+                $normalized = $this->contract->body(['lines' => $fields['lines']], [], $values);
+                $values['lines'] = self::mang($normalized->lines ?? []);
+            }
             return $this->bieuMauKeHoach($ops, $request, $principal, $context, $selection, $label, $values, $record, $params,
                 $keyToken, $message, $fieldErrors, $status, $stale);
         }

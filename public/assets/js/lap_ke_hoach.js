@@ -244,7 +244,7 @@ function setupPlanningForm(dialog) {
     });
     form.addEventListener('formdata', event => {
         for (const input of form.querySelectorAll('[data-plan-lines] input[name$="[quantityBase]"]')) {
-            event.formData.set(input.name, decimal(readQuantity(input)));
+            event.formData.set(input.name, format(readQuantity(input)));
         }
     });
     sourceForm.addEventListener('change', update);

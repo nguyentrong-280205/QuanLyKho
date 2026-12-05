@@ -9,7 +9,8 @@ $stocktakeConfirm = $selection === 'stocktakes.confirm';
 $stocktakeSubmit = $selection === 'stocktakes.submitCount';
 $count = $stocktakeSubmit ? (array_column($record->counts ?? [], null, 'id')[$params['countId'] ?? ''] ?? null) : null;
 $countCanSubmit = $count !== null && $count->status === 'NHAP'
-    && (string) $count->scopeGeneration === (string) $record->scopeGeneration;
+    && (string) $count->scopeGeneration === (string) $record->scopeGeneration
+    && (string) ($count->counterId ?? '') === (string) $principal->accountId;
 $receivingMaterial = $selection === 'materialRequests.confirmReceipt';
 $delivery = $receivingMaterial ? (array_column($record->deliveries ?? [], null, 'id')[$values['issueId'] ?? ''] ?? null) : null;
 $saleIssue = ($resource['listParams']['kind'] ?? '') === 'SALE' && $resource['endpoint'] === '/issues';
@@ -19,6 +20,8 @@ $saleDeliver = $saleIssue && $selection === 'issues.postSale';        // nhân v
 $staffOptions ??= [];
 $receiptDelete = $selection === 'receipts.cancel'; // Xóa phiếu nhập TP / hàng trả = hủy, giải phóng phần QC (lý do ghi tự động)
 $cancelling = $selection === 'issues.cancel' && !$saleDelete;
+$adjusting = $selection === 'adjustments.decide';
+$cancellingPlan = $selection === 'plans.cancel';
 $reject = ($values['decision'] ?? null) === 'REJECT';
 [$heading, $read, $allowedStates, $recordLabel, $question, $submitLabel] = match (true) {
     $sending => ['Xác nhận gửi yêu cầu', 'materialRequests.read', ['NHAP'], 'Phiếu yêu cầu',
@@ -58,13 +61,19 @@ $reject = ($values['decision'] ?? null) === 'REJECT';
         'Chọn nhân viên giao hàng. Sau khi xác nhận, hệ thống giữ tồn cho phiếu và gửi yêu cầu đến nhân viên được chọn.', 'Xác nhận'],
     $saleDeliver => ['Xác nhận giao hàng thành công', 'issues.read', ['DA_XAC_NHAN'], 'Phiếu xuất',
         'Bạn xác nhận đã xuất kho và giao đủ hàng cho khách theo phiếu này? Tồn kho của lô thành phẩm sẽ bị trừ ngay.', 'Giao hàng thành công'],
+    $adjusting && $reject => ['Từ chối điều chỉnh tồn', 'stocktakes.read', ['DA_XAC_NHAN'], 'Phiếu kiểm kê',
+        'Đề nghị sẽ được trả về cho quản lý kho xác minh và lập lại.', 'Từ chối'],
+    $adjusting => ['Duyệt điều chỉnh tồn', 'stocktakes.read', ['DA_XAC_NHAN'], 'Phiếu kiểm kê',
+        'Xác nhận duyệt đề nghị này? Hệ thống sẽ ghi sổ và tự động cập nhật tồn kho.', 'Duyệt'],
+    $cancellingPlan => ['Xóa kế hoạch sản xuất', 'plans.read', ['CHO_DUYET', 'TU_CHOI'], 'Kế hoạch',
+        'Bạn có muốn xóa kế hoạch này? Sản lượng của kế hoạch sẽ được đưa về đơn hàng để lập lại.', 'Xóa kế hoạch'],
     $reject => ['Từ chối kế hoạch sản xuất', 'plans.read', ['CHO_DUYET'], 'Kế hoạch', '', 'Xác nhận từ chối'],
     default => ['Xác nhận phê duyệt kế hoạch', 'plans.read', ['CHO_DUYET'], 'Kế hoạch',
         'Bạn có muốn phê duyệt kế hoạch này?', 'Xác nhận phê duyệt'],
 };
 $requiresReason = $reject || $cancelling;
 $return = $workflowUrl(['op' => $read, 'id' => $record->id] + $listQuery);
-$actionParams = $selection === 'plans.decide' ? ['decision' => $values['decision']] : [];
+$actionParams = $selection === 'plans.decide' || $adjusting ? ['decision' => $values['decision']] : [];
 $action = $workflowUrl(['op' => $selection] + $actionParams + $listQuery);
 ob_start();
 ?>
@@ -75,15 +84,23 @@ ob_start();
             <a class="wms-button wms-button--ghost wms-button--icon" href="<?= $return ?>" data-workflow-close aria-label="Đóng">×</a>
         </header>
         <p><?= $e($recordLabel) ?> <strong class="break-all"><?= $e($record->code) ?></strong></p>
+        <?php if ($adjusting): ?><p>Đề nghị <strong><?= $e($adjustment->code) ?></strong>
+            · Lượng điều chỉnh <strong><?= $e(Kho\SoLuongHienThi::dinhDang((string) $adjustment->qtySigned)) ?></strong></p><?php endif ?>
         <?php if ($delivery !== null): ?><p>Phiếu xuất <strong class="break-all"><?= $e($delivery->code) ?></strong></p><?php endif ?>
         <?php if ($message !== null): ?>
             <p class="wms-notice wms-tone-danger" role="alert"><?= $e($message) ?></p>
         <?php endif ?>
         <?php if ($stale || !in_array($record->status, $allowedStates, true) || ($cancelling && !empty($record->postedAt))
+            || ($cancellingPlan && !($record->canCancel ?? false))
+            || ($adjusting && ($adjustment->status !== 'CHO_DUYET' || (string) $adjustment->proposerId === (string) $principal->accountId))
             || ($receivingMaterial && ($delivery === null || $delivery->receivedAt !== null)) || ($stocktakeSubmit && !$countCanSubmit)): ?>
             <?php if ($message === null): ?>
                 <?php if ($stocktakeConfirm && $record->status === 'DANG_DEM'): ?>
                     <p>Hãy nộp lượt đếm trước khi xác nhận kiểm kê.</p>
+                <?php elseif ($adjusting): ?>
+                    <p>Đề nghị này không còn chờ quyết định hoặc bạn là người lập đề nghị.</p>
+                <?php elseif ($stocktakeSubmit && ($count->status ?? null) === 'DA_NOP'): ?>
+                    <p>Lượt đếm này đã được nộp. Hãy mở chi tiết biên bản để tiếp tục.</p>
                 <?php elseif ($stocktakeSubmit): ?>
                     <p>Lượt đếm này không còn ở trạng thái có thể gửi.</p>
                 <?php else: ?>
@@ -102,6 +119,10 @@ ob_start();
                     <input type="hidden" name="body[expectedAllocationVersion]" value="<?= $e($values['expectedAllocationVersion'] ?? $record->allocationVersion) ?>">
                 <?php elseif ($receivingMaterial): ?>
                     <input type="hidden" name="body[issueId]" value="<?= $e($delivery->id) ?>">
+                <?php elseif ($adjusting): ?>
+                    <input type="hidden" name="context[stocktakeId]" value="<?= $e($record->id) ?>">
+                    <input type="hidden" name="body[decision]" value="<?= $e($values['decision']) ?>">
+                    <input type="hidden" name="body[scopeGeneration]" value="<?= $e($values['scopeGeneration']) ?>">
                 <?php elseif ($selection === 'plans.decide'): ?>
                     <input type="hidden" name="body[decision]" value="<?= $e($values['decision']) ?>">
                 <?php endif ?>
@@ -130,7 +151,7 @@ ob_start();
                 <?php endif ?>
                 <div class="wms-dialog-footer">
                     <a class="wms-button" href="<?= $return ?>" data-workflow-close <?= $requiresReason ? '' : 'autofocus' ?>><?= $cancelling ? 'Quay lại' : 'Hủy' ?></a>
-                    <button type="submit" class="wms-button <?= $requiresReason ? 'orders-action orders-danger' : 'wms-button--primary' ?>">
+                    <button type="submit" class="wms-button <?= $requiresReason || $cancellingPlan ? 'orders-action orders-danger' : 'wms-button--primary' ?>">
                         <?= $e($submitLabel) ?>
                     </button>
                 </div>

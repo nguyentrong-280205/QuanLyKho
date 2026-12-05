@@ -10,7 +10,9 @@ $createProductionService = function ($context = GiaTri::Thieu) use (&$fail, &$re
             ($fail)(403, 'WORKSHOP_SCOPE', 'Không được cấp phạm vi xưởng.');
         }
     };
-    $result = function ($c = GiaTri::Thieu, $row = GiaTri::Thieu, $principal_2 = GiaTri::Thieu) use (&$repo, &$fail, &$workshop, &$requireRow, &$d) {
+    $canCancel = static fn ($row, $principal): bool => in_array($row->status, ['CHO_DUYET', 'TU_CHOI'], true)
+        && (string) $row->created_by_id === (string) $principal->accountId;
+    $result = function ($c = GiaTri::Thieu, $row = GiaTri::Thieu, $principal_2 = GiaTri::Thieu) use (&$repo, &$fail, &$workshop, &$requireRow, &$d, $canCancel) {
         $allLines = TuongThich::goi($repo, 'find', [$c, 'ChiTietKeHoachSanXuat', (object) [
             'plan_id' => TuongThich::lay($row, 'id'),
         ]]);
@@ -206,6 +208,7 @@ $createProductionService = function ($context = GiaTri::Thieu) use (&$fail, &$re
             ...TuongThich::thuocTinh($supply),
             ...TuongThich::thuocTinh($routing),
             'workshopScoped' => !TuongThich::dung(!TuongThich::dung($scoped)),
+            'canCancel' => $canCancel($row, $principal_2),
             'id' => TuongThich::chuyen('String', [TuongThich::lay($row, 'id')]),
             'code' => TuongThich::lay($row, 'code'),
             'status' => TuongThich::lay($row, 'status'),
@@ -429,6 +432,30 @@ $createProductionService = function ($context = GiaTri::Thieu) use (&$fail, &$re
             return $after_2;
         }]);
     };
+    $cancel = static function ($request) use ($context, $repo, $requireRow, $expectVersion, $expectState, $canCancel, $fail, $now, $result) {
+        return ($context->write)($request, 'plans.cancel', static function (PhienTruyVan $db)
+            use ($request, $repo, $requireRow, $expectVersion, $expectState, $canCancel, $fail, $now, $result) {
+            $key = (object) ['id' => $request->params->id];
+            $initial = $requireRow(($repo->one)($db, 'KeHoachSanXuat', $key));
+            $lock = (object) ['lock' => true];
+            // Khóa đơn trước kế hoạch, cùng thứ tự với cập nhật phân công sản xuất.
+            $requireRow(($repo->one)($db, 'DonHang', (object) ['id' => $initial->order_id], $lock));
+            $plan = $requireRow(($repo->one)($db, 'KeHoachSanXuat', $key, $lock));
+            $expectVersion($plan, $request->body->expectedVersion);
+            $expectState($plan, TuongThich::mang(['CHO_DUYET', 'TU_CHOI']));
+            if (!$canCancel($plan, $request->principal)) {
+                $fail(403, 'PLAN_NOT_OWNER', 'Chỉ người lập mới được xóa kế hoạch.');
+            }
+
+            $changes = (object) ['status' => 'HUY', 'version' => (int) $plan->version + 1, 'updated_at' => $now()];
+            ($repo->update)($db, 'KeHoachSanXuat', $key, $changes);
+            $cancelled = $requireRow(($repo->one)($db, 'KeHoachSanXuat', $key));
+            $response = $result($db, $cancelled, $request->principal);
+            ($repo->audit)($db, $request->principal, 'plans.cancel', 'KeHoachSanXuat', $plan->id,
+                $plan, $cancelled, $request->correlationId);
+            return $response;
+        });
+    };
     $decide = function ($req_6 = GiaTri::Thieu) use (&$context, &$requireRow, &$repo, &$expectVersion, &$expectState, &$fail, &$workshop, &$d, &$policy, &$now, &$result) {
         return TuongThich::goi($context, 'write', [$req_6, 'plans.decide', function ($c_7 = GiaTri::Thieu) use (&$req_6, &$requireRow, &$repo, &$expectVersion, &$expectState, &$fail, &$workshop, &$d, &$policy, &$now, &$result) {
             if (TuongThich::dung((TuongThich::bang(TuongThich::lay(TuongThich::lay($req_6, 'body'), 'decision'), 'APPROVE')))) {
@@ -621,6 +648,7 @@ $createProductionService = function ($context = GiaTri::Thieu) use (&$fail, &$re
         'create' => $create,
         'update' => $update,
         'decide' => $decide,
+        'cancel' => $cancel,
         'queue' => $queue,
         'bomVersions' => $bomVersions,
         'materialDemands' => $materialDemands,

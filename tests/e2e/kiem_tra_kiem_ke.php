@@ -297,16 +297,75 @@ $case('UC09-T02', 'API', function () use (&$s1, &$muc, &$ev1, $dongLech, $xacMin
     return "Chênh lệch thừa +" . rtrim(rtrim((string) $l['delta'], '0'), '.') . " → xác minh + duyệt: tồn $t0 → $t1.";
 });
 
-$case('UC09-T03', 'API', function () use (&$s1, &$muc, &$ev1, $dongLech, $xacMinh, $m, $deNghi, $quyetDinh, $g, $ton, $tpA, $ma) {
-    if ($s1 === null || $ev1 === null) throw new ThieuDieuKien('Phụ thuộc UC08-T03.');
-    $l = $dongLech((string) $s1->id, 'product_lot_id=?', [$muc['tuChoi']]);
-    $xacMinh($m, $l, [$ev1], true, 'Đề nghị giảm 1');
-    $dn = $deNghi((string) $l['id']);
-    $t0 = $ton($tpA, $muc['tuChoi']);
-    [$s, $b] = $quyetDinh($g, $dn, (string) $s1->id, 'REJECT', 'Cần kiểm tra chứng cứ');
-    $sau = $deNghi((string) $l['id']);
-    if ($s !== 200 || $ton($tpA, $muc['tuChoi']) !== $t0) throw new KhongDat("Từ chối HTTP $s " . $ma($b) . '; tồn đổi');
-    return "Từ chối có lý do → HTTP $s; đề nghị {$sau['status']}; dòng " . $dongLech((string) $s1->id, 'id=?', [$l['id']])['status'] . "; tồn giữ $t0.";
+$case('UC09-T03', 'Form/API', function () use ($tao, $huy, $demNop, $xacNhan, $k1, $k2, $dongDem, $dongLech, $bangChung, $xacMinh, $m, $deNghi, $g, $ton, $mot, $doc) {
+    $fixture = $mot("SELECT t.location_id, t.material_lot_id, v.warehouse_id
+        FROM TonKho t JOIN ViTriLuuKho v ON v.id=t.location_id
+        WHERE v.status='ACTIVE' AND t.material_lot_id IS NOT NULL AND t.quality_bucket='DAT'
+          AND t.qty_on_hand >= 2 AND t.qty_reserved=0
+          AND NOT EXISTS (SELECT 1 FROM KhoaViTriKiemKe k WHERE k.location_id=v.id)
+        ORDER BY t.id LIMIT 1");
+    if (!$fixture) throw new ThieuDieuKien('Cần một vị trí có nguyên liệu đạt và chưa giữ tồn.');
+    $location = (string) $fixture['location_id'];
+    $lot = (string) $fixture['material_lot_id'];
+    $warehouse = (string) $fixture['warehouse_id'];
+    $s1 = $tao($warehouse, [$location]);
+    try {
+        $lines = $dongDem($location, [$lot . '|DAT' => static fn (array $row): array =>
+            array_replace($row, ['materialQuantityBase' => bcsub($row['materialQuantityBase'], '1', 6)])]);
+        $demNop($k1, (string) $s1->id, 1, $lines);
+        $demNop($k2, (string) $s1->id, 2, $lines);
+        [$confirmed] = $xacNhan($k2, (string) $s1->id);
+        if ($confirmed !== 200) throw new KhongDat('Không xác nhận được hai vòng đếm lệch.');
+        $l = $dongLech((string) $s1->id, 'material_lot_id=? AND delta<>0', [$lot]);
+        $ev1 = $bangChung((string) $s1->id, $warehouse);
+        [$submitted] = $xacMinh($m, $l, [$ev1], true, 'Đề nghị giảm 1');
+        if ($submitted !== 200) throw new KhongDat('Không tạo được đề nghị điều chỉnh đầu tiên.');
+        $dn = $deNghi((string) $l['id']);
+        $t0 = $ton($location, $lot);
+        $decisionUrl = static fn (array $proposal, string $decision): string => '/inventory-counts?' . http_build_query([
+            'op' => 'adjustments.decide', 'id' => $proposal['id'], 'stocktakeId' => $s1->id,
+            'version' => $proposal['version'], 'decision' => $decision,
+        ]);
+        $formData = static fn (array $proposal, string $decision): array => [
+            'params' => ['id' => (string) $proposal['id']],
+            'context' => ['stocktakeId' => (string) $s1->id],
+            'body' => ['decision' => $decision, 'expectedVersion' => (string) $proposal['version'], 'scopeGeneration' => (string) $s1->scopeGeneration],
+        ];
+        $rejectUrl = $decisionUrl($dn, 'REJECT');
+        $rejectForm = $g->mo($rejectUrl);
+        if ($rejectForm->status !== 200 || !$rejectForm->co('name="body[reason]"')
+            || !$rejectForm->co('name="body[scopeGeneration]"')) throw new KhongDat('Form từ chối thiếu lý do hoặc phạm vi ẩn.');
+        $payload = $formData($dn, 'REJECT');
+        $withoutReason = $g->guiForm($rejectUrl, $payload);
+        if ($withoutReason->status !== 422 || $deNghi((string) $l['id'])['status'] !== 'CHO_DUYET') {
+            throw new KhongDat('Từ chối thiếu lý do phải bị chặn.');
+        }
+        $payload['body']['reason'] = 'Cần kiểm tra chứng cứ';
+        $rejected = $g->guiForm($rejectUrl, $payload);
+        $reopened = $dongLech((string) $s1->id, 'id=?', [$l['id']]);
+        if ($rejected->status !== 303 || $deNghi((string) $l['id'])['status'] !== 'TU_CHOI'
+            || $reopened['status'] !== 'CHO_XAC_MINH' || $doc((string) $s1->id)->status !== 'DA_XAC_NHAN'
+            || $ton($location, $lot) !== $t0) throw new KhongDat('Từ chối qua form không trả lại dòng xác minh hoặc làm đổi tồn.');
+        [$verified] = $xacMinh($m, $reopened, [$ev1], true, 'Đã đối chiếu lại và gửi đề nghị mới');
+        $new = $deNghi((string) $l['id']);
+        if ($verified !== 200 || $new['id'] === $dn['id'] || $new['status'] !== 'CHO_DUYET') throw new KhongDat('Quản lý chưa tạo được đề nghị mới.');
+        $approveUrl = $decisionUrl($new, 'APPROVE');
+        $approveForm = $g->mo($approveUrl);
+        if ($approveForm->status !== 200 || $approveForm->co('name="body[reason]"')) throw new KhongDat('Form duyệt không đúng.');
+        $approvalData = $formData($new, 'APPROVE');
+        [$csrf, $key] = $approveForm->bieuMau();
+        $approved = $g->guiForm($approveUrl, $approvalData);
+        $repeat = $g->gui($approveUrl, ['_csrf' => $csrf, '_key' => $key] + $approvalData);
+        if ($repeat->status !== 409) throw new KhongDat('Gửi lại quyết định cũ phải bị chặn.');
+        $posting = $mot('SELECT COUNT(*) n FROM StockPosting WHERE adjustment_id=?', [$new['id']]);
+        if ($approved->status !== 303 || (int) $posting['n'] !== 1
+            || bccomp(bcsub($ton($location, $lot), $t0, 6), (string) $new['qty_signed'], 6) !== 0) {
+            throw new KhongDat('Duyệt đề nghị mới qua form chưa ghi sổ và cập nhật tồn đúng một lần.');
+        }
+        return 'Từ chối qua form giữ tồn, quản lý gửi được đề nghị mới, giám đốc duyệt qua form và hệ thống ghi sổ đúng một lần.';
+    } finally {
+        $huy((string) $s1->id);
+    }
 });
 
 $case('UC09-T07', 'API', function () use (&$s1, &$muc, &$ev1, $dongLech, $xacMinh, $m, $deNghi, $quyetDinh, $g, $ton, $tpA, $ma, $mot) {

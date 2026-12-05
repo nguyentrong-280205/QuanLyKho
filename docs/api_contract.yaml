@@ -5726,6 +5726,105 @@
         "x-fs-policy-revision": "FS-20261015"
       }
     },
+    "/production-plans/{id}/cancel": {
+      "post": {
+        "operationId": "plans.cancel",
+        "summary": "plans.cancel — UC02",
+        "tags": [
+          "UC02"
+        ],
+        "description": "Người lập có quyền plans.create được xóa kế hoạch chờ duyệt hoặc bị từ chối. Chuyển sang đã hủy, trả sản lượng và lịch xưởng về khả dụng, giữ lịch sử.",
+        "x-uc": "UC02",
+        "x-permissions": [
+          "plans.create"
+        ],
+        "x-draft": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$",
+              "example": "42"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công; response chỉ sau commit, ID/quantity serialize chuỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Session-Idle-Expires-At": {
+                "description": "Thời hạn idle UTC hiện hành nếu request đã được xác thực; không gia hạn hard timeout.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommandInput"
+              }
+            }
+          }
+        },
+        "x-fs-policy-revision": "FS-20261015"
+      }
+    },
     "/purchases/{id}/decision": {
       "post": {
         "operationId": "purchases.decide",

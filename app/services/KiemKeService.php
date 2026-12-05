@@ -782,6 +782,7 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
             ], (object) [
                 'lock' => true,
             ]]));
+            ($expectState)($line_2, TuongThich::mang(['CHO_DUYET']));
             $approve = (TuongThich::bang(TuongThich::lay($b_7, 'decision'), 'APPROVE'));
             if (TuongThich::dung((TuongThich::dung($_giaTri57 = !TuongThich::dung($approve)) ? !TuongThich::dung(TuongThich::goi(TuongThich::lay($b_7, 'reason'), 'trim', [], true)) : $_giaTri57))) {
                 ($fail)(422, 'REASON_REQUIRED', 'Từ chối cần lý do.');
@@ -848,7 +849,7 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
             TuongThich::goi($repo, 'update', [$c_11, 'ChiTietKiemKe', (object) [
                 'id' => TuongThich::lay($line_2, 'id'),
             ], (object) [
-                'status' => (TuongThich::dung($approve) ? 'DA_DIEU_CHINH' : 'KHONG_DIEU_CHINH'),
+                'status' => (TuongThich::dung($approve) ? 'DA_DIEU_CHINH' : 'CHO_XAC_MINH'),
                 'version' => TuongThich::toan('+', TuongThich::lay($line_2, 'version'), 1),
             ]]);
             ($finish)($c_11, $row_9);

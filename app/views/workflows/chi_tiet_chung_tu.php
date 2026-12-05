@@ -45,6 +45,7 @@ $labels = [
     'qtySystem' => 'Tồn sổ sách', 'qtyReserved' => 'Đang giữ', 'qtyCounted' => 'Lượng đếm', 'delta' => 'Chênh lệch', 'qtySigned' => 'Lượng điều chỉnh',
     'materialLotId' => 'Lô nguyên liệu', 'conditionNote' => 'Tình trạng', 'submittedAt' => 'Nộp lúc', 'decidedAt' => 'Quyết định lúc',
     'counterId' => 'Người đếm', 'verifierId' => 'Người xác minh', 'proposerId' => 'Người đề nghị', 'approverId' => 'Người duyệt',
+    'counterName' => 'Người đếm', 'verifierName' => 'Người xác minh', 'proposerName' => 'Người đề nghị', 'approverName' => 'Người duyệt',
     'emptyLocationIds' => 'Vị trí xác nhận trống', 'emptyLocationNames' => 'Vị trí xác nhận trống', 'lockExpiresAt' => 'Khóa phạm vi đến', 'demandId' => 'Nhu cầu theo kế hoạch sản xuất', 'amount' => 'Thành tiền VND',
     'originalDeliveryLineId' => 'Đợt giao hàng', 'originalIssueLineId' => 'Thành phẩm', 'originalIssueId' => 'Phiếu xuất', 'originalWarehouseId' => 'Kho xuất', 'deliveryStaffNames' => 'Nhân viên giao hàng',
     'snapshotAt' => 'Thời điểm tính', 'capacityReservation' => 'Giữ trước sức chứa',
@@ -77,7 +78,7 @@ $displayFields = static function (array $record, bool $header = false) use ($nam
     $original = (object) $record;
     if ($header) {
         // countRoundIds trùng mục Lượt đếm của biên bản kiểm kê → không hiện.
-        unset($record['id'], $record['code'], $record['status'], $record['version'], $record['staffIds'], $record['countRoundIds']);
+        unset($record['id'], $record['code'], $record['status'], $record['version'], $record['staffIds'], $record['countRoundIds'], $record['canCancel']);
         // Biên bản kiểm kê: locationIds (mã vị trí) trùng bảng "Vị trí kiểm kê"; scopeGeneration là số đếm nội bộ của khóa phạm vi
         // → ẩn. members (mã tài khoản) → tên thành viên hội đồng.
         if (array_key_exists('locations', $record)) {
@@ -108,7 +109,8 @@ $displayFields = static function (array $record, bool $header = false) use ($nam
     unset($record['factorsSnapshot']);
     foreach (['sourceId' => 'sourceCode', 'sourceLineId' => 'sourceLineName', 'issueId' => 'issueCode', 'issueLineId' => 'issueLineName', 'demandId' => 'demandName',
         'counterId' => 'counterName', 'verifierId' => 'verifierName', 'proposerId' => 'proposerName', 'approverId' => 'approverName',
-        'emptyLocationIds' => 'emptyLocationNames',
+        'counterName' => 'Người đếm', 'verifierName' => 'Người xác minh', 'proposerName' => 'Người đề nghị', 'approverName' => 'Người duyệt',
+    'emptyLocationIds' => 'emptyLocationNames',
         'originalDeliveryLineId' => 'originalDeliveryLineName', 'originalIssueLineId' => 'originalIssueLineName',
         'originalIssueId' => 'originalIssueCode', 'originalWarehouseId' => 'originalWarehouseName', 'returnRequestId' => 'returnRequestCode',
         'reworkBatchId' => 'reworkBatchCode',
@@ -118,10 +120,12 @@ $displayFields = static function (array $record, bool $header = false) use ($nam
         'orderId' => 'orderCode', 'supplierId' => 'supplierName', 'purchaseId' => 'purchaseCode'] as $key => $display) {
         if (array_key_exists($key, $record) && !empty($record[$display])) {
             $record[$key] = $record[$display];
-            unset($record[$display]);
         } elseif ($names !== null && array_key_exists($key, $record) && is_scalar($record[$key]) && $record[$key] !== ''
             && Kho\TenThamChieuGiaoDien::laKhoaThamChieu($key)) {
             $record[$key] = $names->resolve($key, $record[$key], $original);
+        }
+        if (array_key_exists($key, $record) && (!empty($record[$display]) || in_array($display, ['counterName', 'verifierName', 'proposerName', 'approverName'], true))) {
+            unset($record[$display]);
         }
     }
     foreach (['capacityUnitId', 'baseUnitId', 'materialLotId'] as $key) {
@@ -131,12 +135,25 @@ $displayFields = static function (array $record, bool $header = false) use ($nam
     }
     return $record;
 };
-$nestedAction = static function (string $collection, array $entry) use ($allowed, $contextId): array {
+$nestedAction = static function (string $collection, array $entry) use ($allowed, $contextId, $detail, $principal): array {
     if (!isset($entry['id'], $entry['version'])) return [];
+    if (in_array($collection, ['counts', 'countSessions'], true)
+        && (($detail->status ?? null) !== 'DANG_DEM' || ($entry['status'] ?? null) !== 'NHAP'
+            || (string) ($entry['scopeGeneration'] ?? '') !== (string) ($detail->scopeGeneration ?? '')
+            || (string) ($entry['counterId'] ?? '') !== (string) $principal->accountId)) {
+        return [];
+    }
+    if ($collection === 'adjustments' && (($detail->status ?? null) !== 'DA_XAC_NHAN'
+        || ($entry['status'] ?? null) !== 'CHO_DUYET' || (string) ($entry['proposerId'] ?? '') === (string) $principal->accountId)) {
+        return [];
+    }
+    if ($collection === 'variances' && (($detail->status ?? null) !== 'DA_XAC_NHAN' || ($entry['status'] ?? null) !== 'CHO_XAC_MINH')) {
+        return [];
+    }
     [$op, $params] = match ($collection) {
         'counts', 'countSessions' => ['stocktakes.submitCount', ['id' => $contextId, 'countId' => $entry['id']]],
         'variances' => ['variances.verify', ['id' => $entry['id'], 'stocktakeId' => $contextId]],
-        'adjustments' => ['adjustments.decide', ['id' => $entry['id']]],
+        'adjustments' => ['adjustments.decide', ['id' => $entry['id'], 'stocktakeId' => $contextId]],
         default => ['', []],
     };
     return isset($allowed[$op]) ? ['op' => $op, 'version' => $entry['version']] + $params : [];
@@ -175,7 +192,12 @@ $table = static function (string $key, array $rows, array $preferred = []) use (
                     <tr><td><?= $i + 1 ?></td>
                         <?php foreach ($columns as $column): ?><td><?= $valueFor($column, $data[$i][$column] ?? null) ?></td><?php endforeach ?>
                         <?php if ($withAction): ?><td><?php $action = $nestedAction($key, (array) $entry); ?>
-                            <?php if ($action !== []): ?><a class="wms-button" data-workflow-open href="<?= $workflowUrl($action) ?>"><?= $e($allowed[$action['op']][3]) ?></a><?php endif ?>
+                            <?php if (($action['op'] ?? '') === 'adjustments.decide'): ?>
+                                <div class="flex gap-2">
+                                    <a class="wms-button orders-action orders-info" data-workflow-open href="<?= $workflowUrl($action + ['decision' => 'APPROVE']) ?>">Duyệt</a>
+                                    <a class="wms-button orders-action orders-danger" data-workflow-open href="<?= $workflowUrl($action + ['decision' => 'REJECT']) ?>">Từ chối</a>
+                                </div>
+                            <?php elseif ($action !== []): ?><a class="wms-button" data-workflow-open href="<?= $workflowUrl($action) ?>"><?= $e($allowed[$action['op']][3]) ?></a><?php endif ?>
                         </td><?php endif ?>
                     </tr>
                     <?php $children = array_filter($data[$i], static fn ($value): bool => (is_array($value) || is_object($value)) && (array) $value !== []); ?>

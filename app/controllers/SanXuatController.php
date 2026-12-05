@@ -14,7 +14,7 @@ $createProductionController = function ($service = GiaTri::Thieu) use (&$request
             return TuongThich::goi($res, 'json', [TuongThich::goi($service, $action, [($requestContext)($req, $res)])]);
         });
     }
-    foreach (TuongThich::lap(TuongThich::mang(['create', 'update', 'decide'])) as $_giaTri3) {
+    foreach (TuongThich::lap(TuongThich::mang(['create', 'update', 'decide', 'cancel'])) as $_giaTri3) {
         $action_2 = $_giaTri3;
         TuongThich::gan($result, TuongThich::toan('+', 'plans.', $action_2), function ($req_2 = GiaTri::Thieu, $res_2 = GiaTri::Thieu) use (&$service, $action_2, &$requestContext) {
             $r = TuongThich::goi($service, $action_2, [($requestContext)($req_2, $res_2)]);
