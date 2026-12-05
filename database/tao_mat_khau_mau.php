@@ -22,7 +22,7 @@ if (file_exists($directory)) {
 }
 
 try {
-    $password = rtrim(strtr(base64_encode(random_bytes(24)), '+/', '-_'), '=');
+    $password = 'kho123456789';
     $hash = password_hash($password, PASSWORD_ARGON2ID, ['memory_cost' => 65536, 'time_cost' => 3, 'threads' => 1]);
     $fixture = file_get_contents(__DIR__ . '/du_lieu_mau.sql');
     if ($fixture === false || !mkdir($directory, 0700, true)) {

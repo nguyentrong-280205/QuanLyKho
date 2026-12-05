@@ -4,7 +4,7 @@ Chạy một lần trên DB vừa seed (chưa có lô hay tồn kho):
     python database/nap_du_lieu_demo.py [http://127.0.0.1:8090]
 
 Tồn đầu kỳ được tạo đúng quy trình kiểm kê (hội đồng đếm 2 vòng -> quản lý kho xác minh -> giám đốc duyệt),
-nên sổ cái khớp tồn. Hàng lỗi nằm ở kho hàng lỗi kèm mô tả lỗi. Mật khẩu mọi tài khoản demo.*: 123456.
+nên sổ cái khớp tồn. Hàng lỗi nằm ở kho hàng lỗi kèm mô tả lỗi. Mật khẩu mọi tài khoản demo: kho123456789.
 """
 import base64, datetime as dt, json, subprocess, time, sys, urllib.error, urllib.request, http.cookiejar, uuid
 
@@ -16,7 +16,7 @@ iso = lambda d: d.isoformat()
 
 
 class Client:
-    def __init__(self, user, pw='123456'):
+    def __init__(self, user, pw='khokho123456789789'):
         self.cj = http.cookiejar.CookieJar()
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cj))
         self.csrf = None
@@ -49,8 +49,8 @@ def ok(r, label):
     return r[1].get('data', r[1])
 
 
-K, G, P, W, S = Client('demo.customer'), Client('demo.board'), Client('demo.planner'), Client('demo.warehouse'), Client('demo.staff')
-C1, C2 = Client('demo.council'), Client('demo.council2')
+K, G, P, W, S = Client('khach01'), Client('giamdoc01'), Client('kehoach01'), Client('quanlykho01'), Client('nhanvienkho01')
+C1, C2 = Client('kiemke01'), Client('kiemke02')
 
 
 def stocktake(warehouse_id, location_id, lines, note):
@@ -74,7 +74,7 @@ def stocktake(warehouse_id, location_id, lines, note):
     return ok(W.call('GET', f'/stocktakes/{sid}'), 'đọc phiên')['status']
 
 
-# id hai tài khoản hội đồng (demo.council, demo.council2)
+# id hai tài khoản hội đồng (kiemke01, kiemke02)
 counter_ids = sorted({str(x['id']) for x in ok(W.call('GET', '/lookups/count-members'), 'thành viên đếm')}, key=int)[:2]
 print('Hội đồng đếm:', counter_ids)
 
@@ -141,4 +141,4 @@ time.sleep(2)  # thời điểm giao phải sau thời điểm xuất kho (làm 
 now = (dt.datetime.now(dt.timezone.utc)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
 ok(S.call('POST', f"/deliveries/{gh['id']}/confirm", {'expectedVersion': gh['version'], 'lines': [{'issueLineId': l['issueLineId'], 'quantityDeliveredBase': l['quantityDispatchedBase']} for l in gh['lines']], 'deliveredAt': now}), 'xác nhận giao')
 print('Đơn:', [(o['code'], s) for o, s in ((o1, 'NHAP'), (o2, 'CHO_XAC_NHAN'), (o3, 'XAC_NHAN'), (o4, 'HUY'), (o5, 'DA_GIAO'))])
-print('XONG. Đăng nhập demo.<vai trò> / 123456.')
+print('XONG. Đăng nhập khach01, kehoach01, ... / kho123456789.')

@@ -33,16 +33,6 @@ final class BaoMatPhien
         'nguyentrong' => 'STAFF_20261028_nguyentrong',
         'vuthinh' => 'STAFF_20261028_vuthinh',
         'truongthinh' => 'STAFF_20261028_truongthinh',
-        'demo.customer' => 'PHP_DEMO_customer',
-        'demo.planner' => 'PHP_DEMO_planner',
-        'demo.purchasing' => 'PHP_DEMO_purchasing',
-        'demo.board' => 'PHP_DEMO_board',
-        'demo.warehouse' => 'PHP_DEMO_warehouse',
-        'demo.staff' => 'PHP_DEMO_staff',
-        'demo.qc' => 'PHP_DEMO_qc',
-        'demo.workshop' => 'PHP_DEMO_workshop',
-        'demo.council' => 'PHP_DEMO_council',
-        'demo.council2' => 'PHP_DEMO_council2',
     ];
 
     public static function maTaiKhoanMau(string $taiKhoan): ?string

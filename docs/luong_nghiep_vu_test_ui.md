@@ -1,6 +1,6 @@
 # Hướng dẫn test giao diện theo từng luồng
 
-Địa chỉ: http://localhost:8090 · Tài khoản `demo.<vai trò>` · Mật khẩu `123456`.
+Địa chỉ: http://localhost:8090 · Tài khoản `khach01`, `kehoach01`, `muahang01`, `giamdoc01`, `quanlykho01`, `nhanvienkho01`, `qc01`, `xuong01`, `kiemke01`, `kiemke02` · Mật khẩu `kho123456789`.
 
 **Cách đọc**: mỗi luồng gồm các bước đánh số. Cột "Kết quả mong đợi" lấy từ lần chạy thật qua API trên DB đã seed. Tên menu lấy từ cấu hình điều hướng. **Tên nút cụ thể chưa được xác minh bằng trình duyệt**: nếu nút trên màn hình khác tên ghi ở đây thì ghi lại vào mục "Lệch" cuối mỗi luồng. Dấu `[ ]` để bạn tích khi đã test.
 
@@ -9,15 +9,15 @@
 ### Tài khoản
 | Tài khoản | Việc được làm |
 |---|---|
-| demo.customer | Tạo đơn, **Đặt hàng**, xem đơn của mình, yêu cầu trả hàng |
-| demo.board (giám đốc) | Xác nhận/từ chối đơn; duyệt kế hoạch, đơn mua, phương án xử lý lỗi, điều chỉnh tồn |
-| demo.planner | Lập, sửa kế hoạch sản xuất |
-| demo.purchasing | Lập, gửi đơn mua nguyên liệu |
-| demo.warehouse (quản lý kho) | Lập và duyệt phân bổ phiếu nhập/xuất; tạo/chốt/hủy phiên kiểm kê; xác minh chênh lệch; lập và thực hiện phương án xử lý lỗi |
-| demo.staff (nhân viên kho) | Ghi sổ nhập/xuất, xác nhận giao hàng |
-| demo.qc | Lập và xác nhận biên bản QC |
-| demo.workshop | Yêu cầu cấp nguyên liệu, đề nghị nhập thành phẩm |
-| demo.council, demo.council2 | Hội đồng kiểm kê: nhập số đếm, xác nhận hoàn tất đếm |
+| khach01 | Tạo đơn, **Đặt hàng**, xem đơn của mình, yêu cầu trả hàng |
+| giamdoc01 (giám đốc) | Xác nhận/từ chối đơn; duyệt kế hoạch, đơn mua, phương án xử lý lỗi, điều chỉnh tồn |
+| kehoach01 | Lập, sửa kế hoạch sản xuất |
+| muahang01 | Lập, gửi đơn mua nguyên liệu |
+| quanlykho01 (quản lý kho) | Lập và duyệt phân bổ phiếu nhập/xuất; tạo/chốt/hủy phiên kiểm kê; xác minh chênh lệch; lập và thực hiện phương án xử lý lỗi |
+| nhanvienkho01 (nhân viên kho) | Ghi sổ nhập/xuất, xác nhận giao hàng |
+| qc01 | Lập và xác nhận biên bản QC |
+| xuong01 | Yêu cầu cấp nguyên liệu, đề nghị nhập thành phẩm |
+| kiemke01, kiemke02 | Hội đồng kiểm kê: nhập số đếm, xác nhận hoàn tất đếm |
 
 Nguyên tắc tách vai: người lập không tự duyệt; quản lý kho duyệt phân bổ nhưng **nhân viên mới ghi sổ**.
 

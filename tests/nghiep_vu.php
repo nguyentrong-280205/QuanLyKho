@@ -68,7 +68,7 @@ $call = static function (string $verb, string $path, ?array $body = null, ?strin
     return $router->xuLy($request);
 };
 
-$login = $call('POST', '/auth/login', ['username' => (getenv('WMS_TEST_CUSTOMER_LOGIN') ?: 'demo.customer'), 'password' => $password]);
+$login = $call('POST', '/auth/login', ['username' => (getenv('WMS_TEST_CUSTOMER_LOGIN') ?: 'khach01'), 'password' => $password]);
 $principal = json_decode($login->body, false, 32, JSON_THROW_ON_ERROR);
 $cookie = explode('=', explode(';', $login->headers['Set-Cookie'], 2)[0], 2)[1];
 $csrf = $principal->csrfToken;

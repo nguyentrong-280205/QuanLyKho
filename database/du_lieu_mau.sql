@@ -82,13 +82,13 @@ BEGIN
       VALUES ('PHP-DEMO-KH','Khách hàng mẫu','0900000000','Địa chỉ mẫu dùng để kiểm thử',UTC_TIMESTAMP(3));
     SET `khach` = LAST_INSERT_ID();
     INSERT INTO `TaiKhoan` (`code`,`login`,`password_hash`,`display_name`,`role_id`,`customer_id`,`updated_at`)
-      SELECT CONCAT('PHP_DEMO_',`code`), CONCAT('demo.',`code`), @demo_hash, `name`, `id`,
+      SELECT CONCAT('PHP_DEMO_',`code`), CASE `code` WHEN 'customer' THEN 'khach01' WHEN 'planner' THEN 'kehoach01' WHEN 'purchasing' THEN 'muahang01' WHEN 'board' THEN 'giamdoc01' WHEN 'warehouse' THEN 'quanlykho01' WHEN 'staff' THEN 'nhanvienkho01' WHEN 'qc' THEN 'qc01' WHEN 'workshop' THEN 'xuong01' WHEN 'council' THEN 'kiemke01' END, @demo_hash, `name`, `id`,
              IF(`code`='customer',`khach`,NULL), UTC_TIMESTAMP(3)
       FROM `VaiTroQuyen`;
     INSERT INTO `TaiKhoan` (`code`,`login`,`password_hash`,`display_name`,`role_id`,`updated_at`)
-      SELECT 'PHP_DEMO_council2','demo.council2',@demo_hash,'Thành viên kiểm kê thứ hai',`id`,UTC_TIMESTAMP(3)
+      SELECT 'PHP_DEMO_council2','kiemke02',@demo_hash,'Thành viên kiểm kê thứ hai',`id`,UTC_TIMESTAMP(3)
       FROM `VaiTroQuyen` WHERE `code`='council';
-    SELECT `id` INTO `quan_ly` FROM `TaiKhoan` WHERE `login`='demo.warehouse';
+    SELECT `id` INTO `quan_ly` FROM `TaiKhoan` WHERE `login`='quanlykho01';
 
     INSERT INTO `DonViTinh` (`code`,`name`,`dimension`,`discrete`,`scale`) VALUES
       ('BOTTLE','Chai','COUNT',1,0),('CAN','Lon','COUNT',1,0),('PIECE','Cái','COUNT',1,0),
@@ -109,7 +109,7 @@ BEGIN
     INSERT INTO `TaiKhoan_Kho` (`account_id`,`warehouse_id`)
       SELECT `a`.`id`,`k`.`id` FROM `TaiKhoan` `a` CROSS JOIN `Kho` `k` WHERE `a`.`customer_id` IS NULL;
     INSERT INTO `TaiKhoan_Xuong` (`account_id`,`workshop_id`)
-      SELECT `id`,`xuong` FROM `TaiKhoan` WHERE `login` IN ('demo.planner','demo.board','demo.workshop','demo.qc','demo.warehouse');
+      SELECT `id`,`xuong` FROM `TaiKhoan` WHERE `login` IN ('kehoach01','giamdoc01','xuong01','qc01','quanlykho01');
 
     INSERT INTO `ThanhPham` (`code`,`name`,`base_unit_id`,`container_type`,`volume_ml`,`shelf_life_days`,`created_by_id`)
       VALUES ('DEMO-PET','Thành phẩm mẫu 500 ml',`loai_chai`,'PET',500,365,`quan_ly`);
