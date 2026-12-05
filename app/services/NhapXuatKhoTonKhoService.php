@@ -34,6 +34,10 @@ $location = function ($c_2 = GiaTri::Thieu, $warehouse = GiaTri::Thieu, $id = Gi
     return $row_2;
 };
 $unitQuantity = function ($c_3 = GiaTri::Thieu, $kind = GiaTri::Thieu, $lot = GiaTri::Thieu, $unitId = GiaTri::Thieu, $quantity = GiaTri::Thieu, $packagingId = GiaTri::Thieu) use (&$requireRow, &$repo, &$expectState, &$fail, &$d, &$businessDate) {
+    // Client không gửi packagingVersionId → coi như chưa chọn quy cách (tránh truyền giá trị "thiếu" vào truy vấn gây lỗi 500).
+    if ($packagingId === GiaTri::Thieu) {
+        $packagingId = null;
+    }
     if (TuongThich::dung((TuongThich::bang($kind, 'MATERIAL')))) {
         $item_2 = ($requireRow)(TuongThich::goi($repo, 'one', [$c_3, 'NguyenLieu', (object) [
             'id' => TuongThich::lay($lot, 'material_id'),
@@ -65,6 +69,9 @@ $unitQuantity = function ($c_3 = GiaTri::Thieu, $kind = GiaTri::Thieu, $lot = Gi
             'factor' => '1.000000000',
             'item' => $item,
         ];
+    }
+    if (!TuongThich::dung($packagingId)) {
+        ($fail)(422, 'PACKAGING_REQUIRED', 'Đơn vị này cần chọn quy cách đóng gói của thành phẩm.');
     }
     $pack = ($requireRow)(TuongThich::goi($repo, 'one', [$c_3, 'QuyCachDongGoi', (object) [
         'id' => $packagingId,
