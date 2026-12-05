@@ -437,7 +437,7 @@ $view('inventory/tra_cuu', [
     'data' => [$o(['warehouseId' => '1', 'locationId' => '11', 'lotId' => '95', 'lotKind' => 'PRODUCT', 'itemId' => '5', 'itemKind' => 'PRODUCT', 'unitId' => '1', 'qualityBucket' => 'QUARANTINE'])],
     'references' => $names, 'statusLabels' => $contract->statusLabels(),
 ], static function (string $html) use ($fail): void {
-    foreach (['Vị trí A1', 'LOT-95', 'Nước cam', 'Chai', 'Chờ kiểm tra', 'Thành phẩm'] as $needle) {
+    foreach (['Vị trí A1', 'LOT-95', 'Nước cam', 'Chai', 'Cách ly (chờ kiểm tra)', 'Thành phẩm'] as $needle) {
         if (!str_contains($html, $needle)) {
             $fail("Tra cứu kho: chưa hiện \"$needle\" thay cho ID/mã thô.");
         }
