@@ -63,7 +63,7 @@ final class HopDongBieuMau
         'materials' => 'Nguyên vật liệu', 'orderLineId' => 'Dòng đơn hàng', 'bomVersionId' => 'Phiên bản định mức',
         'startDate' => 'Bắt đầu', 'endDate' => 'Kết thúc', 'description' => 'Mô tả',
         'shelfLifeDays' => 'Hạn sử dụng (ngày)', 'packaging' => 'Quy cách đóng gói', 'salesPrices' => 'Giá bán',
-        'unitCode' => 'Đơn vị đóng gói', 'unitsPerPack' => 'Số chai/lon cơ sở', 'effectiveFrom' => 'Hiệu lực từ', 'effectiveAt' => 'Hiệu lực từ',
+        'unitCode' => 'Đơn vị đóng gói', 'unitsPerPack' => 'Số chai/lon cơ sở', 'cartonFactorSnapshot' => 'Hệ số thùng quy đổi', 'effectiveFrom' => 'Hiệu lực từ', 'effectiveAt' => 'Hiệu lực từ',
         'cartonsPerPallet' => 'Số thùng trên một pallet', 'requiresExpiry' => 'Quản lý hạn sử dụng',
         'storageCondition' => 'Điều kiện bảo quản', 'deliveryAddress' => 'Địa chỉ giao hàng',
         'recipientPhone' => 'Điện thoại nhận hàng', 'type' => 'Loại kho', 'username' => 'Tên đăng nhập',

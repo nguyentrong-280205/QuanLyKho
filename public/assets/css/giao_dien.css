@@ -237,3 +237,21 @@
 .wms-web-sidebar nav a[aria-current="page"] { color: #1d4ed8; font-weight: 700; }
 .wms-web-sidebar .orders-nav-icon { color: #0f172a; }
 .wms-nav-section-title { color: #0f172a; }
+
+/* Header modal chi tiết: nền xanh dương, chữ trắng. */
+.wms-dialog-header--detail { background: #2563eb; color: #fff; padding: .75rem 1rem; border-radius: .6rem; align-items: center; }
+.wms-dialog-header--detail h2, .wms-dialog-header--detail p, .wms-dialog-header--detail strong, .wms-dialog-header--detail .wms-section-title { color: #fff; }
+.wms-dialog-header--detail .wms-button { color: #fff; background: rgb(255 255 255 / 15%); border-color: transparent; }
+.wms-dialog-header--detail .wms-button:hover { background: rgb(255 255 255 / 28%); }
+
+/* Danh sách đối tượng trong modal chi tiết (quy cách đóng gói, giá bán...): tiêu đề nhóm, bên dưới là một khung chứa danh sách đánh số 1., 2., 3. */
+.wms-record-group { margin-top: 1rem; }
+.wms-record-group-title { margin: 0 0 .5rem; font-size: 1.25rem; font-weight: 800; color: #0f172a; }
+.wms-record-list-title { display: block; font-size: 1rem; font-weight: 800; color: #0f172a; }
+.wms-record-list > li::marker { font-weight: 800; color: #0f172a; }
+.wms-record-list-box { border: 1px solid #94a3b8; border-radius: .25rem; background: #fff; padding: .75rem 1rem .75rem 2.25rem; }
+.wms-record-list { margin: 0; padding: 0; list-style: decimal; }
+.wms-record-list > li { padding: .35rem 0; color: #334155; line-height: 1.5; }
+.wms-record-list > li + li { border-top: 1px dashed #e2e8f0; }
+.wms-record-list-item { margin-right: .9rem; white-space: nowrap; }
+.wms-record-list-item > strong { color: #0f172a; font-weight: 600; }

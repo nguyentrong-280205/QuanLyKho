@@ -14,7 +14,7 @@ $return = $ordersUrl($query) . '#' . $focus;
 ?>
 <dialog open class="wms-dialog orders-dialog" aria-labelledby="order-dialog-title" data-return="<?= $return ?>">
     <div class="wms-dialog-panel space-y-5">
-        <div class="wms-dialog-header">
+        <div class="wms-dialog-header<?= $reading ? ' wms-dialog-header--detail' : '' ?>">
             <div class="min-w-0 space-y-2">
                 <h2 id="order-dialog-title" class="wms-section-title"><?= $e($heading) ?></h2>
                 <?php if ($showDetail): ?><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold"><?= $e($detail->code) ?></span><?php $badge($detail->status); ?></div><?php endif ?>

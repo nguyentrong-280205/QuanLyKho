@@ -19,7 +19,7 @@ $return = $workflowUrl($listQuery);
 ?>
 <dialog open class="wms-dialog workflow-dialog wms-planning-dialog" aria-labelledby="material-request-detail-title" data-workflow-return="<?= $return ?>">
     <section class="wms-dialog-panel wms-planning-panel wms-plan-detail space-y-4">
-        <header class="wms-dialog-header">
+        <header class="wms-dialog-header wms-dialog-header--detail">
             <div class="space-y-2">
                 <h2 class="wms-section-title" id="material-request-detail-title">Chi tiết yêu cầu cấp nguyên liệu</h2>
                 <div class="flex flex-wrap items-center gap-2">

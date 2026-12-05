@@ -5,7 +5,7 @@ ob_start();
 ?>
 <dialog open class="wms-dialog workflow-dialog wms-planning-dialog" aria-labelledby="issue-source-detail-title" data-workflow-return="<?= $return ?>">
     <section class="wms-dialog-panel wms-planning-panel space-y-4">
-        <header class="wms-dialog-header">
+        <header class="wms-dialog-header wms-dialog-header--detail">
             <div class="space-y-2">
                 <h2 class="wms-section-title" id="issue-source-detail-title">Chi tiết phiếu xưởng gửi</h2>
                 <p class="break-all"><strong><?= $e($entry->code) ?></strong> · <?= $e($presentation->value($entry->receiptStatus ?? $entry->status)) ?></p>

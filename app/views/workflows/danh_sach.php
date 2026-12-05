@@ -18,7 +18,43 @@ $showSuccess = static function () use ($successNotice, $e): void {
         echo '<p class="wms-notice wms-tone-success" role="status">', $e($successNotice), '</p>';
     }
 };
-$detailRows = static function (mixed $value, ?string $collection = null) use (&$detailRows, $e, $heading, $presentation, $url, $workflowUrl, $allowed, $contextId): void {
+// Danh sách đối tượng phẳng (quy cách đóng gói, giá bán...) → khung có danh sách đánh số 1., 2., 3., mỗi mục một dòng.
+$flatList = static function (mixed $value, ?string $collection): ?array {
+    if (!is_array($value) || $value === [] || !array_is_list($value)
+        || in_array($collection, ['counts', 'countSessions', 'variances', 'adjustments'], true)) {
+        return null;
+    }
+    foreach ($value as $item) {
+        if (!is_object($item) && !is_array($item)) return null;
+        foreach ((array) $item as $cell) {
+            if (is_array($cell) || is_object($cell)) return null;
+        }
+    }
+    return $value;
+};
+$listBox = static function (array $items) use ($e, $heading, $presentation): void {
+    echo '<div class="wms-record-list-box"><ol class="wms-record-list">';
+    foreach ($items as $item) {
+        $item = (array) $item;
+        $parts = [];
+        $title = isset($item['unitCode']) && $item['unitCode'] !== '' ? '<strong class="wms-record-list-title">' . $e($presentation->value($item['unitCode'])) . '</strong> ' : '';
+        foreach ($item as $field => $cell) {
+            if ($field === 'unitCode' && $title !== '') continue;
+            if ($field === 'hasHistory' || $field === 'id' || $cell === null || $cell === '') continue;
+            if ($field === 'unitId' && isset($item['unitCode'])) continue;
+            if (is_string($cell) && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $cell)) {
+                try {
+                    $cell = (new DateTimeImmutable($cell))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i');
+                } catch (Exception) {
+                }
+            }
+            $parts[] = '<span class="wms-record-list-item"><span>' . $e($heading($field)) . ':</span> <strong>' . $e($presentation->value($cell)) . '</strong></span>';
+        }
+        echo '<li>', $title, $parts === [] ? ($title === '' ? '—' : '') : implode(' ', $parts), '</li>';
+    }
+    echo '</ol></div>';
+};
+$detailRows = static function (mixed $value, ?string $collection = null) use (&$detailRows, $flatList, $listBox, $e, $heading, $presentation, $url, $workflowUrl, $allowed, $contextId): void {
     if (!is_array($value) && !is_object($value)) {
         if (is_string($value) && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})\z/', $value)) {
             try {
@@ -34,9 +70,18 @@ $detailRows = static function (mixed $value, ?string $collection = null) use (&$
         echo '—';
         return;
     }
+    if (($items = $flatList($value, $collection)) !== null) {
+        $listBox($items);
+        return;
+    }
+    $groups = [];
     echo '<dl class="wms-record">';
     foreach ((array) $value as $key => $entry) {
         if ($key === 'hasHistory') continue;
+        if (is_string($key) && ($items = $flatList($entry, $key)) !== null) {
+            $groups[$key] = $items;
+            continue;
+        }
         echo '<div><dt>', $e(is_int($key) ? $key + 1 : $heading($key)), '</dt><dd>';
         if (in_array($key, ['evidenceId', 'confirmationEvidenceId'], true) && is_scalar($entry) && ctype_digit((string) $entry)) {
             echo '<a class="underline" href="', $url('api/v1/evidence/' . $entry), '">Tải bằng chứng</a>';
@@ -57,6 +102,11 @@ $detailRows = static function (mixed $value, ?string $collection = null) use (&$
         echo '</dd></div>';
     }
     echo '</dl>';
+    foreach ($groups as $key => $items) {
+        echo '<section class="wms-record-group"><h4 class="wms-record-group-title">', $e($heading($key)), '</h4>';
+        $listBox($items);
+        echo '</section>';
+    }
 };
 ob_start();
 ?>
@@ -325,7 +375,7 @@ if (isset($filters['status'])) {
 <?php else: ?>
 <dialog open class="wms-dialog workflow-dialog" aria-labelledby="workflow-title" data-workflow-return="<?= $workflowUrl($listQuery) ?>">
     <section class="wms-dialog-panel space-y-4">
-        <div class="wms-dialog-header"><div>
+        <div class="wms-dialog-header wms-dialog-header--detail"><div>
             <h2 class="wms-section-title" id="workflow-title"><?= $e('Chi tiết ' . mb_strtolower($title, 'UTF-8')) ?></h2>
             <?php if (isset($detail->code)): ?><p class="font-semibold"><?= $e($detail->code) ?></p><?php endif ?>
         </div><a class="wms-button wms-button--icon" href="<?= $workflowUrl($listQuery) ?>" data-workflow-close aria-label="Đóng chi tiết">×</a></div>

@@ -47,7 +47,7 @@ $materialTable = static function (array $rows, array $columns, string $caption) 
 ?>
 <dialog open class="wms-dialog workflow-dialog wms-planning-dialog" aria-labelledby="workflow-title" data-workflow-return="<?= $workflowUrl($listQuery) ?>">
     <section class="wms-dialog-panel wms-planning-panel wms-plan-detail space-y-4">
-        <header class="wms-dialog-header">
+        <header class="wms-dialog-header wms-dialog-header--detail">
             <div class="space-y-2">
                 <h2 class="wms-section-title" id="workflow-title">Chi tiết kế hoạch sản xuất</h2>
                 <div class="flex flex-wrap items-center gap-2">

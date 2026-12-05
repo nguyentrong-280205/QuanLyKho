@@ -263,7 +263,7 @@ $lineColumns = match (true) {
 ?>
 <dialog open class="wms-dialog workflow-dialog wms-planning-dialog" aria-labelledby="document-detail-title" data-workflow-return="<?= $return ?>">
     <section class="wms-dialog-panel wms-planning-panel wms-plan-detail space-y-4">
-        <header class="wms-dialog-header">
+        <header class="wms-dialog-header wms-dialog-header--detail">
             <div class="min-w-0 space-y-2">
                 <h2 class="wms-section-title" id="document-detail-title"><?= $e($caption) ?></h2>
                 <div class="flex flex-wrap items-center gap-2">

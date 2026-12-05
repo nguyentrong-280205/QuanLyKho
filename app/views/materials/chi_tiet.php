@@ -11,7 +11,7 @@ ob_start();
 ?>
 <dialog open class="wms-dialog workflow-dialog" aria-labelledby="workflow-title" data-workflow-return="<?= $url($pagePath) ?>">
 <section class="wms-dialog-panel space-y-5">
-    <div class="wms-dialog-header"><div><h2 class="wms-section-title" id="workflow-title">Chi tiết danh mục nguyên liệu</h2><p><?= $e($record->name) ?></p></div><a class="wms-button wms-button--icon" href="<?= $url($pagePath) ?>" data-workflow-close aria-label="Đóng chi tiết">×</a></div>
+    <div class="wms-dialog-header wms-dialog-header--detail"><div><h2 class="wms-section-title" id="workflow-title">Chi tiết danh mục nguyên liệu</h2><p><?= $e($record->name) ?></p></div><a class="wms-button wms-button--icon" href="<?= $url($pagePath) ?>" data-workflow-close aria-label="Đóng chi tiết">×</a></div>
     <dl class="grid gap-4 sm:grid-cols-2">
         <div><dt>Mã nguyên liệu</dt><dd><?= $e($record->code) ?></dd></div>
         <div><dt>Đơn vị cơ sở</dt><dd><?= $e($unitName) ?></dd></div>
