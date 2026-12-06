@@ -27,7 +27,7 @@ $totalAmount = $draft ? ($detail->estimatedTotalAmount ?? null) : ($detail->tota
     <?php foreach (['dueDate' => 'Ngày giao', 'recipient' => 'Người nhận', 'recipientPhone' => 'Điện thoại nhận hàng', 'deliveryAddress' => 'Địa chỉ giao hàng', 'progress' => 'Tiến độ xử lý', 'rejectionReason' => 'Lý do từ chối'] as $key => $label): ?>
         <?php if ($key === 'rejectionReason' && empty($detail->rejectionReason)) continue;
         if ($key === 'progress' && empty($detail->progress)) continue; ?>
-        <div><dt><?= $e($label) ?></dt><dd><?= $e($detail->{$key} ?? '—') ?></dd></div>
+        <div><dt><?= $e($label) ?></dt><dd><?= $e($key === 'dueDate' ? Kho\NgayGio::hienThi($detail->{$key} ?? '') : ($detail->{$key} ?? '—')) ?></dd></div>
     <?php endforeach ?>
 </dl>
 <?php

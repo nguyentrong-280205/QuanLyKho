@@ -34,8 +34,8 @@ docker compose up -d --build
 
 Sau khi cài mới, mở `http://localhost:8080` và nhập mật khẩu demo cục bộ **`kho123456789`** cho các tài khoản sau.
 
-- `khach01`, `kehoach01`, `muahang01`, `giamdoc01`, `quanlykho01`, `nhanvienkho01`, `qc01`, `xuong01`, `kiemke01`.
-- `uc01.staff`, `nguyentrong`, `vuthinh`, `truongthinh`.
+- `khach01`, `kehoach01`, `muahang01`, `giamdoc01`, `quanlykho01`, `truongthinh`, `qc01`, `xuong01`, `kiemke01`.
+- `uc01.staff`, `nguyentrong`, `giathinh`, `vuthinh`.
 
 Trên máy phát triển hiện tại cũng có thể dùng:
 

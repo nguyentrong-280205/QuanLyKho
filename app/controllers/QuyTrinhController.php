@@ -208,6 +208,7 @@ final class QuyTrinhController
             $rows = $meta = $detail = $message = null;
             $inbox = [];
             $issueQueue = null;
+            $assignOptions = null;
             $status = 200;
             if (count($params) === count($paramFields)) {
                 try {
@@ -237,10 +238,16 @@ final class QuyTrinhController
                 } elseif ($pagePath === 'materials/issues' && isset($allowed['materialAssignments.list'])) {
                     $queuePage = max(1, (int) ($request->query['queuePage'] ?? 1));
                     $issueQueue = $ops->doc('/material-assignments', ['page' => (string) $queuePage, 'pageSize' => '20'], $request, $principal);
+                    if (isset($allowed['materialAssignments.assign'])) {
+                        $assignOptions = $ops->doc('/material-assignment-options', [], $request, $principal)->data;
+                    }
                 }
             }
             if ($materialIssuePage && $selection === 'materialAssignments.list' && $meta !== null) {
                 $issueQueue = (object) ['data' => $rows, 'meta' => $meta];
+                if (isset($allowed['materialAssignments.assign'])) {
+                    $assignOptions = $ops->doc('/material-assignment-options', [], $request, $principal)->data;
+                }
                 $rows = null;
             }
             $productRequestReminders = $isPrimary && $selection === 'productRequests.list' && $status === 200
@@ -282,7 +289,7 @@ final class QuyTrinhController
             }
             return GiaoDienController::hienThi('workflows/danh_sach', $context + compact(
                 'selection', 'query', 'filterFields', 'paramFields', 'rows', 'meta', 'detail', 'isPrimary',
-                'message', 'contextId', 'params', 'label', 'inbox', 'pendingOrders', 'pendingSaleOrders', 'materialRequestReference', 'requestAssignments', 'issueQueue', 'issueSource',
+                'message', 'contextId', 'params', 'label', 'inbox', 'assignOptions', 'pendingOrders', 'pendingSaleOrders', 'materialRequestReference', 'requestAssignments', 'issueQueue', 'issueSource',
                 'names', 'locationOverview', 'productRequestReminders',
             ), $status);
         }

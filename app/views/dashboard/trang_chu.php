@@ -11,7 +11,7 @@ $format = static function (string $field, mixed $value) use ($number): string {
         return '—';
     }
     return match ($field) {
-        'createdAt' => (new DateTimeImmutable((string) $value))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i:s'),
+        'createdAt' => (new DateTimeImmutable((string) $value))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i d/m/Y'),
         'expiresOn' => (new DateTimeImmutable((string) $value))->format('d/m/Y'),
         'availableBase', 'thresholdBase', 'quantityDelta' => $number($value),
         default => (string) $value,

@@ -2,8 +2,8 @@
 $kind = $pagePath === 'materials/issues' && $selection === 'issues.read' ? 'materialIssue' : null;
 $status = $detail->status ?? '';
 $tone = match ($status) {
-    'HOAN_THANH', 'ACTIVE' => 'orders-success',
-    'DA_DUYET', 'DA_GUI', 'DA_XAC_NHAN', 'DANG_CAP', 'DANG_NHAP' => 'orders-info',
+    'HOAN_THANH', 'ACTIVE', 'DA_DUYET', 'DA_XAC_NHAN' => 'orders-success',
+    'DA_GUI', 'DANG_CAP', 'DANG_NHAP' => 'orders-info',
     'CHO_DUYET', 'CHO_QC', 'CHO_XAC_NHAN', 'DANG_DEM' => 'workflow-warning',
     'TU_CHOI', 'HUY', 'HET_HAN' => 'orders-danger',
     default => 'orders-neutral',
@@ -62,7 +62,7 @@ $valueFor = static function (string $key, mixed $value) use ($e, $presentation, 
         try {
             $timezone = new DateTimeZone('Asia/Ho_Chi_Minh');
             $date = (new DateTimeImmutable($value, $timezone))->setTimezone($timezone);
-            return $e($date->format(strlen($value) === 10 ? 'd/m/Y' : 'd/m/Y H:i'));
+            return $e($date->format(strlen($value) === 10 ? 'd/m/Y' : 'H:i d/m/Y'));
         } catch (Exception) {
             return $e($value);
         }

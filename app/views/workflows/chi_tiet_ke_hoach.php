@@ -3,8 +3,8 @@ $status = $detail->status ?? '';
 $statusLabel = $presentation->value($status);
 $statusTone = match ($status) {
     'CHO_DUYET' => 'workflow-warning',
-    'DA_DUYET', 'DANG_THUC_HIEN' => 'orders-info',
-    'HOAN_THANH' => 'orders-success',
+    'DANG_THUC_HIEN' => 'orders-info',
+    'DA_DUYET', 'HOAN_THANH' => 'orders-success',
     'TU_CHOI', 'HUY' => 'orders-danger',
     default => 'orders-neutral',
 };

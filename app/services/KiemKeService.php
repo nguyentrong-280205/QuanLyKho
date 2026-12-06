@@ -241,7 +241,7 @@ $createStocktakeService = function ($context = GiaTri::Thieu) use (&$scope, &$re
                 ($expectState)($row_4, TuongThich::mang(['NHAP']));
                 if (TuongThich::dung((TuongThich::dung($_giaTri11 = TuongThich::lay($row_4, 'planned_cutoff')) ? TuongThich::toan('>', TuongThich::goi(TuongThich::toanCuc('Date'), 'parse', [TuongThich::toan('+', TuongThich::goi(TuongThich::chuyen('String', [TuongThich::lay($row_4, 'planned_cutoff')]), 'replace', [' ', 'T']), 'Z')]), TuongThich::goi(TuongThich::toanCuc('Date'), 'now', [])) : $_giaTri11))) {
                     $gioChot = (new \DateTimeImmutable(str_replace(' ', 'T', (string) TuongThich::lay($row_4, 'planned_cutoff')) . 'Z'))
-                        ->setTimezone(new \DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i');
+                        ->setTimezone(new \DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i d/m/Y');
                     ($fail)(409, 'CUTOFF_NOT_DUE', 'Chưa đến thời điểm dự kiến chốt số liệu (' . $gioChot . '). Biên bản chỉ được chốt từ thời điểm này trở đi.');
                 }
                 $members = TuongThich::goi($repo, 'find', [$c_6, 'ThanhVienKiemKe', (object) [

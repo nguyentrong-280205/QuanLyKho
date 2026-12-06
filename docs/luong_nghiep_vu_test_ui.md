@@ -1,6 +1,6 @@
 # Hướng dẫn test giao diện theo từng luồng
 
-Địa chỉ: http://localhost:8090 · Tài khoản `khach01`, `kehoach01`, `muahang01`, `giamdoc01`, `quanlykho01`, `nhanvienkho01`, `qc01`, `xuong01`, `kiemke01`, `kiemke02` · Mật khẩu `kho123456789`.
+Địa chỉ: http://localhost:8090 · Tài khoản `khach01`, `kehoach01`, `muahang01`, `giamdoc01`, `quanlykho01`, `truongthinh`, `qc01`, `xuong01`, `kiemke01`, `kiemke02` · Mật khẩu `kho123456789`.
 
 **Cách đọc**: mỗi luồng gồm các bước đánh số. Cột "Kết quả mong đợi" lấy từ lần chạy thật qua API trên DB đã seed. Tên menu lấy từ cấu hình điều hướng. **Tên nút cụ thể chưa được xác minh bằng trình duyệt**: nếu nút trên màn hình khác tên ghi ở đây thì ghi lại vào mục "Lệch" cuối mỗi luồng. Dấu `[ ]` để bạn tích khi đã test.
 
@@ -14,7 +14,7 @@
 | kehoach01 | Lập, sửa kế hoạch sản xuất |
 | muahang01 | Lập, gửi đơn mua nguyên liệu |
 | quanlykho01 (quản lý kho) | Lập và duyệt phân bổ phiếu nhập/xuất; tạo/chốt/hủy phiên kiểm kê; xác minh chênh lệch; lập và thực hiện phương án xử lý lỗi |
-| nhanvienkho01 (nhân viên kho) | Ghi sổ nhập/xuất, xác nhận giao hàng |
+| truongthinh (nhân viên kho) | Ghi sổ nhập/xuất, xác nhận giao hàng |
 | qc01 | Lập và xác nhận biên bản QC |
 | xuong01 | Yêu cầu cấp nguyên liệu, đề nghị nhập thành phẩm |
 | kiemke01, kiemke02 | Hội đồng kiểm kê: nhập số đếm, xác nhận hoàn tất đếm |

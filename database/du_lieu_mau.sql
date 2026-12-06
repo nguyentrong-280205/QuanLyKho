@@ -82,12 +82,17 @@ BEGIN
       VALUES ('PHP-DEMO-KH','Khách hàng mẫu','0900000000','Địa chỉ mẫu dùng để kiểm thử',UTC_TIMESTAMP(3));
     SET `khach` = LAST_INSERT_ID();
     INSERT INTO `TaiKhoan` (`code`,`login`,`password_hash`,`display_name`,`role_id`,`customer_id`,`updated_at`)
-      SELECT CONCAT('PHP_DEMO_',`code`), CASE `code` WHEN 'customer' THEN 'khach01' WHEN 'planner' THEN 'kehoach01' WHEN 'purchasing' THEN 'muahang01' WHEN 'board' THEN 'giamdoc01' WHEN 'warehouse' THEN 'quanlykho01' WHEN 'staff' THEN 'nhanvienkho01' WHEN 'qc' THEN 'qc01' WHEN 'workshop' THEN 'xuong01' WHEN 'council' THEN 'kiemke01' END, @demo_hash, `name`, `id`,
+      SELECT CONCAT('PHP_DEMO_',`code`), CASE `code` WHEN 'customer' THEN 'khach01' WHEN 'planner' THEN 'kehoach01' WHEN 'purchasing' THEN 'muahang01' WHEN 'board' THEN 'giamdoc01' WHEN 'warehouse' THEN 'quanlykho01' WHEN 'staff' THEN 'truongthinh' WHEN 'qc' THEN 'qc01' WHEN 'workshop' THEN 'xuong01' WHEN 'council' THEN 'kiemke01' END, @demo_hash, `name`, `id`,
              IF(`code`='customer',`khach`,NULL), UTC_TIMESTAMP(3)
       FROM `VaiTroQuyen`;
     INSERT INTO `TaiKhoan` (`code`,`login`,`password_hash`,`display_name`,`role_id`,`updated_at`)
       SELECT 'PHP_DEMO_council2','kiemke02',@demo_hash,'Thành viên kiểm kê thứ hai',`id`,UTC_TIMESTAMP(3)
       FROM `VaiTroQuyen` WHERE `code`='council';
+    INSERT INTO `TaiKhoan` (`code`,`login`,`password_hash`,`display_name`,`role_id`,`updated_at`)
+      SELECT CONCAT('PHP_DEMO_staff_',`l`.`login`),`l`.`login`,@demo_hash,`l`.`ten`,`v`.`id`,UTC_TIMESTAMP(3)
+      FROM `VaiTroQuyen` `v` JOIN (SELECT 'nguyentrong' AS `login`,'Nguyễn Trọng' AS `ten` UNION ALL SELECT 'giathinh','Gia Thịnh') `l`
+      WHERE `v`.`code`='staff';
+    UPDATE `TaiKhoan` SET `display_name`='Trường Thịnh' WHERE `login`='truongthinh';
     SELECT `id` INTO `quan_ly` FROM `TaiKhoan` WHERE `login`='quanlykho01';
 
     INSERT INTO `DonViTinh` (`code`,`name`,`dimension`,`discrete`,`scale`) VALUES

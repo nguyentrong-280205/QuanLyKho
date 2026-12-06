@@ -83,7 +83,7 @@ $selectField = static function (array $f, string $name, string $label, mixed $va
     ?><label><?= $e($label) ?><?= $must ? ' *' : '' ?>
         <select class="wms-input" name="<?= $e($name) ?>" <?= $must && !$empty ? 'required' : '' ?> <?= $empty && !$dependent ? 'disabled' : '' ?>
             data-workflow-pick data-parent="<?= $e($options['parent']) ?>" data-row-parent="<?= $e($options['rowParent']) ?>"
-            data-alternate="<?= $e($options['alternate']) ?>" data-empty-label="Không có lựa chọn phù hợp"
+            data-alternate="<?= $e($options['alternate']) ?>" data-empty-label="<?= $e($f['emptyLabel'] ?? 'Không có lựa chọn phù hợp') ?>"
             data-placeholder="<?= $e('Chọn ' . mb_strtolower($label, 'UTF-8')) ?>"<?= $dataAttrs($extraAttrs) ?>>
             <option value=""><?= $e($empty ? 'Không có lựa chọn phù hợp' : 'Chọn ' . mb_strtolower($label, 'UTF-8')) ?></option>
             <?php foreach ($choices as $choice): ?>
@@ -274,6 +274,7 @@ $renderField = static function (array $f, array $schema, string $name, mixed $va
     if (!empty($f['minToday'])) $schema['minToday'] = true;
     ?><label><?= $e($label) ?><?= $must ? ' *' : '' ?>
         <?php $schemaInput($name, $schema, $value, $must); ?>
+        <?php if (!empty($f['hint'])): ?><span class="wms-field-hint"><?= $e($f['hint']) ?></span><?php endif ?>
         <?php if (!empty($f['autoExpiry'])): ?><span class="text-xs text-slate-500" data-auto-expiry-note>Tự tính theo ngày sản xuất và hạn dùng của thành phẩm; vẫn có thể sửa.</span><?php endif ?>
     </label><?php
 };

@@ -126,7 +126,7 @@ $money = static fn (mixed $n): string => $n === null || $n === '' ? '—' : Kho\
         </div>
         <section class="wms-web-card space-y-2">
             <h3 class="wms-section-title"><?= $e($order->code) ?> · <?= $e($order->customerName) ?></h3>
-            <p>Giao ngày <?= $e($order->dueDate) ?> · <?= $e($order->recipient) ?> · <?= $e($order->recipientPhone) ?></p>
+            <p>Giao ngày <?= $e(Kho\NgayGio::hienThi($order->dueDate)) ?> · <?= $e($order->recipient) ?> · <?= $e($order->recipientPhone) ?></p>
             <p><?= $e($order->deliveryAddress) ?> · <?= $e($fmt($order->totalAmount)) ?> ₫</p>
             <div class="overflow-x-auto"><table class="wms-table">
                 <thead><tr><th>Thành phẩm</th><th>Lượng đặt</th><th>Quy đổi cơ sở</th><th>Đã lập</th><th>Còn cần lập</th><th>Tối đa được lập (gồm hao hụt)</th><th>Đơn giá</th><th>Thành tiền</th><th>Phân công</th></tr></thead>

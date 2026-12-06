@@ -44,7 +44,7 @@ $listBox = static function (array $items) use ($e, $heading, $presentation): voi
             if ($field === 'unitId' && isset($item['unitCode'])) continue;
             if (is_string($cell) && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $cell)) {
                 try {
-                    $cell = (new DateTimeImmutable($cell))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i');
+                    $cell = (new DateTimeImmutable($cell))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i d/m/Y');
                 } catch (Exception) {
                 }
             }
@@ -58,7 +58,7 @@ $detailRows = static function (mixed $value, ?string $collection = null) use (&$
     if (!is_array($value) && !is_object($value)) {
         if (is_string($value) && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})\z/', $value)) {
             try {
-                echo $e((new DateTimeImmutable($value))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i'));
+                echo $e((new DateTimeImmutable($value))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i d/m/Y'));
                 return;
             } catch (Exception) {
             }
@@ -134,7 +134,7 @@ ob_start();
     <ul class="space-y-2">
         <?php foreach ($pendingOrders as $order): ?>
             <li class="flex flex-wrap items-center justify-between gap-2">
-                <span><strong><?= $e($order->code) ?></strong> · Giao ngày <?= $e($order->dueDate) ?></span>
+                <span><strong><?= $e($order->code) ?></strong> · Giao ngày <?= $e(Kho\NgayGio::hienThi($order->dueDate)) ?></span>
                 <a class="wms-button wms-button--primary" href="<?= $workflowUrl(['op' => 'plans.create', 'orderId' => $order->id]) ?>">Lập kế hoạch</a>
             </li>
         <?php endforeach ?>
@@ -253,8 +253,8 @@ if (isset($filters['status'])) {
                             <td data-label="<?= $e($heading($column)) ?>" class="<?= $index === 0 ? 'responsive-key font-semibold' : '' ?>"><?php if (in_array($column, ['status', 'materialStatus'], true)): ?>
                                 <?php if ($column === 'status' && $selection === 'materialRequests.list') $value = $row->receiptStatus ?? $value; ?>
                                 <span class="orders-badge <?= $e(match ($value) {
-                                    'ACTIVE', 'HOAN_THANH', 'DA_NHAN_NGUYEN_LIEU' => 'orders-success',
-                                    'DA_DUYET', 'DA_GUI', 'DA_XAC_NHAN', 'DANG_NHAP', 'DANG_CAP' => 'orders-info',
+                                    'ACTIVE', 'HOAN_THANH', 'DA_NHAN_NGUYEN_LIEU', 'DA_DUYET', 'DA_XAC_NHAN', 'DU_NGUYEN_VAT_LIEU' => 'orders-success',
+                                    'DA_GUI', 'DANG_NHAP', 'DANG_CAP', 'DANG_THUC_HIEN', 'CHO_QC', 'DANG_DEM' => 'orders-info',
                                     'TU_CHOI', 'HUY', 'HET_HAN' => 'orders-danger',
                                     'CHO_DUYET', 'CHO_XAC_NHAN', 'THIEU_NGUYEN_VAT_LIEU', 'CHO_XAC_NHAN_NGUYEN_LIEU' => 'workflow-warning',
                                     default => 'orders-neutral',
@@ -308,7 +308,7 @@ if (isset($filters['status'])) {
             $thoiDiemChot = '—';
             if (!empty($row->cutoffAt)) {
                 try {
-                    $thoiDiemChot = (new DateTimeImmutable((string) $row->cutoffAt))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i');
+                    $thoiDiemChot = (new DateTimeImmutable((string) $row->cutoffAt))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i d/m/Y');
                 } catch (Exception) {
                 }
             }

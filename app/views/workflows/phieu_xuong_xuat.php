@@ -25,7 +25,31 @@ $pagingKey = $assignmentList ? 'page' : 'queuePage';
                     <td data-label="Phiếu / Thành phẩm" class="responsive-key"><span class="break-all"><?= $e($entry->code) ?></span><strong class="block"><?= $e($entry->productName) ?></strong></td>
                     <td data-label="Xưởng"><?= $e($entry->workshopName) ?></td>
                     <td data-label="Trạng thái"><?= $e($presentation->value($entry->receiptStatus ?? $entry->status)) ?></td>
-                    <td data-label="Nhân viên được giao"><?= $e($entry->staff === [] ? 'Chưa phân công' : implode(', ', array_column($entry->staff, 'name'))) ?></td>
+                    <td data-label="Nhân viên được giao"><?php
+                        $staffLabel = $entry->staff === [] ? 'Chưa phân công' : implode(', ', array_column($entry->staff, 'name'));
+                        $staffTone = $entry->staff === [] ? 'workflow-warning' : 'orders-success';
+                        $pickWarehouse = $entry->warehouseId ?: (string) ($assignOptions->warehouses[0]->id ?? '');
+                        $pickStaff = array_values(array_filter($assignOptions->staff ?? [], static fn ($p): bool => (string) $p->warehouseId === $pickWarehouse));
+                        if ($manager && !empty($entry->canAssign) && isset($allowed['materialAssignments.assign']) && $pickStaff !== []): ?>
+                        <details class="wms-staff-picker">
+                            <summary class="orders-badge <?= $staffTone ?>" title="Bấm để đổi nhân viên"><?= $e($staffLabel) ?></summary>
+                            <form method="post" action="<?= $workflowUrl(['op' => 'materialAssignments.assign', 'id' => $entry->id, 'version' => $entry->version] + $listQuery) ?>">
+                                <input type="hidden" name="_csrf" value="<?= $e($principal->csrfToken) ?>">
+                                <input type="hidden" name="_key" value="<?= $e(Kho\YeuCau::maNgauNhien()) ?>">
+                                <input type="hidden" name="params[id]" value="<?= $e($entry->id) ?>">
+                                <input type="hidden" name="body[expectedVersion]" value="<?= $e($entry->version) ?>">
+                                <input type="hidden" name="body[warehouseId]" value="<?= $e($pickWarehouse) ?>">
+                                <label class="sr-only" for="staff-<?= $e($entry->id) ?>">Nhân viên được giao</label>
+                                <select class="wms-input" id="staff-<?= $e($entry->id) ?>" name="body[staffIds][]">
+                                    <?php foreach ($pickStaff as $person): ?>
+                                        <option value="<?= $e($person->id) ?>" <?= in_array($person->id, array_column($entry->staff, 'id'), true) ? 'selected' : '' ?>><?= $e($person->name) ?></option>
+                                    <?php endforeach ?>
+                                </select>
+                                <button type="submit" class="wms-button wms-button--primary">Lưu</button>
+                                <button type="button" class="wms-button" data-picker-cancel>Hủy</button>
+                            </form>
+                        </details>
+                        <?php else: ?><span class="orders-badge <?= $staffTone ?>"><?= $e($staffLabel) ?></span><?php endif ?></td>
                     <td class="responsive-actions">
                         <div class="flex flex-wrap gap-2">
                             <a class="wms-button" data-workflow-open href="<?= $workflowUrl(['op' => 'materialAssignments.list', 'requestId' => $entry->id] + $listQuery) ?>">Chi tiết</a>

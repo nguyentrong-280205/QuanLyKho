@@ -18,7 +18,7 @@ use Kho\MatKhau;
 const MAT_KHAU_DEMO = 'kho123456789';
 const TEN_MOI = [
     'demo.customer' => 'khach01', 'demo.planner' => 'kehoach01', 'demo.purchasing' => 'muahang01',
-    'demo.board' => 'giamdoc01', 'demo.warehouse' => 'quanlykho01', 'demo.staff' => 'nhanvienkho01',
+    'demo.board' => 'giamdoc01', 'demo.warehouse' => 'quanlykho01', 'demo.staff' => 'truongthinh',
     'demo.qc' => 'qc01', 'demo.workshop' => 'xuong01', 'demo.council' => 'kiemke01', 'demo.council2' => 'kiemke02',
 ];
 

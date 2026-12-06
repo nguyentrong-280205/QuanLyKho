@@ -9,8 +9,8 @@ if ($recordId !== null) {
         $buttons[] = [$readId, 'Chi tiết', 'secondary', []];
     }
     foreach ($allowed as $operationId => [$route, $method, , $label]) {
-        if ($materialIssue && $operationId !== 'issues.cancel'
-            && (!$showDetail || $operationId !== 'issues.postMaterial')) {
+        // "Tiếp nhận phiếu" hiện ngay ở danh sách (và trong chi tiết) để nhân viên duyệt nhanh.
+        if ($materialIssue && $operationId !== 'issues.cancel' && $operationId !== 'issues.postMaterial') {
             continue;
         }
         if ($route === $resource['endpoint'] . '/{id}' && $method === 'PUT'

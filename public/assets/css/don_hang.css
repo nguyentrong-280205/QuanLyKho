@@ -7,6 +7,8 @@
 .orders-neutral { background: #f1f5f9; color: #334155; }
 .orders-info { background: #eff6ff; color: #1d4ed8; }
 .orders-success { background: #ecfdf5; color: #047857; }
+.orders-badge.orders-info, .orders-badge.workflow-warning { background: #fef3c7; color: #92400e; }
+.orders-badge.orders-success { background: #dcfce7; color: #166534; }
 .orders-badge.orders-danger { background: #fff1f2; color: #be123c; }
 .orders-field { display: flex; flex-direction: column; gap: .4rem; color: #334155; font-size: .875rem; font-weight: 600; }
 .orders-field .wms-input { font-weight: 400; }
@@ -16,7 +18,7 @@
 .orders-line { display: grid; gap: 1rem; padding: .75rem; margin-block: 1rem; border-radius: .75rem; background: #f5f7f9; }
 .orders-line [data-remove-order-line] { justify-self: start; }
 .orders-delivery-summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap: .75rem; font-size: .875rem; }
-.orders-delivery-summary dt { color: #475569; }
+.orders-delivery-summary dt { color: #475569; font-size: 1rem; }
 .orders-delivery-summary dd { overflow-wrap: anywhere; }
 .orders-profile { position: relative; }
 .orders-profile summary { cursor: pointer; list-style: none; }

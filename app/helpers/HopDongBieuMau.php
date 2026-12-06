@@ -89,6 +89,10 @@ final class HopDongBieuMau
             is_bool($value) => $value ? 'Có' : 'Không',
             // Số thập phân dạng chuỗi (24.000000000, 500.000000) → bỏ phần thập phân thừa: 24, 500; còn lẻ thật thì giữ (2,5).
             is_string($value) && preg_match('~^-?\d+\.\d+$~D', $value) === 1 => SoLuongHienThi::dinhDang($value),
+            // Thời điểm ISO (UTC) → "15:30 06/12/2026" theo giờ Việt Nam; ngày thuần → "06/12/2026".
+            is_string($value) && preg_match('~^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$~D', $value) === 1
+                => (new \DateTimeImmutable($value, new \DateTimeZone('UTC')))->setTimezone(new \DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i d/m/Y'),
+            is_string($value) && preg_match('~^(\d{4})-(\d{2})-(\d{2})$~D', $value, $d) === 1 => "$d[3]/$d[2]/$d[1]",
             is_string($value) => TenThamChieuGiaoDien::NHAN[$value] ?? $this->config['status'][$value] ?? $value,
             is_scalar($value) => (string) $value,
             default => '—',

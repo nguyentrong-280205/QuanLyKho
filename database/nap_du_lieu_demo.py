@@ -16,7 +16,7 @@ iso = lambda d: d.isoformat()
 
 
 class Client:
-    def __init__(self, user, pw='khokho123456789789'):
+    def __init__(self, user, pw='kho123456789'):
         self.cj = http.cookiejar.CookieJar()
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cj))
         self.csrf = None
@@ -49,7 +49,7 @@ def ok(r, label):
     return r[1].get('data', r[1])
 
 
-K, G, P, W, S = Client('khach01'), Client('giamdoc01'), Client('kehoach01'), Client('quanlykho01'), Client('nhanvienkho01')
+K, G, P, W, S = Client('khach01'), Client('giamdoc01'), Client('kehoach01'), Client('quanlykho01'), Client('truongthinh')
 C1, C2 = Client('kiemke01'), Client('kiemke02')
 
 

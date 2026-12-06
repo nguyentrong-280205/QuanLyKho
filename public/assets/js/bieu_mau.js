@@ -456,3 +456,19 @@ document.addEventListener('submit', event => {
         form.reportValidity();
     }
 }, true);
+
+// Hộp chọn nhân viên trong danh sách phiếu xưởng: nút Hủy đóng lại và trả về lựa chọn ban đầu; Esc cũng hủy.
+const huyChonNhanVien = picker => {
+    const select = picker.querySelector('select');
+    if (select) Array.from(select.options).forEach(o => { o.selected = o.defaultSelected; });
+    picker.open = false;
+};
+document.addEventListener('click', event => {
+    const cancel = event.target.closest('[data-picker-cancel]');
+    if (cancel) huyChonNhanVien(cancel.closest('details'));
+});
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const picker = event.target.closest?.('.wms-staff-picker');
+    if (picker) huyChonNhanVien(picker);
+});

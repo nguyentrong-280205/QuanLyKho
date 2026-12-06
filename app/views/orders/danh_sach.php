@@ -4,7 +4,7 @@ $open = static fn (string $op, array $extra = []): string => $ordersUrl(['op' =>
 $money = static fn ($amount): string => Kho\SoLuongHienThi::dinhDang((string) $amount);
 $statuses = ['NHAP' => 'Nháp', 'CHO_XAC_NHAN' => 'Chờ xác nhận', 'XAC_NHAN' => 'Đã xác nhận', 'DANG_GIAO' => 'Đang giao', 'DA_GIAO' => 'Đã giao', 'HUY' => 'Bị từ chối'];
 $badge = static function (string $status) use ($e, $statuses): void {
-    $tone = match ($status) {'XAC_NHAN', 'DA_XAC_NHAN', 'DANG_GIAO' => 'info', 'DA_GIAO', 'HOAN_THANH' => 'success', 'HUY' => 'danger', default => 'neutral'};
+    $tone = match ($status) {'CHO_XAC_NHAN', 'DANG_GIAO' => 'info', 'XAC_NHAN', 'DA_XAC_NHAN', 'DA_GIAO', 'HOAN_THANH' => 'success', 'HUY' => 'danger', default => 'neutral'};
     ?><span class="orders-badge orders-<?= $e($tone) ?>"><?= $e($statuses[$status] ?? $status) ?></span><?php
 };
 $icon = static function (string $key): string {
@@ -55,7 +55,7 @@ ob_start();
                     <?php $draft = $row->status === 'NHAP'; $amount = $draft ? ($row->estimatedTotalAmount ?? null) : ($row->totalAmount ?? null); ?>
                     <tr role="row" class="responsive-record hover:bg-slate-50/60">
                         <td role="cell" data-label="Mã hồ sơ" class="responsive-key font-semibold"><?= $e($row->code ?: '#' . $row->id) ?></td>
-                        <td role="cell" data-label="Ngày giao"><?= $e($row->dueDate) ?></td>
+                        <td role="cell" data-label="Ngày giao"><?= $e(Kho\NgayGio::hienThi($row->dueDate)) ?></td>
                         <td role="cell" data-label="Người nhận"><?= $e($row->recipient) ?></td>
                         <td role="cell" data-label="Trạng thái"><?php $badge($row->status); ?></td>
                         <td role="cell" data-label="Tiến độ xử lý" class="text-sm"><?= $e($row->progress ?? '—') ?></td>

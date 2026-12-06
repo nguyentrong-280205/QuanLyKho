@@ -22,7 +22,6 @@ final class BaoMatPhien
         'muahang01' => 'LOCAL_SIMPLE_muahang01',
         'giamdoc01' => 'LOCAL_SIMPLE_giamdoc01',
         'quanlykho01' => 'LOCAL_SIMPLE_quanlykho01',
-        'nhanvienkho01' => 'LOCAL_SIMPLE_nhanvienkho01',
         'qc01' => 'LOCAL_SIMPLE_qc01',
         'xuong01' => 'LOCAL_SIMPLE_xuong01',
         'kiemke01' => 'LOCAL_SIMPLE_kiemke01',
@@ -31,6 +30,7 @@ final class BaoMatPhien
         'xuong_nuoc' => 'LOCAL_SIMPLE_xuong_nuoc',
         'uc01.staff' => 'UC01_DEMO_staff',
         'nguyentrong' => 'STAFF_20261028_nguyentrong',
+        'giathinh' => 'STAFF_20261028_giathinh',
         'vuthinh' => 'STAFF_20261028_vuthinh',
         'truongthinh' => 'STAFF_20261028_truongthinh',
     ];

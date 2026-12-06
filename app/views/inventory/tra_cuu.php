@@ -53,7 +53,7 @@ $display = static function (object $row, string $column) use ($names, $quantity,
         return str_replace('.', ',', rtrim(rtrim($value, '0'), '.')) . '%';
     }
     if ($column === 'createdAt') {
-        return (new DateTimeImmutable((string) $value))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i:s');
+        return (new DateTimeImmutable((string) $value))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i d/m/Y');
     }
     if ($column === 'expiresOn' && preg_match('~^(\d{4})-(\d{2})-(\d{2})~', (string) $value, $date)) {
         return "$date[3]/$date[2]/$date[1]";

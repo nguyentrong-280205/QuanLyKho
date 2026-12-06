@@ -50,6 +50,7 @@ foreach (array_slice((array) ($warehouseNotices ?? []), 0, 8) as $notice) {
         <script defer src="<?= $asset('assets/js/xuat_nguyen_lieu.js') ?>"></script>
     <?php endif ?>
     <script defer src="<?= $asset('assets/js/bieu_mau.js') ?>"></script>
+    <script defer src="<?= $asset('assets/js/ngay_vi.js') ?>"></script>
 </head>
 <body class="wms-app wms-web-shell" data-idle-expires-at="<?= $e($principal->idleExpiresAt ?? '') ?>"
     data-absolute-expires-at="<?= $e($principal->absoluteExpiresAt ?? '') ?>" data-login-url="<?= $url('login') ?>">
@@ -59,7 +60,7 @@ foreach (array_slice((array) ($warehouseNotices ?? []), 0, 8) as $notice) {
     <div class="wms-web-body">
         <header class="wms-header sticky top-0 z-30 flex items-center justify-between gap-2 px-3 py-2 sm:px-4 lg:px-6">
             <button type="button" class="wms-button wms-menu-toggle wms-button--ghost wms-button--icon" aria-label="Mở menu điều hướng" aria-controls="wms-navigation" aria-expanded="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-            <div class="min-w-0 flex-1"><h1 class="wms-page-title text-lg leading-tight sm:text-2xl sm:leading-8"><?= $e($title) ?></h1><?php if ($pagePath === 'dashboard'): ?><p class="text-xs text-slate-500 hidden sm:block">Tồn kho, cảnh báo và biến động trong phạm vi được cấp</p><?php endif ?></div>
+            <div class="min-w-0 flex-1"><h1 class="wms-page-title text-lg leading-tight sm:text-2xl sm:leading-8"><?= $e($title) ?></h1><?php if ($title === 'Trang chủ'): ?><p class="wms-greeting">Chào <strong><?= $e(preg_replace('/^demo\s+/i', '', $principal->displayName)) ?></strong><?= $principal->role !== preg_replace('/^demo\s+/i', '', $principal->displayName) ? ' (' . $e($principal->role) . ')' : '' ?>, bạn đã đăng nhập.</p><?php endif ?><?php if ($pagePath === 'dashboard'): ?><p class="text-xs text-slate-500 hidden sm:block">Tồn kho, cảnh báo và biến động trong phạm vi được cấp</p><?php endif ?></div>
             <div class="flex shrink-0 items-center gap-2 orders-header-tools">
                 <?php if ($ordersLayout): ?><form class="orders-header-search" action="<?= $url('orders') ?>" method="get">
                     <input type="search" name="q" class="wms-input" placeholder="Tìm kiếm đơn hàng" aria-label="Tìm kiếm đơn hàng" maxlength="100">
@@ -108,7 +109,7 @@ foreach (array_slice((array) ($warehouseNotices ?? []), 0, 8) as $notice) {
             <form method="post" action="<?= $url('logout') ?>" class="orders-account-menu">
                 <input type="hidden" name="_csrf" value="<?= $e($principal->csrfToken) ?>">
                 <input type="hidden" name="_key" value="<?= $e($logoutKey) ?>">
-                <button type="submit" class="wms-button">Đăng xuất</button>
+                <button type="submit" class="wms-button wms-button--logout">Đăng xuất</button>
             </form>
             </details></div>
         </header>

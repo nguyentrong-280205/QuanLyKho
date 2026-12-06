@@ -13,7 +13,7 @@ $schedule = isset($source->startDate, $source->endDate)
     ? $date($source->startDate) . ' → ' . $date($source->endDate) : '—';
 $lines = $detail->lines ?? [];
 $localTime = static fn (string $stamp): string => (new DateTimeImmutable($stamp))
-    ->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i');
+    ->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i d/m/Y');
 $canConfirm = isset($allowed['materialRequests.confirmReceipt']);
 $return = $workflowUrl($listQuery);
 ?>
