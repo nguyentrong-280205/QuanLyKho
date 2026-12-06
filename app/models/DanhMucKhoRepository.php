@@ -11,6 +11,16 @@ $packaging = function ($c = GiaTri::Thieu, $productId = GiaTri::Thieu) {
     $rows = TuongThich::lay($_giaTri1, 0);
     return $rows;
 };
+$lotPackaging = static function (PhienTruyVan $db, string $productId, string $packagingId): ?stdClass {
+    $sql = 'SELECT p.revision, p.units_per_pack, p.unit_id, t.base_unit_id, u.name AS pack_unit_name, base.name AS base_unit_name
+        FROM QuyCachDongGoi p
+        JOIN ThanhPham t ON t.id=p.product_id
+        JOIN DonViTinh u ON u.id=p.unit_id
+        JOIN DonViTinh base ON base.id=t.base_unit_id
+        WHERE p.product_id=? AND p.id=?';
+    $pack = $db->execute($sql, [$productId, $packagingId])->lay(0)->lay(0);
+    return $pack instanceof stdClass ? $pack : null;
+};
 $prices = function ($c_2 = GiaTri::Thieu, $productId_2 = GiaTri::Thieu) {
     return TuongThich::lay(TuongThich::goi($c_2, 'execute', ['SELECT id,unit_id,unit_price,revision,effective_at FROM GiaBanThanhPham WHERE product_id=? ORDER BY revision,id', TuongThich::mang([$productId_2])]), 0);
 };
@@ -158,6 +168,7 @@ return (object) [
     },
     'entities' => $entities,
     'packaging' => $packaging,
+    'lotPackaging' => $lotPackaging,
     'prices' => $prices,
     'latestPriceRevision' => $latestPriceRevision,
     'used' => $used,

@@ -611,8 +611,11 @@ $createProductionService = function ($context = GiaTri::Thieu) use (&$fail, &$re
                         ($fail)(403, 'FORBIDDEN', 'Chỉ tài khoản nội bộ có quyền mua hàng được nhận yêu cầu.');
                     }
                     $request = TuongThich::goi(CacMoDun::lay('modules/purchasing/request-source'), 'requestSource', [$c_9, $row_5, TuongThich::lay($req_8, 'principal')]);
-                    if (TuongThich::dung(TuongThich::lay(TuongThich::lay($request, 'materialShortages'), 'length'))) {
-                        TuongThich::goi($data_3, 'push', [$request]);
+                    foreach ($request->lines->lay(0)->materialDemands as $demand) {
+                        if (bccomp($demand->purchaseRequiredBase, '0', 6) > 0) {
+                            $data_3->push($request);
+                            break;
+                        }
                     }
                     continue;
                 }

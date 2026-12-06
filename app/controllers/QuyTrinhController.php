@@ -259,7 +259,7 @@ final class QuyTrinhController
             $pendingSaleOrders = [];
             if ($isPrimary && $pagePath === 'finished-goods/issues' && isset($allowed['issues.allocate']) && $selection === 'issues.list') {
                 foreach ($ops->doc('/lookups/allocation-sources', [], $request, $principal)->data as $source) {
-                    // Chỉ đơn mà kế hoạch đã nhập kho thành phẩm (hoặc đơn đủ hàng sẵn trong kho, không cần sản xuất).
+                    // Đơn được đưa vào hàng chờ xuất sau khi đã nhập thành phẩm từ kế hoạch.
                     // Đơn đã lập phiếu xuất cho đủ số lượng thì không hiện nữa.
                     if (($source->family ?? '') === 'ISSUE' && ($source->kind ?? '') === 'SALE' && DonHangSanSangXuat::sanSang((string) $source->id)
                         && DonHangSanSangXuat::conPhaiLapPhieu((string) $source->id)) {
@@ -282,6 +282,8 @@ final class QuyTrinhController
             $issueSource = $materialIssuePage && $selection === 'issues.read' && isset($detail->sourceId, $allowed['materialAssignments.list'])
                 ? $this->phieuXuongXuat($ops, $request, $principal, $detail->sourceId) : null;
             $names = TenThamChieuGiaoDien::cho($request, $principal, $ops);
+            $lotPackagingLabel = $selection === 'productLots.read' && $detail !== null
+                ? $this->nhanQuyCachLo($detail) : null;
             $locationOverview = $isPrimary && $pagePath === 'storage-locations' && $status === 200
                 ? $this->tongQuanViTri($ops, $request, $principal) : null;
             if ($selection === 'stocktakes.read' && $detail !== null) {
@@ -290,7 +292,7 @@ final class QuyTrinhController
             return GiaoDienController::hienThi('workflows/danh_sach', $context + compact(
                 'selection', 'query', 'filterFields', 'paramFields', 'rows', 'meta', 'detail', 'isPrimary',
                 'message', 'contextId', 'params', 'label', 'inbox', 'assignOptions', 'pendingOrders', 'pendingSaleOrders', 'materialRequestReference', 'requestAssignments', 'issueQueue', 'issueSource',
-                'names', 'locationOverview', 'productRequestReminders',
+                'names', 'locationOverview', 'productRequestReminders', 'lotPackagingLabel',
             ), $status);
         }
 
@@ -319,7 +321,7 @@ final class QuyTrinhController
                 'itemId' => $record->itemName ?? $record->itemId,
                 'manufacturedOn' => (new \DateTimeImmutable($record->manufacturedOn))->format('d/m/Y'),
                 'expiresOn' => (new \DateTimeImmutable($record->expiresOn))->format('d/m/Y'),
-                'packagingVersionId' => $names->resolve('packagingVersionId', $record->packagingVersionId),
+                'packagingVersionId' => $this->nhanQuyCachLo($record),
             ];
         }
         $values = $method === 'PUT' ? self::mang($record) : [];
@@ -1064,6 +1066,24 @@ final class QuyTrinhController
         }
         $result = $ops->doc($endpoint . '/{id}', [], $request, $principal, ['id' => $params['id']]);
         return $result->data ?? $result;
+    }
+
+    private function nhanQuyCachLo(stdClass $lot): string
+    {
+        if (!isset($lot->packagingVersionId)) {
+            return 'Chưa gán quy cách';
+        }
+        $repo = CacMoDun::lay('modules/warehouse/repository');
+        $pack = ($repo->lotPackaging)(new PhienTruyVan(KetNoi::pdo()), (string) $lot->itemId, (string) $lot->packagingVersionId);
+        if ($pack === null) {
+            return 'Chưa có thông tin quy cách';
+        }
+        $label = 'Phiên bản ' . $pack->revision . ' · ';
+        if ($pack->unit_id === $pack->base_unit_id) {
+            return $label . $pack->base_unit_name . ' lẻ';
+        }
+        return $label . '1 ' . mb_strtolower($pack->pack_unit_name, 'UTF-8')
+            . ' = ' . SoLuongHienThi::dinhDang((string) $pack->units_per_pack) . ' ' . mb_strtolower($pack->base_unit_name, 'UTF-8');
     }
 
     private function kiemTraLoai(mixed $record, array $defaults): void

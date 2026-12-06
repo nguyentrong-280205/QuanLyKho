@@ -380,7 +380,17 @@ if (isset($filters['status'])) {
             <?php if (isset($detail->code)): ?><p class="font-semibold"><?= $e($detail->code) ?></p><?php endif ?>
         </div><a class="wms-button wms-button--icon" href="<?= $workflowUrl($listQuery) ?>" data-workflow-close aria-label="Đóng chi tiết">×</a></div>
         <?php $showSuccess(); ?>
-        <?php $detailRows($detail); ?>
+        <?php
+        $detailFields = (array) $detail;
+        if (in_array($selection, ['productLots.read', 'materialLots.read'], true)) {
+            $detailFields['itemId'] = $detail->itemName ?? 'Chưa có tên mặt hàng';
+            unset($detailFields['itemName']);
+        }
+        if ($selection === 'productLots.read') {
+            $detailFields['packagingVersionId'] = $lotPackagingLabel ?? 'Chưa có thông tin quy cách';
+        }
+        $detailRows($detailFields);
+        ?>
         <?php $row = $detail; $showDetail = true; require __DIR__ . '/nut_ban_ghi.php'; ?>
         <?php require __DIR__ . '/thao_tac.php'; ?>
     </section>

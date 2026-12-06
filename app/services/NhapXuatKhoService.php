@@ -440,9 +440,9 @@ $createInventoryService = function ($context = GiaTri::Thieu) use (&$repo, &$doc
             'locations' => $locations,
         ];
     };
-    $allocate = function ($family_8 = GiaTri::Thieu, $req_9 = GiaTri::Thieu, $update = GiaTri::Thieu) use (&$context, &$docs, &$stock, &$progress, &$requireRow, &$repo, &$scope, &$expectVersion, &$expectState, &$fail, &$lot, &$receiptConfig, &$validateQuota, &$lines, &$confirmAllocationValues, &$result) {
+    $allocate = function ($family_8 = GiaTri::Thieu, $req_9 = GiaTri::Thieu, $update = GiaTri::Thieu) use (&$context, &$docs, &$stock, &$progress, &$requireRow, &$repo, &$scope, &$expectVersion, &$expectState, &$fail, &$lot, &$receiptConfig, &$validateQuota, &$lines, &$confirmAllocationValues, &$result, &$sourceIssue) {
         $update = (($_giaTri52 = $update) === GiaTri::Thieu ? false : $_giaTri52);
-        return TuongThich::goi($context, 'write', [$req_9, TuongThich::toan('+', $family_8, (TuongThich::dung($update) ? '.updateAllocation' : '.allocate')), function ($c_12 = GiaTri::Thieu) use (&$docs, &$family_8, &$req_9, &$stock, &$progress, &$update, &$requireRow, &$repo, &$scope, &$expectVersion, &$expectState, &$fail, &$context, &$lot, &$receiptConfig, &$validateQuota, &$lines, &$confirmAllocationValues, &$result) {
+        return TuongThich::goi($context, 'write', [$req_9, TuongThich::toan('+', $family_8, (TuongThich::dung($update) ? '.updateAllocation' : '.allocate')), function ($c_12 = GiaTri::Thieu) use (&$docs, &$family_8, &$req_9, &$stock, &$progress, &$update, &$requireRow, &$repo, &$scope, &$expectVersion, &$expectState, &$fail, &$context, &$lot, &$receiptConfig, &$validateQuota, &$lines, &$confirmAllocationValues, &$result, &$sourceIssue) {
             $config_3 = TuongThich::lay($docs, $family_8);
             $b_3 = TuongThich::lay($req_9, 'body');
             $warehouse_2 = TuongThich::goi($stock, 'gate', [$c_12, $req_9, TuongThich::lay($b_3, 'warehouseId')]);
@@ -507,6 +507,12 @@ $createInventoryService = function ($context = GiaTri::Thieu) use (&$repo, &$doc
                         'staffIds' => TuongThich::lay(TuongThich::lay($b_3, 'assignment'), 'staffIds'),
                     ],
                 ]]);
+            }
+            if (!TuongThich::dung($update) && $family_8 === 'issues' && $values->kind === 'SALE') {
+                ($sourceIssue)($c_12, $values);
+                if (!DonHangSanSangXuat::sanSang((string) $values->order_id, $c_12->pdo)) {
+                    ($fail)(409, 'ORDER_PRODUCTION_REQUIRED', 'Đơn hàng cần lập kế hoạch sản xuất và nhập kho thành phẩm trước khi lập phiếu xuất.');
+                }
             }
             if (TuongThich::dung($update)) {
                 if (TuongThich::dung((TuongThich::dung($_giaTri61 = (TuongThich::bang($family_8, 'issues'))) ? (!TuongThich::bang(TuongThich::chuyen('String', [(TuongThich::dung($_giaTri62 = TuongThich::lay($before_2, 'order_id')) ? $_giaTri62 : TuongThich::lay($before_2, 'material_request_id'))]), TuongThich::lay($b_3, 'sourceId'))) : $_giaTri61))) {

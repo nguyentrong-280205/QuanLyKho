@@ -37,6 +37,6 @@ final class TienDoDonHang
         if ($kh !== false) {
             return 'Đang sản xuất theo kế hoạch ' . $kh;
         }
-        return 'Chờ kho lập phiếu xuất (hoặc bộ phận kế hoạch lập kế hoạch sản xuất nếu thiếu hàng)';
+        return 'Chờ bộ phận lập kế hoạch sản xuất';
     }
 }

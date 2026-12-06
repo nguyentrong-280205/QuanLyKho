@@ -91,7 +91,7 @@ ob_start();
             <input type="hidden" name="_key" value="<?= $e($keyToken) ?>">
             <input type="hidden" name="body[planLineId]" value="<?= $e($selected->id ?? '') ?>" data-material-request-value>
             <?php if ($sources === []): ?>
-                <p class="wms-notice wms-tone-warning">Chưa có phân công đủ điều kiện. Nếu kế hoạch thiếu vật tư, đơn mua bổ sung cần được duyệt đủ lượng.</p>
+                <p class="wms-notice wms-tone-warning">Chưa có phân công đủ điều kiện. Với kế hoạch thiếu vật tư, hãy chờ nhân viên kho xác nhận nhập nguyên liệu mua bổ sung và cập nhật tồn kho.</p>
             <?php endif ?>
             <div data-material-request-details <?= $selected === null ? 'hidden' : '' ?>>
                 <?php if ($selected !== null) { $preview($selected); } ?>
