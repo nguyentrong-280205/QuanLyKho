@@ -378,6 +378,59 @@ function fillCompletedQuantity(form, resetAuto = false) {
     }
 }
 
+/* Yêu cầu nhập thành phẩm: khung "Sản lượng phân công / Đã lập yêu cầu / Còn lại" theo KHSX đang chọn,
+   và chặn tổng Sản lượng hoàn thành vượt phần còn lại (server vẫn kiểm lại). */
+function refreshCompletedSummary(form) {
+    const box = form?.querySelector('[data-completed-summary]');
+    const plan = form?.elements?.namedItem('body[planLineId]');
+    if (!box || !plan || plan instanceof RadioNodeList || !plan.selectedOptions) return;
+    const option = plan.value ? plan.selectedOptions[0] : null;
+    const micro = raw => (raw === undefined || raw === '' ? null : Math.round(Number(raw) * 1e6));
+    const planned = micro(option?.dataset.plannedCompleted);
+    const remaining = micro(option?.dataset.remainingCompleted);
+    box.hidden = planned === null || remaining === null;
+    if (!box.hidden) {
+        box.querySelector('[data-completed-planned]').textContent = qcText(planned);
+        box.querySelector('[data-completed-requested]').textContent = qcText(Math.max(planned - remaining, 0));
+        box.querySelector('[data-completed-remaining]').textContent = qcText(remaining);
+        for (const unit of box.querySelectorAll('[data-completed-unit]')) unit.textContent = option.dataset.unitName ?? '';
+    }
+    const inputs = [...form.querySelectorAll('input[name$="[quantityCompletedBase]"]')];
+    const total = inputs.reduce((sum, input) => sum + (qcAmount(input) ?? 0), 0);
+    const error = remaining !== null && total > remaining
+        ? 'Tổng sản lượng hoàn thành (' + qcText(total) + ') vượt phần còn lại của phân công (' + qcText(remaining) + ').' : '';
+    for (const input of inputs) input.setCustomValidity(error);
+}
+
+/* Yêu cầu trả hàng: khung "Số lượng đã nhận / Đã yêu cầu trả / Còn có thể trả" theo dòng giao đang chọn ở từng dòng,
+   và chặn tổng lượng trả của cùng một dòng giao vượt phần còn có thể trả (server vẫn kiểm lại). */
+function refreshReturnSummary(form) {
+    const used = new Map();
+    for (const box of form?.querySelectorAll('[data-return-summary]') ?? []) {
+        const row = box.closest('[data-row]') ?? box.parentElement;
+        const line = row?.querySelector('select[name$="[originalDeliveryLineId]"]');
+        const amount = row?.querySelector('input[name$="[quantityBase]"]');
+        const option = line?.value ? line.selectedOptions?.[0] : null;
+        const micro = raw => (raw === undefined || raw === '' ? null : Math.round(Number(raw) * 1e6));
+        const delivered = micro(option?.dataset.delivered);
+        const requested = micro(option?.dataset.returnRequested) ?? 0;
+        box.hidden = delivered === null;
+        if (delivered === null) {
+            amount?.setCustomValidity('');
+            continue;
+        }
+        const left = Math.max(delivered - requested, 0);
+        box.querySelector('[data-return-delivered]').textContent = qcText(delivered);
+        box.querySelector('[data-return-requested]').textContent = qcText(requested);
+        box.querySelector('[data-return-left]').textContent = qcText(left);
+        if (!amount) continue;
+        const total = (used.get(line.value) ?? 0) + (qcAmount(amount) ?? 0);
+        used.set(line.value, total);
+        amount.setCustomValidity(total > left ? 'Lượng trả vượt số lượng còn có thể trả của dòng giao này (' + qcText(left) + ').' : '');
+        amount.title = 'Còn có thể trả tối đa ' + qcText(left);
+    }
+}
+
 function refreshQcLimits(form) {
     const rows = [...form.querySelectorAll('[data-row]')]
         .filter(row => row.querySelector('[name$="[quantityInspectedBase]"]') && row.querySelector('[name$="[acceptedBase]"]'));
@@ -435,6 +488,8 @@ for (const type of ['input', 'change']) {
         if (!form?.matches?.('[data-workflow-fields]')) return;
         if (event.target.matches?.('input[name$="[quantityCompletedBase]"]')) delete event.target.dataset.autoFilled; // người dùng tự sửa
         if (type === 'change' && event.target.name === 'body[planLineId]') fillCompletedQuantity(form, true);
+        refreshCompletedSummary(form);
+        refreshReturnSummary(form);
         refreshQcLimits(form);
         /* Báo ngay khi rời ô (change), không bật thông báo theo từng phím gõ. */
         if (type === 'change' && event.target.validationMessage && event.target.matches('input')) event.target.reportValidity();
@@ -444,7 +499,7 @@ for (const type of ['input', 'change']) {
 /* Pha capture: lấy form trước khi dòng bị xóa khỏi DOM, rồi tính lại sau khi xóa xong. */
 document.addEventListener('click', event => {
     const form = event.target.closest('[data-remove]') ? event.target.closest('form') : null;
-    if (form?.matches?.('[data-workflow-fields]')) setTimeout(() => refreshQcLimits(form));
+    if (form?.matches?.('[data-workflow-fields]')) setTimeout(() => { refreshCompletedSummary(form); refreshReturnSummary(form); refreshQcLimits(form); });
 }, true);
 
 document.addEventListener('submit', event => {

@@ -113,15 +113,10 @@ ob_start();
                     <?php if (!empty($source->notes)): ?><p class="whitespace-pre-wrap"><strong>Ghi chú xưởng</strong> <?= $e($source->notes) ?></p><?php endif ?>
                 </section>
                 <?php $entry = $source; require __DIR__ . '/vat_tu_phieu_xuong.php'; ?>
-                <label class="block font-semibold">Kho xuất nguyên liệu *
-                    <select class="wms-input" name="warehouseId" <?= $source->warehouseId || $editing ? 'disabled' : '' ?>>
-                        <option value="">Chọn kho</option>
-                        <?php foreach ($options->warehouses as $warehouseOption): ?>
-                            <option value="<?= $e($warehouseOption->id) ?>" <?= $warehouse === $warehouseOption ? 'selected' : '' ?>><?= $e($warehouseOption->name) ?></option>
-                        <?php endforeach ?>
-                    </select>
-                </label>
-                <?php if ($source->warehouseId || $editing): ?><input type="hidden" name="warehouseId" value="<?= $e($source->warehouseId ?: $warehouseId) ?>"><?php endif ?>
+                <div class="block font-semibold">Kho xuất nguyên liệu
+                    <p class="font-normal"><?= $e($warehouse->name ?? 'Chưa có kho nguyên liệu trong phạm vi của bạn') ?></p>
+                </div>
+                <input type="hidden" name="warehouseId" value="<?= $e($warehouse === null ? '' : $warehouseId) ?>">
             <?php endif ?>
             <button type="submit" class="wms-button" data-issue-preview-button><?= $editing ? 'Tải lại gợi ý FEFO' : 'Tải gợi ý lô và vị trí' ?></button>
         </form>

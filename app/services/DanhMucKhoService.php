@@ -167,7 +167,7 @@ $createWarehouseService = function ($context = GiaTri::Thieu) use (&$serialize, 
             }
         }
     };
-    $extras = function ($c_4 = GiaTri::Thieu, $kind_4 = GiaTri::Thieu, $id = GiaTri::Thieu, $data_2 = GiaTri::Thieu, $principal = GiaTri::Thieu) use (&$requireRow, &$repo, &$d, &$fail, &$now) {
+    $extras = function ($c_4 = GiaTri::Thieu, $kind_4 = GiaTri::Thieu, $id = GiaTri::Thieu, $data_2 = GiaTri::Thieu, $principal = GiaTri::Thieu) use (&$requireRow, &$repo, &$d, &$fail, &$now, &$businessDate) {
         if (TuongThich::dung((!TuongThich::bang($kind_4, 'products')))) {
             return GiaTri::Thieu;
         }
@@ -197,6 +197,25 @@ $createWarehouseService = function ($context = GiaTri::Thieu) use (&$serialize, 
                         ($fail)(409, 'PACKAGING_IMMUTABLE', 'Quy cách đã lưu là bất biến; hãy thêm phiên bản mới.');
                     }
                     continue;
+                }
+                $effective = $p_4->effectiveFrom;
+                $today = $businessDate();
+                if ($effective < $today) {
+                    $fail(422, 'PACKAGING_EFFECTIVE_DATE_PAST', 'Ngày hiệu lực của quy cách mới phải từ hôm nay (' . NgayGio::hienThi($today) . ') trở đi.');
+                }
+                $versions = ($repo->find)($c_4, 'QuyCachDongGoi', (object) [
+                    'product_id' => $id, 'unit_id' => $unit_3->id,
+                ]);
+                foreach ($versions as $version) {
+                    $revisionOrder = bccomp((string) $p_4->revision, (string) $version->revision, 0);
+                    if ($revisionOrder > 0 && $effective < $version->effective_from) {
+                        $fail(422, 'PACKAGING_EFFECTIVE_DATE_ORDER', 'Ngày hiệu lực phải từ ngày của phiên bản '
+                            . $version->revision . ' (' . NgayGio::hienThi($version->effective_from) . ') trở đi.');
+                    }
+                    if ($revisionOrder < 0 && $effective > $version->effective_from) {
+                        $fail(422, 'PACKAGING_EFFECTIVE_DATE_ORDER', 'Ngày hiệu lực không được sau ngày của phiên bản '
+                            . $version->revision . ' (' . NgayGio::hienThi($version->effective_from) . ').');
+                    }
                 }
                 $pallet = (object) [];
                 if (TuongThich::dung((TuongThich::bang(TuongThich::lay($unit_3, 'code'), 'PALLET')))) {
@@ -334,6 +353,12 @@ $createWarehouseService = function ($context = GiaTri::Thieu) use (&$serialize, 
                             ? ['code', 'itemId', 'manufacturedOn', 'expiresOn', 'packagingVersionId']
                             : ['itemId', 'manufacturedOn', 'expiresOn', 'packagingVersionId']) : TuongThich::mang(['baseUnitId', 'containerType', 'volumeMl']));
                         if (TuongThich::dung((TuongThich::dung($_giaTri42 = TuongThich::goi($immutable, 'some', [function ($k = GiaTri::Thieu) use (&$data_3, &$before_2, &$entity_3) {
+                            if ($k === 'volumeMl' && isset($data_3->volumeMl)) {
+                                return !TuongThich::bang(
+                                    SoThapPhan::parse($data_3->volumeMl),
+                                    SoThapPhan::parse((string) $before_2->volume_ml),
+                                );
+                            }
                             return (TuongThich::dung($_giaTri43 = (!TuongThich::bang(TuongThich::lay($data_3, $k), GiaTri::Thieu))) ? (!TuongThich::bang(TuongThich::chuyen('String', [TuongThich::lay($data_3, $k)]), TuongThich::chuyen('String', [TuongThich::lay($before_2, TuongThich::lay(TuongThich::lay($entity_3, 'fields'), $k))]))) : $_giaTri43);
                         }])) ? TuongThich::goi($repo, 'used', [$c_5, $entity_3, TuongThich::lay($before_2, 'id')]) : $_giaTri42))) {
                             ($fail)(409, 'HISTORY_IMMUTABLE', 'Không sửa định danh/quy đổi đã phát sinh lịch sử.');

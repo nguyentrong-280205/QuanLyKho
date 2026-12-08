@@ -12,9 +12,52 @@
         return date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d ? `${m[3]}-${m[2]}-${m[1]}` : null;
     };
 
+    function capNhatNgayQuyCach(group) {
+        if (!group) return;
+        const getField = (row, name) => row.querySelector(`[name$="[${name}]"]`);
+        const rows = [...group.querySelectorAll('[data-rows] > [data-row]')].map(row => ({
+            unit: getField(row, 'unitCode').value,
+            revision: getField(row, 'revision').value,
+            date: getField(row, 'effectiveFrom'),
+        }));
+        const stored = JSON.parse(group.dataset.packagingDates);
+        const today = group.dataset.packagingToday;
+        for (const {unit, revision, date} of rows) {
+            const saved = stored[unit]?.[revision];
+            date.min = saved || today;
+            date.max = saved || '';
+            if (saved || !unit || !/^\d+$/.test(revision)) continue;
+
+            const versions = {...stored[unit]};
+            for (const other of rows) {
+                if (other.unit === unit && other.date !== date && ISO.test(other.date.value)) {
+                    versions[other.revision] ??= other.date.value;
+                }
+            }
+            for (const [otherRevision, effective] of Object.entries(versions)) {
+                if (!/^\d+$/.test(otherRevision)) continue;
+                if (BigInt(otherRevision) < BigInt(revision) && effective > date.min) date.min = effective;
+                if (BigInt(otherRevision) > BigInt(revision) && (!date.max || effective < date.max)) date.max = effective;
+            }
+        }
+    }
+
+    document.addEventListener('input', event => {
+        capNhatNgayQuyCach(event.target.closest?.('[data-packaging-dates]'));
+    });
+
     function nangCap(input) {
         if (input.dataset.viDate || input.dataset.viPicker || input.closest('template')) return;
         input.dataset.viDate = '1';
+        if (input.hasAttribute('data-native-date-picker')) {
+            const group = input.closest('[data-packaging-dates]');
+            capNhatNgayQuyCach(group);
+            input.addEventListener('click', () => {
+                capNhatNgayQuyCach(group);
+                if (!input.disabled && !input.readOnly) input.showPicker?.();
+            });
+            return;
+        }
         const text = document.createElement('input');
         text.type = 'text';
         text.className = (input.className + ' wms-date-text').trim();
@@ -95,5 +138,10 @@
         goc.querySelectorAll?.('input[type="date"]').forEach(nangCap);
     };
     quet(document.documentElement);
-    new MutationObserver(ds => ds.forEach(d => d.addedNodes.forEach(quet))).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(records => {
+        for (const record of records) {
+            record.addedNodes.forEach(quet);
+            if (record.removedNodes.length) capNhatNgayQuyCach(record.target.closest?.('[data-packaging-dates]'));
+        }
+    }).observe(document.documentElement, { childList: true, subtree: true });
 })();

@@ -594,6 +594,18 @@ final class QuyTrinhController
         }
     }
 
+    /** ID các kho đang hoạt động trong phạm vi người dùng có loại $type (MATERIAL, FINISHED...), giữ thứ tự của lookup. */
+    private static function khoTheoLoai(TruyVanGiaoDien $ops, YeuCau $request, stdClass $principal, string $type): array
+    {
+        $ids = [];
+        foreach ($ops->doc('/lookups/warehouses', [], $request, $principal)->data as $kho) {
+            if (($kho->type ?? '') === $type) {
+                $ids[] = (string) $kho->id;
+            }
+        }
+        return $ids;
+    }
+
     private function bieuMauXuatNguyenLieu(TruyVanGiaoDien $ops, YeuCau $request, stdClass $principal, array &$values, ?stdClass $record = null): array
     {
         if ($record !== null) {
@@ -604,10 +616,14 @@ final class QuyTrinhController
         }
         $options = $ops->doc('/material-assignment-options', [], $request, $principal)->data;
         $source = array_column($sources, null, 'id')[self::text($values['sourceId'] ?? null)] ?? null;
+        // Kho xuất cố định là kho nguyên liệu: lấy kho đã phân công của phiếu, không có thì kho nguyên liệu đầu tiên trong phạm vi.
+        $khoNguyenLieu = self::khoTheoLoai($ops, $request, $principal, 'MATERIAL');
         if ($source !== null && self::text($values['warehouseId'] ?? null) === '') {
-            $values['warehouseId'] = $source->warehouseId;
+            $values['warehouseId'] = $source->warehouseId ?: ($khoNguyenLieu[0] ?? '');
         }
         $warehouseId = self::text($values['warehouseId'] ?? null);
+        $options->warehouses = array_values(array_filter($options->warehouses,
+            static fn (object $kho): bool => in_array((string) $kho->id, $khoNguyenLieu, true) || (string) $kho->id === $warehouseId));
         $warehouse = array_column($options->warehouses, null, 'id')[$warehouseId] ?? null;
         $preview = $previewError = null;
         $locations = [];
@@ -653,8 +669,8 @@ final class QuyTrinhController
         $units = $ops->doc('/lookups/units', [], $request, $principal)->data;
         $sourceId = self::text($values['sourceId'] ?? null);
         $warehouseId = self::text($values['warehouseId'] ?? null);
-        // Thành phẩm xuất từ kho thành phẩm: mặc định kho xuất là kho thành phẩm (vẫn đổi được, ví dụ sang kho hàng lỗi).
-        if ($warehouseId === '' && $record === null && $sourceId !== '') {
+        // Kho xuất cố định là kho thành phẩm (phiếu cũ đã lập ở kho khác vẫn giữ nguyên kho của phiếu).
+        if ($warehouseId === '' && $record === null) {
             foreach ($warehouses as $kho) {
                 if (($kho->type ?? '') === 'FINISHED') {
                     $warehouseId = (string) $kho->id;
@@ -663,6 +679,8 @@ final class QuyTrinhController
                 }
             }
         }
+        $warehouses = array_values(array_filter($warehouses,
+            static fn (object $kho): bool => ($kho->type ?? '') === 'FINISHED' || (string) $kho->id === $warehouseId));
         $source = $sources[$sourceId] ?? null;
         $preview = $previewError = null;
         $balances = [];

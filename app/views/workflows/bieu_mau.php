@@ -9,6 +9,10 @@ $names ??= null;
 $uiFields ??= [];
 $evidenceErrors ??= [];
 $historicalProductLot ??= false;
+$packagingDates = [];
+foreach ($selection === 'products.update' ? ($record->packaging ?? []) : [] as $version) {
+    $packagingDates[$version->unitCode][$version->revision] = $version->effectiveFrom;
+}
 $optionsFor = require __DIR__ . '/tuy_chon_chung_tu.php';
 $text = static fn (mixed $value): string => is_scalar($value) ? (string) $value : '';
 $decision = $values['decision'] ?? null;
@@ -101,7 +105,7 @@ $selectField = static function (array $f, string $name, string $label, mixed $va
 $renderLevel = null;
 $renderField = static function (array $f, array $schema, string $name, mixed $value, bool $must, array $row, array $rowPresent, int $depth, array $siblings)
     use (&$renderLevel, &$renderField, $e, $text, $lookups, $resource, $selection, $presentation, $schemaInput, $optionsFor, $root, $present,
-        $selectField, $copyLabel, $names, $url, $evidenceErrors, $dataAttrs): void {
+        $selectField, $copyLabel, $names, $url, $evidenceErrors, $dataAttrs, $packagingDates): void {
     $field = $f['name'];
     $type = $schema['type'] ?? 'string';
     $uiType = $f['type'] ?? '';
@@ -156,7 +160,11 @@ $renderField = static function (array $f, array $schema, string $name, mixed $va
         if ($rows === [] && $must && ($schema['minItems'] ?? 0) > 0) $rows = [[]];
         $token = '__row_' . $depth . '__';
         ?>
-        <fieldset class="wms-form-array wms-workflow-field-group" data-array data-token="<?= $e($token) ?>" data-next="<?= count($rows) ?>" data-max="<?= (int) ($schema['maxItems'] ?? 100) ?>">
+        <fieldset class="wms-form-array wms-workflow-field-group" data-array data-token="<?= $e($token) ?>" data-next="<?= count($rows) ?>" data-max="<?= (int) ($schema['maxItems'] ?? 100) ?>"
+            <?php if ($field === 'packaging' && in_array($selection, ['products.create', 'products.update'], true)): ?>
+                data-packaging-dates="<?= $e(json_encode($packagingDates, JSON_THROW_ON_ERROR)) ?>"
+                data-packaging-today="<?= $e(Kho\NguCanhNghiepVu::businessDate()) ?>"
+            <?php endif ?>>
             <legend><?= $e($label) ?></legend>
             <div data-rows>
                 <?php foreach ($rows as $index => $rowValue): ?>
@@ -271,6 +279,10 @@ $renderField = static function (array $f, array $schema, string $name, mixed $va
     if (($f['type'] ?? '') === 'decimal' || (str_contains((string) ($schema['pattern'] ?? ''), '{1,14}') && str_contains((string) ($schema['pattern'] ?? ''), '{1,6}'))) $schema['uiType'] = 'decimal';
     if (($f['type'] ?? '') === 'datetime') $schema['format'] = 'date-time';
     if (($f['type'] ?? '') === 'date') $schema['format'] = 'date';
+    if (!empty($f['nativePicker'])) {
+        $schema['nativePicker'] = true;
+        $schema['minToday'] = !isset($packagingDates[$row['unitCode'] ?? ''][$row['revision'] ?? '']);
+    }
     if (!empty($f['minToday'])) $schema['minToday'] = true;
     ?><label><?= $e($label) ?><?= $must ? ' *' : '' ?>
         <?php $schemaInput($name, $schema, $value, $must); ?>
@@ -280,8 +292,47 @@ $renderField = static function (array $f, array $schema, string $name, mixed $va
 };
 
 /* Dựng một cấp (gốc hoặc một dòng): theo thứ tự cấu hình, rồi các trường còn lại của schema. */
+/* Yêu cầu nhập thành phẩm: khung sản lượng của phân công đang chọn (phân công / đã lập yêu cầu / còn lại), bieu_mau.js cập nhật khi đổi KHSX. */
+$completedSummary = in_array($selection, ['productRequests.create', 'productRequests.update'], true)
+    ? static function (string $planLineId) use ($e, $lookups): void {
+        $line = null;
+        foreach ($lookups['/lookups/plan-lines'] ?? [] as $item) {
+            if ((string) ($item->id ?? '') === $planLineId) $line = $item;
+        }
+        $qty = static fn (string $value): string => Kho\SoLuongHienThi::dinhDang($value);
+        $planned = (string) ($line->qtyBase ?? '0');
+        $remaining = (string) ($line->remainingCompletedBase ?? '0');
+        $unit = (string) ($line->unitName ?? '');
+        ?><div class="wms-notice wms-tone-info wms-form-wide wms-completed-summary" data-completed-summary aria-live="polite" <?= $line === null ? 'hidden' : '' ?>>
+            <p><strong>Sản lượng phân công:</strong> <span data-completed-planned><?= $e($qty($planned)) ?></span> <span data-completed-unit><?= $e($unit) ?></span></p>
+            <p><strong>Đã lập yêu cầu nhập:</strong> <span data-completed-requested><?= $e($qty(bcsub($planned, $remaining, 6))) ?></span> <span data-completed-unit><?= $e($unit) ?></span></p>
+            <p><strong>Còn lại có thể báo hoàn thành:</strong> <span data-completed-remaining><?= $e($qty($remaining)) ?></span> <span data-completed-unit><?= $e($unit) ?></span></p>
+            <p class="text-sm">Tổng "Sản lượng hoàn thành" các dòng bên dưới không được vượt phần còn lại.</p>
+        </div><?php
+    }
+    : null;
+/* Yêu cầu trả hàng: mỗi dòng hiện số lượng khách đã nhận / đã yêu cầu trả / còn có thể trả của dòng giao đang chọn. */
+$returnSummary = $selection === 'returnRequests.create'
+    ? static function (string $deliveryLineId) use ($e, $lookups): void {
+        $line = null;
+        foreach ($lookups['/deliveries'] ?? [] as $delivery) {
+            foreach ($delivery->lines ?? [] as $item) {
+                if ((string) ($item->id ?? '') === $deliveryLineId) $line = $item;
+            }
+        }
+        $qty = static fn (string $value): string => Kho\SoLuongHienThi::dinhDang($value);
+        $delivered = (string) ($line->quantityDeliveredBase ?? '0');
+        $requested = (string) ($line->quantityReturnRequestedBase ?? '0');
+        $left = bccomp($delivered, $requested, 6) > 0 ? bcsub($delivered, $requested, 6) : '0';
+        ?><div class="wms-notice wms-tone-info wms-form-wide wms-return-summary" data-return-summary aria-live="polite" <?= $line === null ? 'hidden' : '' ?>>
+            <p><strong>Số lượng đã nhận:</strong> <span data-return-delivered><?= $e($qty($delivered)) ?></span></p>
+            <p><strong>Đã yêu cầu trả:</strong> <span data-return-requested><?= $e($qty($requested)) ?></span></p>
+            <p><strong>Còn có thể trả:</strong> <span data-return-left><?= $e($qty($left)) ?></span></p>
+        </div><?php
+    }
+    : null;
 $renderLevel = static function (array $uiList, array $schema, string $prefix, array $levelValues, int $depth, bool $mustLevel)
-    use (&$renderField, $e, $text, $copyLabel, $presentation): void {
+    use (&$renderField, $e, $text, $copyLabel, $presentation, $completedSummary, $returnSummary): void {
     $props = $schema['properties'] ?? [];
     $required = $schema['required'] ?? [];
     $byName = array_column($uiList, null, 'name');
@@ -317,6 +368,8 @@ $renderLevel = static function (array $uiList, array $schema, string $prefix, ar
             continue;
         }
         $renderField($f, $transient ? ['type' => 'string'] : $props[$name], $control, $value, $must, $levelValues, $siblings, $depth, $siblings);
+        if ($completedSummary !== null && $control === 'body[planLineId]') $completedSummary($text($value));
+        if ($returnSummary !== null && $name === 'originalDeliveryLineId') $returnSummary($text($value));
     }
     /* Đích copy chỉ dùng nội bộ (ví dụ _issueId, _evidenceWarehouse): ô ẩn ui[...], không gửi lên API. */
     foreach ($targets as $name => $sourceField) {

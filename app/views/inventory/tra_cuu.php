@@ -13,7 +13,11 @@ $labels = [
     'stocktakeCode' => 'Biên bản', 'qtySystem' => 'Sổ sách', 'qtyCounted' => 'Thực đếm', 'delta' => 'Chênh lệch',
     'status' => 'Trạng thái', 'type' => 'Cảnh báo', 'quantityBase' => 'Số lượng',
     'thresholdBase' => 'Ngưỡng tồn', 'availableBase' => 'Khả dụng', 'idleDays' => 'Ngày không biến động',
+    'lotCount' => 'Số lô',
 ];
+if ($pagePath === 'inventory' && $view === '0') {
+    $labels['expiresOn'] = 'HSD gần nhất';
+}
 $quantity = array_fill_keys(explode(',', 'openingBase,increasesBase,decreasesBase,closingBase,onHand,reserved,available,qtyOnHand,quantityDelta,qtyBefore,qtyAfter,qtySystem,qtyCounted,delta,quantityBase,thresholdBase,availableBase'), true);
 $references ??= null;
 $statusLabels ??= [];

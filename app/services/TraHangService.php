@@ -96,13 +96,15 @@ $createReturnService = function ($context = GiaTri::Thieu) use (&$scope, &$requi
             'returnRequestCode' => isset($row_2->request_id)
                 ? TuongThich::lay(($repo->one)($c_2, 'YeuCauTraHang', (object) ['id' => $row_2->request_id]), 'code') : GiaTri::Thieu,
             'reason' => TuongThich::lay($row_2, 'reason'),
-            'lines' => TuongThich::goi($ls, 'map', [function ($l_2 = GiaTri::Thieu) use (&$kind_2) {
+            'lines' => TuongThich::goi($ls, 'map', [function ($l_2 = GiaTri::Thieu) use (&$kind_2, $repo, $c_2) {
                 return (TuongThich::dung((TuongThich::bang($kind_2, 'deliveries'))) ? (object) [
                     'id' => TuongThich::chuyen('String', [TuongThich::lay($l_2, 'id')]),
                     'issueLineId' => TuongThich::chuyen('String', [TuongThich::lay($l_2, 'issue_line_id')]),
                     'productLotId' => TuongThich::chuyen('String', [TuongThich::lay($l_2, 'actual_product_lot_id')]),
                     'quantityDispatchedBase' => TuongThich::lay($l_2, 'qty_dispatched'),
                     'quantityDeliveredBase' => TuongThich::lay($l_2, 'qty_delivered'),
+                    // Tổng đã lập yêu cầu trả cho dòng giao này (trừ yêu cầu đã hủy), cùng cách tính với giới hạn khi lập yêu cầu trả.
+                    'quantityReturnRequestedBase' => (string) TuongThich::goi($repo, 'requested', [$c_2, TuongThich::lay($l_2, 'id')]),
                     'issueLineName' => TuongThich::lay($l_2, 'product_label'),
                     'lotCode' => TuongThich::lay($l_2, 'lot_code'),
                     // Giờ UTC dạng ISO (Z) để giao diện đổi sang giờ Việt Nam.
@@ -269,6 +271,10 @@ $createReturnService = function ($context = GiaTri::Thieu) use (&$scope, &$requi
             ], (object) [
                 'lock' => true,
             ]]));
+            // Chỉ đơn đã giao thành công toàn bộ (DA_GIAO) mới được lập yêu cầu trả hàng.
+            if (TuongThich::lay($order_3, 'status') !== 'DA_GIAO') {
+                ($fail)(409, 'ORDER_NOT_DELIVERED', 'Chỉ lập yêu cầu trả hàng cho đơn hàng đã giao thành công.');
+            }
             if (TuongThich::dung(!TuongThich::dung(TuongThich::goi(TuongThich::lay($b, 'reason'), 'trim', [])))) {
                 ($fail)(422, 'REASON_REQUIRED', 'Phải ghi lý do trả hàng.');
             }

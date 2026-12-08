@@ -22,6 +22,12 @@ Mỗi UC một file `ucNN.html` (mở bằng trình duyệt), gồm: tài khoả
 | UC13 | Điều phối nhập kho | [uc13.html](uc13.html) | `python database/nap_du_lieu_uc13.py` |
 | UC14 | Kiểm tra hàng trả về | [uc14.html](uc14.html) | `python database/nap_du_lieu_uc14.py` |
 
+**Dữ liệu mẫu cho cả 29 UC (mỗi UC 2 mẫu) trên bản demo cổng 8090:** `py database/nap_du_lieu_29uc.py` (hoặc chỉ một số UC: `py database/nap_du_lieu_29uc.py UC12 UC08`). Danh sách mã chứng từ đã sinh: [du_lieu_mau_29uc.md](du_lieu_mau_29uc.md).
+
+**Dữ liệu demo hiện hành: 5 đơn hàng ở 5 trạng thái + KHSX chờ duyệt** (`py database/nap_5_don_mau.py`), xem [du_lieu_mau_5_don.md](du_lieu_mau_5_don.md).
+
+**Dữ liệu sẵn để test nút "Thêm mới" (QC thành phẩm/nguyên liệu/hàng trả, yêu cầu nhập TP, yêu cầu/phiếu xuất NL, phiếu nhập, xuất bán, trả hàng...):** `py database/nap_du_lieu_them_moi.py` (hoặc một luồng: `py database/nap_du_lieu_them_moi.py QC_TP`). Mã chứng từ nguồn: [du_lieu_mau_them_moi.md](du_lieu_mau_them_moi.md).
+
 ## Quy ước khi thêm UC mới
 - Đặt tên `ucNN.html` (hai chữ số) trong thư mục này và thêm một dòng vào bảng trên.
 - Mỗi bước ghi rõ tài khoản đăng nhập (mật khẩu chung `kho123456789`, xem `docs/luong_nghiep_vu_test_ui.md`).

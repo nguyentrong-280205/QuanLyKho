@@ -166,7 +166,10 @@ return static function (array $f, array $root, array $row, array $present, array
                         ['copy-labels' => json_encode([
                             'originalIssueLineId' => trim(($delivery->issueCode ?? '') . ' — ' . ($line->issueLineName ?? 'Thành phẩm'), ' —'),
                             'productLotId' => $lotName($line->productLotId ?? '', true, $line),
-                        ], JSON_UNESCAPED_UNICODE)]);
+                        ], JSON_UNESCAPED_UNICODE),
+                            // Khung "Số lượng đã nhận" của dòng trả hàng (bieu_mau.js).
+                            'delivered' => (string) ($line->quantityDeliveredBase ?? '0'),
+                            'return-requested' => (string) ($line->quantityReturnRequestedBase ?? '0')]);
                 }
             }
             break;
@@ -206,6 +209,10 @@ return static function (array $f, array $root, array $row, array $present, array
                 if (!is_object($item) || !$passes($item)) continue;
                 // Yêu cầu nhập thành phẩm: chỉ phân công mà xưởng đã xác nhận nhận nguyên liệu (giữ lại giá trị đang lưu khi sửa).
                 if ($field === 'planLineId' && $resource['endpoint'] === '/product-requests' && ($item->materialsReceived ?? true) === false
+                    && (string) ($item->id ?? '') !== $text($root['planLineId'] ?? '')) continue;
+                // Phân công đã báo hoàn thành đủ sản lượng thì không còn gì để lập yêu cầu mới.
+                if ($field === 'planLineId' && $resource['endpoint'] === '/product-requests' && isset($item->remainingCompletedBase)
+                    && bccomp((string) $item->remainingCompletedBase, '0', 6) <= 0
                     && (string) ($item->id ?? '') !== $text($root['planLineId'] ?? '')) continue;
                 if (isset($itemKey) && !isset($item->{$itemKey})) continue;
                 if ($lookup === '/lookups/allocation-sources' && isset($itemKey) && ($item->family ?? 'RECEIPT') !== 'RECEIPT') continue;
@@ -249,6 +256,8 @@ return static function (array $f, array $root, array $row, array $present, array
                 // Yêu cầu nhập thành phẩm: sản lượng còn lại của phân công để form tự điền ô Sản lượng hoàn thành (bieu_mau.js).
                 if ($field === 'planLineId' && $resource['endpoint'] === '/product-requests' && isset($item->remainingCompletedBase)) {
                     $extra['remaining-completed'] = (string) $item->remainingCompletedBase;
+                    $extra['planned-completed'] = (string) ($item->qtyBase ?? '');
+                    $extra['unit-name'] = (string) ($item->unitName ?? '');
                 }
                 if (isset($item->baseUnitId)) {
                     $extra['base-unit'] = (string) $item->baseUnitId;

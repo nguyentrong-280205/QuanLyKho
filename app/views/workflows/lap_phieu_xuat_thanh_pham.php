@@ -102,7 +102,7 @@ ob_start();
         </div>
         <?php else: ?>
         <label class="wms-search-field"><span>Đơn hàng</span>
-            <select class="wms-input" name="sourceId" required <?= $editing ? 'disabled' : '' ?> <?= $sources === [] ? 'disabled' : '' ?>>
+            <select class="wms-input" name="sourceId" required data-auto-submit <?= $editing ? 'disabled' : '' ?> <?= $sources === [] ? 'disabled' : '' ?>>
                 <option value=""><?= $sources === [] ? 'Không có lựa chọn phù hợp' : 'Chọn đơn hàng cần xuất' ?></option>
                 <?php foreach ($sources as $item): ?>
                     <option value="<?= $e($item->id) ?>" <?= (string) $item->id === $sourceId ? 'selected' : '' ?>><?= $e($item->code ?? '#' . $item->id) ?></option>
@@ -110,14 +110,11 @@ ob_start();
             </select>
         </label>
         <?php endif ?>
-        <label class="wms-search-field"><span>Kho xuất</span>
-            <select class="wms-input" name="warehouseId" required data-auto-submit>
-                <option value="">Chọn kho</option>
-                <?php foreach ($warehouses as $item): ?>
-                    <option value="<?= $e($item->id) ?>" <?= (string) $item->id === $warehouseId ? 'selected' : '' ?>><?= $e($item->name) ?></option>
-                <?php endforeach ?>
-            </select>
-        </label>
+        <?php $khoXuat = array_column($warehouses, null, 'id')[$warehouseId] ?? null; ?>
+        <div class="wms-search-field"><span>Kho xuất</span>
+            <p class="font-semibold"><?= $e($khoXuat->name ?? 'Chưa có kho thành phẩm trong phạm vi của bạn') ?></p>
+            <input type="hidden" name="warehouseId" value="<?= $e($khoXuat === null ? '' : $warehouseId) ?>">
+        </div>
         <button type="submit" class="wms-button"><?= $editing ? 'Tải lại gợi ý FEFO' : 'Gợi ý lô và vị trí xuất' ?></button>
     </form>
     <?php if ($message !== null): ?>
