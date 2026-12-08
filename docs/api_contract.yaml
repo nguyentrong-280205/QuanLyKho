@@ -3757,6 +3757,103 @@
           }
         },
         "x-fs-policy-revision": "FS-20261015"
+      },
+      "put": {
+        "operationId": "orders.update",
+        "summary": "Sửa đơn hàng ở trạng thái Nháp",
+        "tags": [
+          "UC11"
+        ],
+        "description": "Chỉ NHAP và chỉ khách sở hữu đơn (customer_id từ account); kiểm expectedVersion, CSRF, RBAC, idempotency. Thay toàn bộ ngày giao, thông tin giao hàng và các dòng hàng bằng nội dung mới trong một transaction, cùng quy tắc kiểm tra như orders.create (ngày giao từ D+7, SKU ACTIVE, quy cách hiệu lực). Không đổi trạng thái; đơn đã gửi/xác nhận trả 409 INVALID_STATE. Giữ audit before/after.",
+        "x-uc": "UC11",
+        "x-permissions": [
+          "orders.create"
+        ],
+        "x-draft": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$",
+              "example": "42"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderUpdateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "200": {
+            "description": "Thành công; response chỉ sau commit, ID/quantity serialize chuỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Session-Idle-Expires-At": {
+                "description": "Thời hạn idle UTC hiện hành nếu request đã được xác thực; không gia hạn hard timeout.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        },
+        "x-fs-policy-revision": "FS-20261015"
       }
     },
     "/orders/{id}/submit": {
@@ -17241,6 +17338,151 @@
         },
         "x-fs-policy-revision": "FS-20261015"
       }
+    },
+    "/customers/me": {
+      "get": {
+        "operationId": "customers.profile",
+        "summary": "Xem hồ sơ khách hàng của tài khoản hiện hành",
+        "tags": [
+          "UC11"
+        ],
+        "description": "customer_id lấy từ account hiện hành, không nhận ID khách từ client. Tài khoản nội bộ trả 403 CUSTOMER_REQUIRED; khách bị khóa trả 403 CUSTOMER_LOCKED. Các tài khoản cùng một khách dùng chung hồ sơ.",
+        "x-uc": "UC11",
+        "x-permissions": [
+          "orders.read"
+        ],
+        "x-draft": true,
+        "responses": {
+          "200": {
+            "description": "Thành công; response chỉ sau commit, ID/quantity serialize chuỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProfile"
+                }
+              }
+            },
+            "headers": {
+              "X-Session-Idle-Expires-At": {
+                "description": "Thời hạn idle UTC hiện hành nếu request đã được xác thực; không gia hạn hard timeout.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "x-fs-policy-revision": "FS-20261015"
+      },
+      "put": {
+        "operationId": "customers.updateProfile",
+        "summary": "Cập nhật hồ sơ khách hàng (họ tên, điện thoại, email, địa chỉ)",
+        "tags": [
+          "UC11"
+        ],
+        "description": "Khách tự cập nhật hồ sơ của mình; kiểm expectedVersion, CSRF, idempotency, audit before/after. Thông tin này được điền sẵn vào form đơn hàng mới; đơn đã tạo giữ nguyên bản ghi giao hàng của đơn.",
+        "x-uc": "UC11",
+        "x-permissions": [
+          "orders.create"
+        ],
+        "x-draft": true,
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerProfileInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công; response chỉ sau commit, ID/quantity serialize chuỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProfile"
+                }
+              }
+            },
+            "headers": {
+              "X-Session-Idle-Expires-At": {
+                "description": "Thời hạn idle UTC hiện hành nếu request đã được xác thực; không gia hạn hard timeout.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "x-fs-policy-revision": "FS-20261015"
+      }
     }
   },
   "components": {
@@ -24582,6 +24824,158 @@
           "markDelivered": {
             "type": "boolean",
             "description": "true: nhân viên được giao xác nhận Giao hàng thành công — ghi sổ xuất và ghi nhận giao đủ cùng transaction (cần deliveries.confirm)."
+          }
+        }
+      },
+      "OrderUpdateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion",
+          "dueDate",
+          "lines"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Ngày giao phải từ ngày tạo đơn theo giờ Việt Nam cộng ít nhất 7 ngày lịch."
+          },
+          "deliveryAddress": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Bỏ qua trường này để dùng thông tin đã lưu trong hồ sơ khách hàng."
+          },
+          "recipient": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Bỏ qua trường này để dùng thông tin đã lưu trong hồ sơ khách hàng."
+          },
+          "recipientPhone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "description": "Bỏ qua trường này để dùng thông tin đã lưu trong hồ sơ khách hàng."
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "productId",
+                "unitId",
+                "packagingVersionId",
+                "quantity"
+              ],
+              "properties": {
+                "productId": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$",
+                  "example": "42"
+                },
+                "unitId": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$",
+                  "example": "42"
+                },
+                "packagingVersionId": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$",
+                  "example": "42"
+                },
+                "quantity": {
+                  "type": "string",
+                  "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$",
+                  "example": "24.000000",
+                  "description": "Decimal cơ sở >0; không FLOAT, đơn vị rời phải nguyên."
+                }
+              }
+            }
+          }
+        }
+      },
+      "CustomerProfile": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "phone",
+          "address",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        }
+      },
+      "CustomerProfileInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion",
+          "name",
+          "phone",
+          "address"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Họ tên khách hàng; cũng là người nhận mặc định khi tạo đơn."
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[0-9+][0-9 .()-]{7,31}$",
+            "description": "Số điện thoại 8–32 ký tự (số, khoảng trắng, + . ( ) -)."
+          },
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 255,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "description": "Tùy chọn. Bỏ qua để xóa email."
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Địa chỉ giao hàng mặc định."
           }
         }
       }

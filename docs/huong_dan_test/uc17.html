@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC17 – Nhập kho hàng trả</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC17 – Nhập kho hàng trả</h1><p>5 test case đơn giản nhất · 3 bộ dữ liệu · mật khẩu mọi tài khoản <code>kho123456789</code></p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC17-T01 Nhập lại phần QC đạt</a></li><li><a href="#t02">UC17-T02 Chưa có kết luận QC</a></li><li><a href="#t03">UC17-T03 Vượt lượng được phép</a></li><li><a href="#t05">UC17-T05 Sai lô gốc</a></li><li><a href="#t08">UC17-T08 Ghi sổ lặp</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table><tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr><tr><th>Tài khoản</th><td><code>truongthinh</code> (ghi sổ) · <code>quanlykho01</code> (điều phối)</td></tr><tr><th>Màn hình</th><td><b>Nhập kho hàng trả</b></td></tr><tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc17.py</code> – 3 bộ</td></tr></table></div><div class="note">T01 và T08 dùng cùng một phiếu RETURN (làm T01 trước).</div>
+<h2 id="t01">UC17-T01 Nhập lại phần QC đạt</h2>
+<div class="case"><div class="head">UC17-T01 Nhập lại phần QC đạt</div><div class="body">
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>Tiếp nhận TNTH01 · QC QCTRA01 (đạt 3) · phiếu PN37 (3 chai)</td><td>Ghi sổ thành công; tồn đạt tăng 3, tồn cách ly giảm 3.</td></tr><tr><td>2</td><td>Tiếp nhận TNTH05 · QC QCTRA05 (đạt 3) · phiếu PN39 (3 chai)</td><td>Ghi sổ thành công; tồn đạt tăng 3, tồn cách ly giảm 3.</td></tr><tr><td>3</td><td>Tiếp nhận TNTH09 · QC QCTRA09 (đạt 3) · phiếu PN41 (3 chai)</td><td>Ghi sổ thành công; tồn đạt tăng 3, tồn cách ly giảm 3.</td></tr></table><ol><li><code>truongthinh</code> → <b>Nhập kho hàng trả</b> → mở phiếu → <b>Ghi sổ</b>.</li></ol><div class="expect">Nhập đúng 3 chai.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC17-T02 Chưa có kết luận QC</h2>
+<div class="case"><div class="head">UC17-T02 Chưa có kết luận QC</div><div class="body">
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>Tiếp nhận TNTH02 (4 chai cách ly) · QC QCTRA02 đang NHÁP</td><td>Không xuất hiện trong nguồn nhập lại; không lập được phiếu.</td></tr><tr><td>2</td><td>Tiếp nhận TNTH06 (4 chai cách ly) · QC QCTRA06 đang NHÁP</td><td>Không xuất hiện trong nguồn nhập lại; không lập được phiếu.</td></tr><tr><td>3</td><td>Tiếp nhận TNTH10 (4 chai cách ly) · QC QCTRA10 đang NHÁP</td><td>Không xuất hiện trong nguồn nhập lại; không lập được phiếu.</td></tr></table><ol><li><code>quanlykho01</code> → <b>Nhập kho hàng trả</b> → danh sách nguồn.</li></ol><div class="expect">Nguồn chưa xác nhận QC không được chọn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC17-T03 Vượt lượng được phép</h2>
+<div class="case"><div class="head">UC17-T03 Vượt lượng được phép</div><div class="body">
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>Tiếp nhận TNTH03 · QC QCTRA03 (đạt 3)</td><td>Lập phiếu 4 chai → bị chặn (vượt lượng QC đạt 3); 3 chai được.</td></tr><tr><td>2</td><td>Tiếp nhận TNTH07 · QC QCTRA07 (đạt 3)</td><td>Lập phiếu 4 chai → bị chặn (vượt lượng QC đạt 3); 3 chai được.</td></tr><tr><td>3</td><td>Tiếp nhận TNTH11 · QC QCTRA11 (đạt 3)</td><td>Lập phiếu 4 chai → bị chặn (vượt lượng QC đạt 3); 3 chai được.</td></tr></table><ol><li>Chọn nguồn QC, nhập 4 chai → Lưu.</li></ol><div class="expect">Bị chặn khi >3.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC17-T05 Sai lô gốc</h2>
+<div class="case"><div class="head">UC17-T05 Sai lô gốc</div><div class="body">
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>QC QCTRA03 lô gốc LO-TP-DEMO-PET-1-02; lô khác LO-TP-DEMO-PET-1-01</td><td>Chọn lô LO-TP-DEMO-PET-1-01 → bị chặn; chọn đúng lô gốc → được.</td></tr><tr><td>2</td><td>QC QCTRA07 lô gốc LO-TP-DEMO-PET-1-02; lô khác LO-TP-DEMO-PET-1-01</td><td>Chọn lô LO-TP-DEMO-PET-1-01 → bị chặn; chọn đúng lô gốc → được.</td></tr><tr><td>3</td><td>QC QCTRA11 lô gốc LO-TP-DEMO-PET-1-08; lô khác LO-TP-DEMO-PET-1-01</td><td>Chọn lô LO-TP-DEMO-PET-1-01 → bị chặn; chọn đúng lô gốc → được.</td></tr></table><ol><li>Lập phiếu, chọn lô khác lô gốc → Lưu.</li></ol><div class="expect">Không dùng được lô thay thế.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t08">UC17-T08 Ghi sổ lặp</h2>
+<div class="case"><div class="head">UC17-T08 Ghi sổ lặp</div><div class="body">
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>Phiếu PN37 sau T01</td><td>Ghi sổ lại từ tab cũ bị chặn; tồn không tăng lần hai.</td></tr><tr><td>2</td><td>Phiếu PN39 sau T01</td><td>Ghi sổ lại từ tab cũ bị chặn; tồn không tăng lần hai.</td></tr><tr><td>3</td><td>Phiếu PN41 sau T01</td><td>Ghi sổ lại từ tab cũ bị chặn; tồn không tăng lần hai.</td></tr></table><ol><li>Mở lại phiếu từ tab cũ → <b>Ghi sổ</b>.</li></ol><div class="expect">Chỉ một posting.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="loi">Ghi chú</h2><div class="card"><b>UC17-L01</b> (cần xác nhận quy tắc): phiếu RETURN vẫn tạo được ở kho khác (vd DEMO-KB). Đã bỏ T04/T06/T07.</div>
+</main></body></html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC15 – Điều phối xuất kho</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC15 – Điều phối xuất kho</h1><p>Vai trò: Quản lý kho · 5 test case · 3 bộ dữ liệu · mật khẩu mọi tài khoản <code>kho123456789</code></p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC15-T01 Giữ tồn đúng FEFO</a></li><li><a href="#t02">UC15-T02 Sai thứ tự FEFO</a></li><li><a href="#t03">UC15-T03 Lô không đủ điều kiện</a></li><li><a href="#t04">UC15-T04 Gia hạn giữ tồn</a></li><li><a href="#t05">UC15-T05 Mở lại hoặc hủy giữ tồn</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table><tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr><tr><th>Tài khoản</th><td><code>quanlykho01</code></td></tr><tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc15.py</code></td></tr></table></div><div class="note">Thứ tự trong một bộ: T01 → T04 → T05 → T02 → T03.</div>
+<h2 id="t01">UC15-T01 Giữ tồn đúng FEFO</h2>
+<div class="case"><div class="head">UC15-T01 Giữ tồn đúng FEFO</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Quản lý có quyền phân bổ/xác nhận, nguồn hợp lệ, hai lô đạt</td></tr><tr><th>Mô tả</th><td>Mở điều phối xuất, áp dụng phân bổ theo HSD rồi xác nhận</td></tr><tr><th>Dữ liệu test (docx)</th><td>Lô A HSD sớm có 40, lô B có 60. Cần 70</td></tr><tr><th>Kết quả mong muốn</th><td>Giữ 40 ở A và 30 ở B. Thực có vẫn 100, đang giữ 70, khả dụng 30.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Đơn <b>DH09</b>; lô A <b>LO-TP-TP-UC15-1-A-C523-2-01</b> (40) · lô B <b>LO-TP-TP-UC15-1-A-C523-2-02</b> (60)</td></tr><tr><td>2</td><td>Đơn <b>DH15</b>; lô A <b>LO-TP-TP-UC15-2-A-A213-4-01</b> (40) · lô B <b>LO-TP-TP-UC15-2-A-A213-4-02</b> (60)</td></tr><tr><td>3</td><td>Đơn <b>DH21</b>; lô A <b>LO-TP-TP-UC15-3-A-3FF1-6-01</b> (40) · lô B <b>LO-TP-TP-UC15-3-A-3FF1-6-02</b> (60)</td></tr></table><h3>Các bước</h3><ol><li><code>quanlykho01</code> → <b>Xuất thành phẩm giao hàng</b> → mở đơn → <b>Lập phiếu xuất</b>.</li><li>Chọn nhân viên (vd truongthinh); lô A 40, lô B 30 → <b>Lưu</b> → <b>Xác nhận phân bổ</b>.</li><li><b>Tra cứu kho</b>: thực có A 40/B 60; đang giữ 40/30; khả dụng B 30.</li></ol><div class="expect">Giữ 40 ở A và 30 ở B. Thực có vẫn 100, đang giữ 70, khả dụng 30.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC15-T02 Sai thứ tự FEFO</h2>
+<div class="case"><div class="head">UC15-T02 Sai thứ tự FEFO</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Lô A còn đủ lượng và HSD sớm hơn lô B</td></tr><tr><th>Mô tả</th><td>Chọn lô B trước khi A cạn rồi xác nhận</td></tr><tr><th>Dữ liệu test (docx)</th><td>Cần 20, A còn 40</td></tr><tr><th>Kết quả mong muốn</th><td>Bị chặn do không đúng FEFO. Không giữ tồn.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Đơn <b>DH10</b>; A <b>LO-TP-TP-UC15-1-A-C523-2-01</b>, B <b>LO-TP-TP-UC15-1-A-C523-2-02</b>. <b>Làm sau T05</b> (A, B hết giữ)</td></tr><tr><td>2</td><td>Đơn <b>DH16</b>; A <b>LO-TP-TP-UC15-2-A-A213-4-01</b>, B <b>LO-TP-TP-UC15-2-A-A213-4-02</b>. <b>Làm sau T05</b> (A, B hết giữ)</td></tr><tr><td>3</td><td>Đơn <b>DH22</b>; A <b>LO-TP-TP-UC15-3-A-3FF1-6-01</b>, B <b>LO-TP-TP-UC15-3-A-3FF1-6-02</b>. <b>Làm sau T05</b> (A, B hết giữ)</td></tr></table><h3>Các bước</h3><ol><li>Lập phiếu xuất từ đơn, chọn <b>lô B</b> 20 → Xác nhận phân bổ.</li><li>Lỗi <code>FEFO_REQUIRED</code>.</li><li>Tra cứu kho: không có giữ tồn mới.</li></ol><div class="expect">Bị chặn do không đúng FEFO. Không giữ tồn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC15-T03 Lô không đủ điều kiện</h2>
+<div class="case"><div class="head">UC15-T03 Lô không đủ điều kiện</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Có lô hết hạn, lô cách ly, lô đạt</td></tr><tr><th>Mô tả</th><td>Mở lựa chọn lô khi điều phối</td></tr><tr><th>Dữ liệu test (docx)</th><td>Lô hết hạn, lô QUARANTINE, lô DAT</td></tr><tr><th>Kết quả mong muốn</th><td>Chỉ lô đủ điều kiện được xác nhận. Lô hết hạn/cách ly không bị giữ.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Đơn <b>DH11</b>; hết hạn <b>LO-TP-TP-UC15-1-A-C523-2-03</b> · cách ly <b>LO-TP-TP-UC15-1-A-C523-2-04</b> · lô đạt A</td></tr><tr><td>2</td><td>Đơn <b>DH17</b>; hết hạn <b>LO-TP-TP-UC15-2-A-A213-4-03</b> · cách ly <b>LO-TP-TP-UC15-2-A-A213-4-04</b> · lô đạt A</td></tr><tr><td>3</td><td>Đơn <b>DH23</b>; hết hạn <b>LO-TP-TP-UC15-3-A-3FF1-6-03</b> · cách ly <b>LO-TP-TP-UC15-3-A-3FF1-6-04</b> · lô đạt A</td></tr></table><h3>Các bước</h3><ol><li>Lập phiếu chọn lô hết hạn → xác nhận → <code>LOT_EXPIRED</code>.</li><li>Đổi sang lô cách ly → xác nhận → báo không đủ tồn khả dụng.</li><li>Chọn lô đạt → xác nhận được.</li></ol><div class="expect">Chỉ lô đủ điều kiện được xác nhận. Lô hết hạn/cách ly không bị giữ.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC15-T04 Gia hạn giữ tồn</h2>
+<div class="case"><div class="head">UC15-T04 Gia hạn giữ tồn</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Phiếu đã xác nhận có hold còn hạn, quản lý đúng kho</td></tr><tr><th>Mô tả</th><td>Thử gia hạn một lần trong giới hạn rồi thử lần hai</td></tr><tr><th>Dữ liệu test (docx)</th><td>TTL 120 phút, giới hạn tuyệt đối 240 phút từ xác nhận gốc</td></tr><tr><th>Kết quả mong muốn</th><td>Lần hợp lệ được gia hạn. Lần tiếp theo hoặc vượt giới hạn bị chặn.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Phiếu của T01 (đơn DH09) đang DA_XAC_NHAN</td></tr><tr><td>2</td><td>Phiếu của T01 (đơn DH15) đang DA_XAC_NHAN</td></tr><tr><td>3</td><td>Phiếu của T01 (đơn DH21) đang DA_XAC_NHAN</td></tr></table><h3>Các bước</h3><ol><li>Mở phiếu T01 → <b>Gia hạn giữ tồn</b> 60 phút → thành công.</li><li>Gia hạn thêm lần hai → <code>RESERVATION_RENEW_LIMIT</code>.</li></ol><div class="expect">Lần hợp lệ được gia hạn. Lần tiếp theo hoặc vượt giới hạn bị chặn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC15-T05 Mở lại hoặc hủy giữ tồn</h2>
+<div class="case"><div class="head">UC15-T05 Mở lại hoặc hủy giữ tồn</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Phiếu có hold chưa tiêu thụ, phiên bản hiện hành</td></tr><tr><th>Mô tả</th><td>Bấm Giải phóng giữ và mở lại hoặc hủy theo nghiệp vụ</td></tr><tr><th>Dữ liệu test (docx)</th><td>Đang giữ 70 chai (docx: 30 kg)</td></tr><tr><th>Kết quả mong muốn</th><td>Giải phóng lượng chưa tiêu thụ đúng một lần. Tồn thực không đổi.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Phiếu của T01 (sau T04)</td></tr><tr><td>2</td><td>Phiếu của T01 (sau T04)</td></tr><tr><td>3</td><td>Phiếu của T01 (sau T04)</td></tr></table><h3>Các bước</h3><ol><li>Mở phiếu T01 → <b>Giải phóng giữ tồn</b>.</li><li>Phiếu về Nháp, giữ A và B về 0, tồn thực không đổi.</li></ol><div class="expect">Giải phóng lượng chưa tiêu thụ đúng một lần. Tồn thực không đổi.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="loi">Ghi chú</h2><div class="card"><b>UC15-L01</b>: giải phóng lần hai vẫn trả 200 · <b>UC15-L02</b>: lô cách ly báo "0 khả dụng".</div>
+</main></body></html>

@@ -1,15 +1,16 @@
 <?php
 $creating = $selection === 'orders.create';
+$editing = $selection === 'orders.update';
 $reading = $selection === 'orders.read';
 $deleting = $selection === 'orders.deleteDraft';
 $showDetail = $reading || $xemTruoc;
 $heading = match ($selection) {
-    'orders.create' => 'Thêm mới — Đơn hàng', 'orders.read' => 'Chi tiết đơn hàng',
+    'orders.create' => 'Thêm mới — Đơn hàng', 'orders.update' => 'Sửa đơn hàng nháp', 'orders.read' => 'Chi tiết đơn hàng',
     'orders.deleteDraft' => 'Xóa bản nháp',
     'orders.confirm' => $xemTruoc ? 'Xem lại đơn trước khi xác nhận' : 'Xác nhận đơn hàng',
     default => $xemTruoc ? 'Xem lại đơn trước khi đặt hàng' : 'Đặt hàng',
 };
-$focus = $creating ? 'them-don-hang' : ($reading ? 'chi-tiet-' : ($deleting ? 'xoa-' : ($selection === 'orders.confirm' ? 'duyet-' : 'xac-nhan-'))) . ($detail->id ?? '');
+$focus = $creating ? 'them-don-hang' : (($editing ? 'sua-' : ($reading ? 'chi-tiet-' : ($deleting ? 'xoa-' : ($selection === 'orders.confirm' ? 'duyet-' : 'xac-nhan-')))) . ($detail->id ?? ''));
 $return = $ordersUrl($query) . '#' . $focus;
 ?>
 <dialog open class="wms-dialog orders-dialog" aria-labelledby="order-dialog-title" data-return="<?= $return ?>">
@@ -35,7 +36,7 @@ $return = $ordersUrl($query) . '#' . $focus;
             <form method="post" action="<?= $open($selection, $creating ? [] : ['id' => $detail->id]) ?>" class="space-y-5">
                 <input type="hidden" name="_csrf" value="<?= $e($principal->csrfToken) ?>">
                 <input type="hidden" name="_key" value="<?= $e($keyToken) ?>">
-                <?php if ($creating): ?>
+                <?php if ($creating || $editing): ?>
                     <?php require __DIR__ . '/tao_don.php'; ?>
                 <?php else: ?>
                     <input type="hidden" name="body[expectedVersion]" value="<?= $e($values['expectedVersion'] ?? $detail->version) ?>">
@@ -43,9 +44,9 @@ $return = $ordersUrl($query) . '#' . $focus;
                 <?php endif ?>
                 <div class="wms-dialog-footer">
                     <a href="<?= $return ?>" class="wms-button">Hủy</a>
-                    <?php if (!$creating && !$deleting): ?><a href="<?= $open($selection, ['id' => $detail->id]) ?>" class="wms-button">Quay lại xem đơn</a><?php endif ?>
+                    <?php if (!$creating && !$editing && !$deleting): ?><a href="<?= $open($selection, ['id' => $detail->id]) ?>" class="wms-button">Quay lại xem đơn</a><?php endif ?>
                     <?php if ($stale): ?><a href="<?= $open($selection, ['id' => $detail->id]) ?>" class="wms-button wms-button--primary">Tải lại đơn</a>
-                    <?php else: ?><button type="submit" class="wms-button <?= $deleting ? 'orders-danger' : 'wms-button--primary' ?>"><?= $creating ? 'Lưu' : ($deleting ? 'Xóa' : ($selection === 'orders.confirm' ? 'Xác nhận đơn' : 'Đặt hàng')) ?></button><?php endif ?>
+                    <?php else: ?><button type="submit" class="wms-button <?= $deleting ? 'orders-danger' : 'wms-button--primary' ?>"><?= $creating ? 'Lưu' : ($editing ? 'Lưu thay đổi' : ($deleting ? 'Xóa' : ($selection === 'orders.confirm' ? 'Xác nhận đơn' : 'Đặt hàng'))) ?></button><?php endif ?>
                 </div>
             </form>
         <?php endif ?>

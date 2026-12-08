@@ -6,6 +6,7 @@ return [
         ['/', 'Trang chủ', 'Home', []],
         ['/dashboard', 'Tổng quan kho', 'LayoutDashboard', ['reports.read']],
         ['/orders', 'Đơn hàng', 'FileText', ['orders.read', 'orders.confirm']],
+        ['/profile', 'Hồ sơ của tôi', 'User', ['orders.create']],
         ['/production-plans', 'Kế hoạch sản xuất', 'Calendar', ['plans.create', 'plans.read', 'plans.decide']],
         ['/workshop-assignments', 'Phân công xưởng', 'Users', ['plans.read']],
         ['/purchases', 'Đơn mua nguyên liệu', 'FileText', ['purchases.read', 'purchases.decide']],

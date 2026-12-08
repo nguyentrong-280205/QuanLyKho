@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC11 – Đặt đơn hàng</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC11 – Đặt đơn hàng</h1><p>Vai trò: Khách hàng · 5 test case · 3 bộ dữ liệu · mật khẩu mọi tài khoản <code>kho123456789</code></p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC11-T01 Tạo đơn với hồ sơ giao đủ</a></li><li><a href="#t02">UC11-T02 Thông tin riêng của đơn</a></li><li><a href="#t03">UC11-T03 Ngày giao ít hơn 7 ngày</a></li><li><a href="#t04">UC11-T04 Xác nhận đơn và chốt tiền</a></li><li><a href="#t05">UC11-T05 Đóng form bằng bàn phím</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table><tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr><tr><th>Tài khoản</th><td><code>khach01</code> (T01–T03, T05) · <code>giamdoc01</code> (T04)</td></tr><tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc11.py</code> – chỉ T04 cần dữ liệu</td></tr></table></div>
+<h2 id="t01">UC11-T01 Tạo đơn với hồ sơ giao đủ</h2>
+<div class="case"><div class="head">UC11-T01 Tạo đơn với hồ sơ giao đủ</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Khách có orders.create, hồ sơ đủ người nhận, điện thoại, địa chỉ; có SKU bán được</td></tr><tr><th>Mô tả</th><td>Mở Đơn hàng → Thêm mới, kiểm các giá trị tự điền, chọn hàng và lưu</td></tr><tr><th>Dữ liệu test (docx)</th><td>2 thùng × 24 lon, ngày giao D+7</td></tr><tr><th>Kết quả mong muốn</th><td>Tạo đơn Nháp đúng khách và đúng thông tin giao. Lượng cơ sở là 48 lon.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Không cần seed – tự tạo bằng khach01</td></tr><tr><td>2</td><td>Không cần seed – tự tạo bằng khach01</td></tr><tr><td>3</td><td>Không cần seed – tự tạo bằng khach01</td></tr></table><h3>Các bước</h3><ol><li>Đăng nhập <code>khach01</code> → <b>Đơn hàng</b> → <b>Thêm mới</b>.</li><li>Kiểm các ô người nhận, điện thoại, địa chỉ đã tự điền từ hồ sơ.</li><li>Chọn sản phẩm, đơn vị Thùng, số lượng 2; ngày giao = hôm nay + 7.</li><li>Bấm <b>Lưu</b>; mở chi tiết đơn, kiểm trạng thái Nháp và lượng cơ sở 48.</li></ol><div class="expect">Tạo đơn Nháp đúng khách và đúng thông tin giao. Lượng cơ sở là 48 lon.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC11-T02 Thông tin riêng của đơn</h2>
+<div class="case"><div class="head">UC11-T02 Thông tin riêng của đơn</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Hồ sơ có địa chỉ A, đang lập đơn nháp</td></tr><tr><th>Mô tả</th><td>Thay địa chỉ trong form và mở lại chi tiết sau lưu</td></tr><tr><th>Dữ liệu test (docx)</th><td>Địa chỉ giao B</td></tr><tr><th>Kết quả mong muốn</th><td>Đơn lưu địa chỉ B. Hồ sơ khách vẫn là địa chỉ A.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Không cần seed</td></tr><tr><td>2</td><td>Không cần seed</td></tr><tr><td>3</td><td>Không cần seed</td></tr></table><h3>Các bước</h3><ol><li><b>Thêm mới</b> đơn, sửa ô địa chỉ giao thành "Địa chỉ B".</li><li>Lưu và mở lại chi tiết đơn → địa chỉ là B.</li><li>Mở hồ sơ khách → địa chỉ vẫn là A.</li></ol><div class="expect">Đơn lưu địa chỉ B. Hồ sơ khách vẫn là địa chỉ A.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC11-T03 Ngày giao ít hơn 7 ngày</h2>
+<div class="case"><div class="head">UC11-T03 Ngày giao ít hơn 7 ngày</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Ngày nghiệp vụ hiện tại là D (giờ Việt Nam)</td></tr><tr><th>Mô tả</th><td>Chọn hoặc thử gửi ngày giao trước giới hạn</td></tr><tr><th>Dữ liệu test (docx)</th><td>D+6</td></tr><tr><th>Kết quả mong muốn</th><td>Ngày giao không hợp lệ, không tạo đơn với ngày sai. Giao diện cho biết ngày giao sớm nhất.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Không cần seed</td></tr><tr><td>2</td><td>Không cần seed</td></tr><tr><td>3</td><td>Không cần seed</td></tr></table><h3>Các bước</h3><ol><li><b>Thêm mới</b>, chọn ngày giao = hôm nay + 6.</li><li>Bấm <b>Lưu</b> → xuất hiện lỗi ngày giao; kiểm tra ngày sớm nhất được gợi ý (D+7).</li><li>Đóng form, kiểm tra không có đơn mới.</li></ol><div class="expect">Ngày giao không hợp lệ, không tạo đơn với ngày sai. Giao diện cho biết ngày giao sớm nhất.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC11-T04 Xác nhận đơn và chốt tiền</h2>
+<div class="case"><div class="head">UC11-T04 Xác nhận đơn và chốt tiền</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Đơn đã gửi, còn hợp lệ khi xác nhận; SKU có giá hiệu lực</td></tr><tr><th>Mô tả</th><td>Bấm Xác nhận đơn trên dòng đơn hàng</td></tr><tr><th>Dữ liệu test (docx)</th><td>2 thùng, giá tham khảo 25.000 VND/thùng</td></tr><tr><th>Kết quả mong muốn</th><td>Đơn chuyển Xác nhận. Đơn giá và thành tiền chốt theo giá hiệu lực và quy tắc VND từng dòng.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Đơn <b>DH171</b> (2 thùng, đã gửi, chờ xác nhận)</td></tr><tr><td>2</td><td>Đơn <b>DH172</b> (2 thùng, đã gửi, chờ xác nhận)</td></tr><tr><td>3</td><td>Đơn <b>DH173</b> (2 thùng, đã gửi, chờ xác nhận)</td></tr></table><h3>Các bước</h3><ol><li>Đăng nhập <code>giamdoc01</code> → <b>Đơn hàng</b>, tìm đơn trong bảng.</li><li>Bấm <b>Xác nhận đơn</b> trên dòng đơn.</li><li>Mở chi tiết: trạng thái Xác nhận, đơn giá và thành tiền đã chốt.</li></ol><div class="expect">Đơn chuyển Xác nhận. Đơn giá và thành tiền chốt theo giá hiệu lực và quy tắc VND từng dòng.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC11-T05 Đóng form bằng bàn phím</h2>
+<div class="case"><div class="head">UC11-T05 Đóng form bằng bàn phím</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Khách hàng test có quyền thêm đơn</td></tr><tr><th>Mô tả</th><td>Mở Thêm mới rồi bấm Esc, quan sát focus</td></tr><tr><th>Dữ liệu test (docx)</th><td>Chưa gửi form</td></tr><tr><th>Kết quả mong muốn</th><td>Hộp thoại đóng. Focus trở về nút Thêm mới. Không tạo đơn.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Không cần seed</td></tr><tr><td>2</td><td>Không cần seed</td></tr><tr><td>3</td><td>Không cần seed</td></tr></table><h3>Các bước</h3><ol><li><code>khach01</code> → <b>Đơn hàng</b> → <b>Thêm mới</b>.</li><li>Nhấn <b>Esc</b>.</li><li>Quan sát hộp thoại đóng, focus ở nút Thêm mới, danh sách không có đơn mới.</li></ol><div class="expect">Hộp thoại đóng. Focus trở về nút Thêm mới. Không tạo đơn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+</main></body></html>

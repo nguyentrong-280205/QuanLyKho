@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC20 – Quản lý lô thành phẩm</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC20 – Quản lý lô thành phẩm</h1><p>Vai trò: Quản lý kho · 6 test case (T01, T02, T03, T06, T07, T08) · 3 bộ dữ liệu cho mỗi case</p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC20-T01 Tạo lô dùng HSD mặc định</a></li><li><a href="#t02">UC20-T02 Nhập HSD thực tế</a></li><li><a href="#t03">UC20-T03 Ngày không hợp lệ</a></li><li><a href="#t06">UC20-T06 Không sửa hồi tố lô đã giao dịch</a></li><li><a href="#t07">UC20-T07 Tra cứu tồn theo lô và HSD</a></li><li><a href="#t08">UC20-T08 Khóa hoặc xóa lô có lịch sử</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table>
+<tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code> (dùng một kiểu <code>localhost</code> hoặc <code>127.0.0.1</code> từ đầu đến cuối)</td></tr>
+<tr><th>Tài khoản</th><td><code>quanlykho01</code> / <code>kho123456789</code> (Quản lý kho). T07 thêm <code>truongthinh</code> (nhân viên kho, có quyền tra cứu) và <code>qc01</code> (không có quyền).</td></tr>
+<tr><th>Màn hình chính</th><td>Menu <b>Lô hàng</b> → tab <b>Lô thành phẩm</b> (<code>/lots?type=product</code>); <b>Tồn kho và lô hàng</b> (<code>/inventory</code>).</td></tr>
+<tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc20.py</code> (sau <code>nap_du_lieu_demo.py</code>). Mã SKU có hậu tố ngẫu nhiên (bảng dưới dùng <code>F44D</code> làm ví dụ; thay bằng hậu tố script in ra).</td></tr></table></div>
+<h3>3 bộ dữ liệu</h3><div class="card"><table>
+<tr><th>Bộ</th><th>SKU</th><th>Bao bì · dung tích</th><th>HSD mặc định</th><th>Lô A đã có lịch sử (T06, T07, T08)</th></tr>
+<tr><td>1</td><td><code>TP-UC20-1-F44D</code> "Nước ngọt lon 330 ml (UC20 bộ 1)"</td><td>Lon · 330 ml</td><td>180 ngày</td><td><code>LO-TP-TP-UC20-1-F44D-15-01</code>: VT-A 50, VT-B 30 lon</td></tr>
+<tr><td>2</td><td><code>TP-UC20-2-F44D</code> "Nước suối chai 500 ml (UC20 bộ 2)"</td><td>Chai PET · 500 ml</td><td>365 ngày</td><td><code>LO-TP-TP-UC20-2-F44D-16-01</code>: VT-A 50, VT-B 30 chai</td></tr>
+<tr><td>3</td><td><code>TP-UC20-3-F44D</code> "Nước ép chai thủy tinh 330 ml (UC20 bộ 3)"</td><td>Chai thủy tinh · 330 ml</td><td>730 ngày</td><td><code>LO-TP-TP-UC20-3-F44D-17-01</code>: VT-A 50, VT-B 30 chai</td></tr></table>
+<p>Vị trí VT-A, VT-B ở <b>Kho thành phẩm mẫu</b> tên "U20 bộ n VT-A/VT-B". Mỗi SKU có quy cách Chai/Lon 1, Lốc 6, Thùng 24, Pallet 1.440 (60 thùng), hiệu lực từ 30 ngày trước.</p></div>
+<div class="note"><b>Quy tắc dễ gây lỗi:</b><ul>
+<li>Ngày sản xuất (NSX) không được ở <b>tương lai</b>, và phải <b>sau ngày "Hiệu lực từ"</b> của quy cách (quy cách seed có hiệu lực từ 30 ngày trước, nên NSX trước mốc đó bị báo "Quy cách chưa hiệu lực ở ngày sản xuất").</li>
+<li>Mã lô do hệ thống tự sinh dạng <code>LO-TP-&lt;SKU&gt;-&lt;số&gt;-NN</code>; form không có ô nhập mã. Hôm nay ví dụ là <b>06/12/2026</b>, đổi theo ngày bạn test.</li>
+<li>Ô ngày hiển thị <b>dd/mm/yyyy</b>; bấm biểu tượng lịch để chọn cho chắc.</li></ul></div>
+<h2 id="t01">UC20-T01 Tạo lô dùng HSD mặc định</h2>
+<div class="case"><div class="head">UC20-T01 Tạo lô dùng HSD mặc định</div><div class="body">
+<ol><li>Đăng nhập <code>quanlykho01</code> / <code>kho123456789</code>.</li><li>Menu <b>Lô hàng</b> → tab <b>Lô thành phẩm</b> → nút <b>Thêm mới</b>.</li>
+<li><b>Mặt hàng</b>: chọn SKU của bộ. <b>Ngày sản xuất</b>: chọn hôm nay (D). <b>Hạn sử dụng thực tế</b>: <b>để trống</b>. <b>Phiên bản quy cách</b>: chọn phiên bản Thùng (v1).</li>
+<li>Bấm <b>Lưu</b>, rồi mở <b>Chi tiết</b> lô vừa tạo.</li></ol>
+<table><tr><th>Bộ</th><th>SKU</th><th>NSX</th><th>HSD phải hiện (NSX + HSD mặc định)</th></tr>
+<tr><td>1</td><td>TP-UC20-1-…</td><td>06/12/2026</td><td><b>04/06/2027</b> (+180 ngày)</td></tr>
+<tr><td>2</td><td>TP-UC20-2-…</td><td>06/12/2026</td><td><b>06/12/2027</b> (+365 ngày)</td></tr>
+<tr><td>3</td><td>TP-UC20-3-…</td><td>06/12/2026</td><td><b>05/12/2028</b> (+730 ngày)</td></tr></table>
+<ul><li>Kiểm tra thêm: mã lô mới tăng dần (…-02), phiên bản quy cách đúng như đã chọn, SKU đúng.</li>
+<li>NSX = 400 ngày trước → lỗi "Quy cách chưa hiệu lực ở ngày sản xuất" (không tạo lô).</li></ul>
+<div class="expect">Lô lưu đúng SKU, giữ phiên bản quy cách, HSD = NSX + HSD mặc định của chính SKU đó (180/365/730).</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC20-T02 Nhập HSD thực tế</h2>
+<div class="case"><div class="head">UC20-T02 Nhập HSD thực tế</div><div class="body">
+<ol><li>Đăng nhập <code>quanlykho01</code> / <code>kho123456789</code>.</li><li>Menu <b>Lô hàng</b> → tab <b>Lô thành phẩm</b> → nút <b>Thêm mới</b>.</li>
+<li>Chọn SKU, NSX = hôm nay, <b>Hạn sử dụng thực tế</b> = hôm nay + 300 ngày (<b>02/10/2027</b>), chọn quy cách → <b>Lưu</b> → mở <b>Chi tiết</b>.</li></ol>
+<table><tr><th>Bộ</th><th>SKU (HSD mặc định)</th><th>HSD nhập</th><th>Kết quả</th></tr>
+<tr><td>1</td><td>180 ngày</td><td>02/10/2027 (D+300, <b>dài hơn</b> mặc định)</td><td>Lưu đúng 02/10/2027</td></tr>
+<tr><td>2</td><td>365 ngày</td><td>02/10/2027 (ngắn hơn mặc định)</td><td>Lưu đúng 02/10/2027</td></tr>
+<tr><td>3</td><td>730 ngày</td><td>02/10/2027</td><td>Lưu đúng 02/10/2027</td></tr></table>
+<h3>Xung đột giữa ô NSX và HSD (thử thêm trên bộ 1)</h3>
+<ul><li>HSD = NSX (cùng 06/12/2026) → được chấp nhận (lô hết hạn trong ngày).</li><li>HSD = NSX + 1 ngày → được.</li>
+<li>HSD năm 2100 hoặc 31/12/9999 → hiện vẫn được lưu (xem lỗi UC20-L02).</li>
+<li>Xóa trắng ô HSD → quay về mặc định (T01).</li></ul>
+<div class="expect">Lô lưu đúng HSD từ tem, không bị thay bằng NSX + mặc định.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC20-T03 Ngày không hợp lệ</h2>
+<div class="case"><div class="head">UC20-T03 Ngày không hợp lệ</div><div class="body">
+<ol><li>Đăng nhập <code>quanlykho01</code> / <code>kho123456789</code>.</li><li>Menu <b>Lô hàng</b> → tab <b>Lô thành phẩm</b> → nút <b>Thêm mới</b>.</li>
+<li>Chọn SKU, NSX = hôm nay, <b>HSD = hôm qua</b> (05/12/2026), chọn quy cách → <b>Lưu</b>.</li>
+<li>Làm lại với <b>NSX = ngày mai</b> (07/12/2026), để trống HSD → <b>Lưu</b>.</li></ol>
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr>
+<tr><td>1</td><td>NSX 06/12/2026, HSD 05/12/2026</td><td>Báo "HSD phải từ ngày sản xuất trở đi"; không tạo lô</td></tr>
+<tr><td>2</td><td>NSX 07/12/2026 (ngày mai)</td><td>Báo "Ngày sản xuất không được ở tương lai"</td></tr>
+<tr><td>3</td><td>Bỏ trống Ngày sản xuất, hoặc bỏ trống Phiên bản quy cách</td><td>Báo thiếu trường bắt buộc, không tạo lô</td></tr></table>
+<ul><li>Sau mỗi lần lỗi, quay lại danh sách: <b>không</b> có lô mới (tổng số lô không đổi).</li>
+<li>Chọn quy cách của SKU khác (qua API) → không tìm thấy; SKU không tồn tại → không tìm thấy.</li></ul>
+<div class="expect">Bị chặn, nêu đúng trường lỗi, không tạo lô.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t06">UC20-T06 Không sửa hồi tố lô đã giao dịch</h2>
+<div class="case"><div class="head">UC20-T06 Không sửa hồi tố lô đã giao dịch</div><div class="body">
+
+<ol><li>Đăng nhập <code>quanlykho01</code>. Menu <b>Lô hàng</b> → <b>Lô thành phẩm</b>, tìm lô A của bộ (ô tìm: <code>TP-UC20-1</code>). Ghi lại NSX/HSD (bộ 1: NSX 26/11/2026, HSD 25/05/2027).</li>
+<li>Bấm <b>Sửa</b> ở dòng lô A: form báo lô đã phát sinh tồn/chứng từ.</li>
+<li>Đổi HSD sang <b>01/01/2030</b> → <b>Lưu</b>. Thử đổi NSX sang 5 ngày trước → Lưu. Thử đổi Phiên bản quy cách → Lưu.</li>
+<li>Mở lại <b>Chi tiết</b> lô và <b>Tồn kho và lô hàng</b> (tìm mã lô) để kiểm tra không đổi.</li></ol>
+<table><tr><th>Bộ</th><th>Lô A</th><th>Thao tác</th><th>Kết quả đúng</th></tr>
+<tr><td>1</td><td>…-15-01</td><td>HSD → 01/01/2030</td><td>Từ chối "Không sửa định danh/quy đổi đã phát sinh lịch sử" (HISTORY_IMMUTABLE)</td></tr>
+<tr><td>2</td><td>…-16-01</td><td>NSX → 5 ngày trước</td><td>Như trên</td></tr>
+<tr><td>3</td><td>…-17-01</td><td>Đổi quy cách sang phiên bản khác</td><td>Từ chối / không tìm thấy quy cách; lô không đổi</td></tr></table>
+<ul><li>Bấm <b>Lưu</b> mà không đổi gì → thành công, dữ liệu giữ nguyên.</li>
+<li>So sánh: lô <b>mới tạo ở T01, chưa có tồn</b> thì <b>sửa được</b> HSD (ví dụ đổi HSD sang 01/01/2031 → lưu thành công).</li>
+<li>Tồn 50 + 30 và số dòng Sổ biến động của lô A không đổi.</li></ul>
+<div class="expect">Mọi sửa dữ liệu nguồn của lô đã giao dịch bị chặn; sổ cũ không đổi.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t07">UC20-T07 Tra cứu tồn theo lô và HSD</h2>
+<div class="case"><div class="head">UC20-T07 Tra cứu tồn theo lô và HSD</div><div class="body">
+
+<ol><li>Đăng nhập <code>quanlykho01</code>. <b>Lô hàng</b> → <b>Lô thành phẩm</b> → <b>Chi tiết</b> lô A của bộ; ghi lại mã lô, SKU, HSD.</li>
+<li>Menu <b>Tồn kho và lô hàng</b>. Ô tìm kiếm trên thanh đầu trang (phạm vi "Tồn kho và lô hàng"): nhập mã lô → <b>Tìm</b>.</li>
+<li>Đối chiếu từng dòng: Kho, Vị trí, Mã lô, Chất lượng, Tồn thực tế, Đang giữ, Khả dụng, HSD.</li>
+<li>Đăng xuất, đăng nhập <code>truongthinh</code> → làm lại bước 2 (phải thấy cùng 2 dòng). Đăng nhập <code>qc01</code> → vào Tồn kho (bị từ chối).</li></ol>
+<table><tr><th>Bộ</th><th>Lô A</th><th>Dòng 1</th><th>Dòng 2</th><th>HSD ở cả 2 màn hình</th></tr>
+<tr><td>1</td><td>…-15-01</td><td>U20 bộ 1 VT-A · 50 · Đạt · khả dụng 50</td><td>U20 bộ 1 VT-B · 30 · khả dụng 30</td><td>25/05/2027</td></tr>
+<tr><td>2</td><td>…-16-01</td><td>U20 bộ 2 VT-A · 50</td><td>U20 bộ 2 VT-B · 30</td><td>26/11/2027</td></tr>
+<tr><td>3</td><td>…-17-01</td><td>U20 bộ 3 VT-A · 50</td><td>U20 bộ 3 VT-B · 30</td><td>25/11/2028</td></tr></table>
+<ul><li>Tổng 80 = 50 + 30; lọc theo <b>Chất lượng = Đạt</b> vẫn ra 2 dòng; theo Kho "Kho nguyên liệu mẫu" ra 0 dòng.</li>
+<li>Định danh nhất quán: mã lô, tên SKU và HSD giống nhau ở màn Lô và màn Tồn kho.</li></ul>
+<div class="expect">Đúng vị trí và lượng; HSD nhất quán; nhân viên kho xem được, qc01 bị từ chối.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t08">UC20-T08 Khóa hoặc xóa lô có lịch sử</h2>
+<div class="case"><div class="head">UC20-T08 Khóa hoặc xóa lô có lịch sử</div><div class="body">
+
+<ol><li>Đăng nhập <code>quanlykho01</code>, <b>Lô hàng</b> → <b>Lô thành phẩm</b>, tìm lô A của bộ.</li>
+<li>Quan sát nút ở dòng: <b>Chi tiết, Sửa, Khóa</b> – <b>không có nút Xóa</b>.</li>
+<li>Bấm <b>Khóa</b> → xác nhận. Lô chuyển <b>Đã khóa</b>.</li>
+<li>Mở <b>Tồn kho và lô hàng</b>, tìm mã lô: tồn thực vẫn 50 và 30 nhưng <b>Khả dụng = 0</b>, lý do "Kho, vị trí hoặc lô ngừng hoạt động".</li>
+<li>Quay lại, bấm <b>Mở khóa</b> → khả dụng trở về 50 và 30.</li></ol>
+<table><tr><th>Bộ</th><th>Lô A</th><th>Sau khi khóa</th></tr>
+<tr><td>1</td><td>…-15-01</td><td>Thực có 50/30, khả dụng 0/0</td></tr><tr><td>2</td><td>…-16-01</td><td>như trên</td></tr><tr><td>3</td><td>…-17-01</td><td>như trên</td></tr></table>
+<ul><li>Bấm khóa lô đã khóa (hai tab) → báo trạng thái không cho phép.</li><li>Lô khóa không xuất hiện khi chọn lô ở các phiếu xuất/điều phối mới.</li><li>Gọi xóa trực tiếp lô (API <code>DELETE</code>) → 405, không có thao tác xóa.</li></ul>
+<div class="expect">Khóa giữ nguyên lịch sử; không có xóa cứng.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="loi">Lỗi đã ghi nhận khi test UC20</h2><div class="card"><ul>
+<li><b>UC20-L01</b> (cần xác nhận): API <code>POST /product-lots</code> nhận mã lô do người gọi tự gửi (ví dụ <code>LOT-TP-T01</code> được lưu nguyên), trong khi giao diện coi mã là tự sinh.</li>
+<li><b>UC20-L02</b> (nhỏ): HSD không có giới hạn trên (chấp nhận 2100-01-01, 9999-12-31) và không cảnh báo khi dài hơn HSD mặc định của SKU.</li></ul>Chi tiết trong <a href="NHAT_KY_LOI.md">NHAT_KY_LOI.md</a>.</div>
+</main></body></html>

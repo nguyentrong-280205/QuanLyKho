@@ -12,7 +12,7 @@ $icon = static function (string $key): string {
         'plus' => 'M12 5v14M5 12h14',
         'eye' => 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
         'trash' => 'M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
-        'check' => 'm5 12 4 4L19 6', 'left' => 'm15 18-6-6 6-6', 'right' => 'm9 18 6-6-6-6', 'close' => 'm6 6 12 12M18 6 6 18',
+        'edit' => 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z', 'check' => 'm5 12 4 4L19 6', 'left' => 'm15 18-6-6 6-6', 'right' => 'm9 18 6-6-6-6', 'close' => 'm6 6 12 12M18 6 6 18',
     ];
     return '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' . $paths[$key] . '"/></svg>';
 };
@@ -68,6 +68,8 @@ ob_start();
                         <td role="cell" class="responsive-actions">
                             <div class="flex flex-wrap items-center gap-2 sm:min-w-max">
                                 <a class="wms-button orders-action orders-secondary" id="chi-tiet-<?= $e($row->id) ?>" href="<?= $open('orders.read', ['id' => $row->id]) ?>"><?= $icon('eye') ?>Chi tiết</a>
+                                <?php if ($draft && $canCreate): ?><a class="wms-button orders-action orders-secondary" id="sua-<?= $e($row->id) ?>" href="<?= $open('orders.update', ['id' => $row->id]) ?>"><?= $icon('edit') ?>Sửa</a>
+                                <?php else: ?><button type="button" class="wms-button orders-action orders-secondary" disabled title="Chỉ được sửa bản nháp và phải có quyền tạo đơn."><?= $icon('edit') ?>Sửa</button><?php endif ?>
                                 <?php if ($draft && $canCreate): ?><a class="wms-button orders-action orders-danger" id="xoa-<?= $e($row->id) ?>" href="<?= $open('orders.deleteDraft', ['id' => $row->id]) ?>"><?= $icon('trash') ?>Xóa</a>
                                 <?php else: ?><button type="button" class="wms-button orders-action orders-danger" disabled title="Chỉ được xóa bản nháp và phải có quyền tạo đơn."><?= $icon('trash') ?>Xóa</button><?php endif ?>
                                 <?php if ($draft && $canSubmit): ?><a class="wms-button wms-button--primary orders-action" id="xac-nhan-<?= $e($row->id) ?>" href="<?= $open('orders.submit', ['id' => $row->id]) ?>"><?= $icon('check') ?>Đặt hàng</a><?php endif ?>

@@ -41,7 +41,7 @@ foreach (array_slice((array) ($warehouseNotices ?? []), 0, 8) as $notice) {
     <link rel="stylesheet" href="<?= $url('assets/index-TbTsWwJm.css') ?>">
     <link rel="stylesheet" href="<?= $asset('assets/css/giao_dien.css') ?>">
     <link rel="stylesheet" href="<?= $asset('assets/css/don_hang.css') ?>">
-    <?php if ($ordersLayout): ?><script defer src="<?= $url('assets/js/don_hang.js') ?>"></script><?php endif ?>
+    <?php if ($ordersLayout): ?><script defer src="<?= $asset('assets/js/don_hang.js') ?>"></script><?php endif ?>
     <script defer src="<?= $asset('assets/js/thanh_ben.js') ?>"></script>
     <?php if ($planningLayout): ?>
         <script defer src="<?= $asset('assets/js/lap_ke_hoach.js') ?>"></script>

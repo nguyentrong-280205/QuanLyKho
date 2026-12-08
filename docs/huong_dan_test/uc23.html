@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC23 – Xuất kho nguyên liệu</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC23 – Xuất kho nguyên liệu</h1><p>Vai trò: Quản lý kho lập, Nhân viên kho được giao tiếp nhận · 8 test case · 3 bộ dữ liệu</p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC23-T01 Tiếp nhận phiếu đã gửi</a></li><li><a href="#t02">UC23-T02 Chọn lô theo FEFO và tách lượng</a></li><li><a href="#t03">UC23-T03 Loại lô không đủ điều kiện</a></li><li><a href="#t04">UC23-T04 Thiếu tồn hoặc vượt hạn mức</a></li><li><a href="#t05">UC23-T05 Nhận ngoài phân công hoặc sai người</a></li><li><a href="#t06">UC23-T06 Lượng giữ hết hạn hoặc vị trí bị khóa</a></li><li><a href="#t07">UC23-T07 Ghi sổ trùng hoặc stale</a></li><li><a href="#t08">UC23-T08 Xuất từng phần</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table>
+<tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr>
+<tr><th>Tài khoản</th><td><code>quanlykho01</code> (lập và gửi phiếu) · nhân viên kho <code>truongthinh</code>, <code>nguyentrong</code>, <code>giathinh</code> (tiếp nhận) · <code>xuong01</code> (xem yêu cầu) — mật khẩu <code>kho123456789</code></td></tr>
+<tr><th>Màn hình</th><td><b>Xuất kho → Nguyên liệu</b> (<code>/materials/issues</code>): <b>Thêm mới</b> (quản lý kho lập), mở phiếu để <b>Tiếp nhận phiếu</b> (nhân viên). Tồn: <b>Tồn kho và lô hàng</b>.</td></tr>
+<tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc23.py</code>. Mỗi kịch bản × mỗi bộ có <b>một yêu cầu cấp nguyên liệu đã gửi</b> riêng (xưởng đã gửi, quản lý kho chưa lập phiếu). Dữ liệu bị tiêu thụ khi test; chạy lại để có bộ mới (mã YCX đổi).</td></tr></table></div>
+<h3>Yêu cầu cấp sinh sẵn (lần sinh hiện tại)</h3><div class="card"><table><tr><th>Kịch bản</th><th>Bộ 1</th><th>Bộ 2</th><th>Bộ 3</th><th>Tồn / định mức</th></tr><tr><td>T01</td><td>YCX81</td><td>YCX90</td><td>YCX99</td><td>lô 100 kg; yêu cầu 40 kg</td></tr><tr><td>T02</td><td>YCX82</td><td>YCX91</td><td>YCX100</td><td>lô A (HSD +30 ngày) 10 kg, lô B (+60 ngày) 35 kg; yêu cầu 25 kg</td></tr><tr><td>T03</td><td>YCX83</td><td>YCX92</td><td>YCX101</td><td>lô hết hạn 20 kg, lô cách ly 20 kg, lô đạt (+30 ngày) 50 kg; yêu cầu 25 kg</td></tr><tr><td>T04</td><td>YCX84</td><td>YCX93</td><td>YCX102</td><td>lô đạt chỉ 30 kg; yêu cầu 50 kg (đã có PO thiếu 20 kg)</td></tr><tr><td>T05</td><td>YCX85</td><td>YCX94</td><td>YCX103</td><td>lô 100 kg; yêu cầu 10 kg</td></tr><tr><td>T06</td><td>YCX86</td><td>YCX95</td><td>YCX104</td><td>lô 100 kg; yêu cầu 10 kg (lượt A – giữ chỗ hết hạn)</td></tr><tr><td>T06B</td><td>YCX87</td><td>YCX96</td><td>YCX105</td><td>lô 100 kg; yêu cầu 10 kg (lượt B – vị trí khóa kiểm kê)</td></tr><tr><td>T07</td><td>YCX88</td><td>YCX97</td><td>YCX106</td><td>lô 100 kg; yêu cầu 10 kg</td></tr><tr><td>T08</td><td>YCX89</td><td>YCX98</td><td>YCX107</td><td>lô 100 kg; yêu cầu 50 kg</td></tr></table>
+<p>Nguyên liệu "Muối U23 Txx bộ n", vị trí "U23 bộ n" (Kho nguyên liệu mẫu). Mã lô dạng <code>LO-MUOI-U23-Txx-BO-n-…</code>; tìm trong <b>Tồn kho và lô hàng</b> bằng <code>LO-MUOI-U23-T01-BO-1</code>.</p></div>
+<div class="note"><b>Cách làm chung:</b><ol>
+<li><code>quanlykho01</code> → <b>Xuất kho → Nguyên liệu → Thêm mới</b>. <b>Phiếu xưởng đã gửi</b>: chọn YCX; <b>Kho xuất nguyên liệu</b>: Kho nguyên liệu mẫu; bấm <b>Tải gợi ý lô và vị trí</b> (FEFO); tick <b>Nhân viên thực hiện</b>; bấm <b>Lập và gửi phiếu</b>. Phiếu → <b>Đã xác nhận</b>, hệ thống <b>giữ tồn</b> (Đang giữ tăng), tồn thực chưa giảm. Giữ chỗ có hạn 120 phút.</li>
+<li>Nhân viên được giao đăng nhập → mở phiếu → <b>Tiếp nhận phiếu</b> → phiếu <b>Hoàn thành</b>, tồn thực giảm, đang giữ giảm.</li></ol></div>
+<h2 id="t01">UC23-T01 Tiếp nhận phiếu đã gửi</h2>
+<div class="case"><div class="head">UC23-T01 Tiếp nhận phiếu đã gửi</div><div class="body">
+
+<p>Lập phiếu 40 kg, giao cho nhân viên của bộ, để tiếp nhận.</p>
+<table><tr><th>Bộ</th><th>YCX</th><th>Nhân viên tiếp nhận</th><th>Thực có / Đang giữ</th></tr><tr><td>1</td><td>YCX81</td><td>truongthinh (Trường Thịnh)</td><td>100 / 0 → (lập) 100 / 40 → (tiếp nhận) 60 / 0</td></tr><tr><td>2</td><td>YCX90</td><td>nguyentrong (Nguyễn Trọng)</td><td>như trên</td></tr><tr><td>3</td><td>YCX99</td><td>giathinh (Gia Thịnh)</td><td>như trên</td></tr></table>
+<ul><li>Thông báo "Đã tiếp nhận phiếu và trừ tồn kho nguyên liệu."; phiếu <b>Hoàn thành</b>; YCX của xưởng <b>Hoàn thành</b>.</li><li>Sổ biến động có đúng 1 dòng −40 cho phiếu; tiếp nhận lại không tạo thêm dòng.</li></ul>
+<div class="expect">Tồn thực còn 60, giữ giảm 40; sổ và nhật ký tiếp nhận chỉ ghi một lần.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC23-T02 Chọn lô theo FEFO và tách lượng</h2>
+<div class="case"><div class="head">UC23-T02 Chọn lô theo FEFO và tách lượng</div><div class="body">
+
+<table><tr><th>Bộ</th><th>YCX</th><th>Lô</th><th>Gợi ý sau khi bấm Tải gợi ý</th></tr><tr><td>1</td><td>YCX82</td><td>Lô A 10 kg (HSD +30) · Lô B 35 kg (+60)</td><td>A 10 kg + B 15 kg</td></tr><tr><td>2</td><td>YCX91</td><td>như trên</td><td>như trên</td></tr><tr><td>3</td><td>YCX100</td><td>như trên</td><td>như trên</td></tr></table>
+<ul><li>Sau tiếp nhận: lô A còn 0, lô B còn 20 kg; không lô nào khác thay đổi.</li><li>Sửa tay dòng (ví dụ ép lô B 25 kg) vẫn ghi theo dòng đã xác nhận; tiếp nhận chỉ tiêu thụ đúng các lượng phân bổ.</li></ul>
+<div class="expect">Tách 10 + 15; lô có hạn sớm dùng trước.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC23-T03 Loại lô không đủ điều kiện</h2>
+<div class="case"><div class="head">UC23-T03 Loại lô không đủ điều kiện</div><div class="body">
+
+<table><tr><th>Bộ</th><th>YCX</th><th>Các lô</th></tr><tr><td>1</td><td>YCX83</td><td>hết hạn (HSD hôm qua) 20 kg · cách ly 20 kg · đạt 50 kg</td></tr><tr><td>2</td><td>YCX92</td><td>như trên</td></tr><tr><td>3</td><td>YCX101</td><td>như trên</td></tr></table>
+<ol><li>Bấm <b>Tải gợi ý</b>: chỉ <b>lô đạt 25 kg</b>.</li><li>Mở ô chọn lô: lô hết hạn hiện lý do "Lô hết hạn", lô cách ly "Hàng đang cách ly" (không chọn như hàng đủ điều kiện).</li><li>Ép chọn lô hết hạn qua API → "Lô đã hết hạn theo ngày Việt Nam" (LOT_EXPIRED); ép lô cách ly → không tìm thấy/không hợp lệ.</li></ol>
+<div class="expect">Gợi ý chỉ dùng lô đạt; lô hết hạn/cách ly không ghi sổ được.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC23-T04 Thiếu tồn hoặc vượt hạn mức</h2>
+<div class="case"><div class="head">UC23-T04 Thiếu tồn hoặc vượt hạn mức</div><div class="body">
+
+<p>Yêu cầu 50 kg nhưng lô đạt chỉ có <b>30 kg</b>. Sửa dòng phân bổ của phiếu rồi <b>Lập và gửi phiếu</b>.</p>
+<table><tr><th>Bộ</th><th>YCX</th><th>Lượt thử</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>YCX84</td><td>40 kg</td><td>"Không đủ tồn khả dụng đạt QC, còn hạn và ngoài phạm vi kiểm kê"</td></tr><tr><td>2</td><td>YCX93</td><td>51 kg</td><td>"Lượng xuất/giữ vượt lượng nguồn còn lại"</td></tr><tr><td>3</td><td>YCX102</td><td>40 kg rồi 51 kg</td><td>lần lượt như hai dòng trên</td></tr></table>
+<ul><li>Không có phiếu mới; Đang giữ vẫn 0. Đúng 30 kg thì lập được.</li></ul>
+<div class="expect">Cả hai lượt bị chặn đúng lý do; không có lượng giữ dở dang.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC23-T05 Nhận ngoài phân công hoặc sai người</h2>
+<div class="case"><div class="head">UC23-T05 Nhận ngoài phân công hoặc sai người</div><div class="body">
+
+<ol><li><code>quanlykho01</code> lập phiếu và <b>chỉ tick một nhân viên A</b>. Ghi mã phiếu và đường dẫn chi tiết.</li><li>Đăng nhập nhân viên B (cùng kho, không được giao): xem danh sách và dán đường dẫn chi tiết → <b>không thấy / bị từ chối</b>; ghi sổ → "MATERIAL_STAFF_ASSIGNMENT_REQUIRED".</li><li>Đăng nhập lại <code>quanlykho01</code> (người lập) và <code>xuong01</code>: không có nút/không ghi sổ được (403).</li></ol>
+<table><tr><th>Bộ</th><th>YCX</th><th>Người được giao (A)</th><th>Người không được giao (B)</th></tr><tr><td>1</td><td>YCX85</td><td>truongthinh</td><td>nguyentrong, giathinh</td></tr><tr><td>2</td><td>YCX94</td><td>nguyentrong</td><td>truongthinh, giathinh</td></tr><tr><td>3</td><td>YCX103</td><td>giathinh</td><td>truongthinh, nguyentrong</td></tr></table>
+<ul><li>Đang giữ vẫn 10 kg, tồn thực vẫn 100 sau các lần thử; người đúng tiếp nhận được.</li></ul>
+<div class="expect">B không thấy phiếu; người lập không tự tiếp nhận; tồn không đổi.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t06">UC23-T06 Lượng giữ hết hạn hoặc vị trí bị khóa</h2>
+<div class="case"><div class="head">UC23-T06 Lượng giữ hết hạn hoặc vị trí bị khóa</div><div class="body">
+
+<p><b>Lượt A – giữ chỗ hết hạn</b> (dùng YCX kịch bản T06):</p>
+<ol><li>Lập phiếu 10 kg, ghi mã phiếu (vd PXnn).</li><li>Cho hạn giữ về quá khứ (nhờ người có quyền DB): <code>UPDATE PhieuXuatKho SET expires_at = UTC_TIMESTAMP(3) - INTERVAL 1 MINUTE WHERE code='PXnn';</code></li><li>Nhân viên mở phiếu và tiếp nhận.</li></ol>
+<table><tr><th>Bộ</th><th>YCX</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>YCX86</td><td>Báo dữ liệu đã thay đổi; phiếu chuyển <b>Hết hạn</b>; tồn không trừ; Đang giữ về 0</td></tr><tr><td>2</td><td>YCX95</td><td>như trên</td></tr><tr><td>3</td><td>YCX104</td><td>như trên</td></tr></table>
+<p><b>Lượt B – vị trí khóa kiểm kê</b> (YCX kịch bản T06B):</p>
+<ol><li>Lập phiếu 10 kg và giao nhân viên.</li><li><code>quanlykho01</code> lập biên bản kiểm kê (xem UC07) cho vị trí <b>U23 bộ n</b> và <b>Chốt snapshot và khóa phạm vi</b>.</li><li>Nhân viên tiếp nhận → "Vị trí đang thuộc phiên kiểm kê…" (STOCKTAKE_LOCKED); tồn không trừ.</li><li>Hủy biên bản kiểm kê → tiếp nhận lại thì thành công.</li></ol>
+<table><tr><th>Bộ</th><th>YCX</th><th>Vị trí khóa</th></tr><tr><td>1</td><td>YCX87</td><td>U23 bộ 1</td></tr><tr><td>2</td><td>YCX96</td><td>U23 bộ 2</td></tr><tr><td>3</td><td>YCX105</td><td>U23 bộ 3</td></tr></table>
+<div class="note">Phiếu hết hạn không còn được tính là chờ tiếp nhận hợp lệ (xem lỗi UC23-L01 về thông báo).</div>
+<div class="expect">Báo đúng lý do; không trừ tồn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t07">UC23-T07 Ghi sổ trùng hoặc stale</h2>
+<div class="case"><div class="head">UC23-T07 Ghi sổ trùng hoặc stale</div><div class="body">
+
+<ol><li>Lập phiếu 10 kg, giao nhân viên của bộ. Nhân viên đó đăng nhập ở <b>hai tab</b>, cùng mở phiếu.</li><li>Tab 1: <b>Tiếp nhận phiếu</b> → thành công. Tab 2 (chưa tải lại): bấm <b>Tiếp nhận phiếu</b>.</li></ol>
+<table><tr><th>Bộ</th><th>YCX</th><th>Nhân viên</th></tr><tr><td>1</td><td>YCX88</td><td>truongthinh</td></tr><tr><td>2</td><td>YCX97</td><td>nguyentrong</td></tr><tr><td>3</td><td>YCX106</td><td>giathinh</td></tr></table>
+<ul><li>Tab 2: "Dữ liệu đã thay đổi. Hãy tải lại" (STALE_VERSION); tải lại rồi bấm: "Trạng thái chứng từ không cho phép thao tác này".</li><li>Tồn: 100 → 90 (một lần); sổ 1 dòng.</li></ul>
+<div class="expect">Một lần ghi sổ; không giảm tồn thêm.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t08">UC23-T08 Xuất từng phần</h2>
+<div class="case"><div class="head">UC23-T08 Xuất từng phần</div><div class="body">
+
+<p>Yêu cầu 50 kg. <b>Lập hai phiếu trước</b> (20 kg rồi 30 kg), sau đó tiếp nhận độc lập.</p>
+<ol><li>Phiếu 1: sửa dòng thành 20 kg, tick nhân viên, <b>Lập và gửi</b>.</li><li>Lập phiếu 2 từ cùng YCX (không chọn lại nhân viên): gợi ý còn <b>30 kg</b>. Thử 31 kg → "Lượng xuất/giữ vượt lượng nguồn còn lại". Dùng 30 kg → lập được.</li><li>Nhân viên tiếp nhận phiếu 1: YCX còn <b>Đang cấp</b>, tồn 100 → 80 (giữ 30). Tiếp nhận phiếu 2: YCX <b>Hoàn thành</b>, tồn còn 50.</li></ol>
+<table><tr><th>Bộ</th><th>YCX</th><th>Nhân viên</th></tr><tr><td>1</td><td>YCX89</td><td>truongthinh</td></tr><tr><td>2</td><td>YCX98</td><td>nguyentrong</td></tr><tr><td>3</td><td>YCX107</td><td>giathinh</td></tr></table>
+<ul><li>Phải lập cả hai phiếu <b>trước khi</b> tiếp nhận phiếu 1; sau khi phiếu 1 hoàn thành, hệ thống không cho lập phiếu mới từ yêu cầu đang cấp (xem lỗi UC23-L02).</li></ul>
+<div class="expect">Chỉ hoàn tất khi đủ 50 kg đã ghi sổ.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="loi">Lỗi đã ghi nhận khi test UC23</h2><div class="card"><ul>
+<li><b>UC23-L01</b> (nhỏ): tiếp nhận phiếu có giữ chỗ hết hạn trả "Dữ liệu đã thay đổi. Hãy tải lại" (STALE_VERSION) thay vì "Giữ chỗ đã hết hạn".</li>
+<li><b>UC23-L02</b> (cần xác nhận): sau khi phiếu đầu của yêu cầu xuất từng phần đã hoàn thành, yêu cầu ở trạng thái Đang cấp và không lập thêm phiếu được (INVALID_STATE) dù còn thiếu 30 kg; phải lập đủ các phiếu trước.</li>
+<li><b>UC23-L03</b> (ghi chú): lý do "giữ chỗ hết hạn" chỉ được giải phóng khi hệ thống quét; ngay sau khi sửa hạn, lượng giữ có thể còn hiển thị vài giây.</li></ul></div>
+</main></body></html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC24 – Yêu cầu nhập thành phẩm</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC24 – Yêu cầu nhập thành phẩm</h1><p>Vai trò: Xưởng sản xuất lập, QC tiếp nhận · 8 test case · 3 bộ dữ liệu</p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC24-T01 Lưu và gửi QC</a></li><li><a href="#t02">UC24-T02 Bắt buộc có lô</a></li><li><a href="#t03">UC24-T03 Sai SKU của lô</a></li><li><a href="#t04">UC24-T04 Lượng sai hoặc vượt mức của phân công</a></li><li><a href="#t05">UC24-T05 Nhiều đợt kê khai cùng phân công</a></li><li><a href="#t06">UC24-T06 Kế hoạch chưa duyệt hoặc ngoài xưởng</a></li><li><a href="#t07">UC24-T07 Cập nhật sau khi chuyển QC</a></li><li><a href="#t08">UC24-T08 Hoàn tất KHSX theo nhập kho thực tế</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table>
+<tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr>
+<tr><th>Tài khoản</th><td><code>xuong01</code> (lập yêu cầu) · <code>qc01</code> (thấy việc, lập QC) · <code>quanlykho01</code> · <code>kehoach01</code>, <code>giamdoc01</code>, <code>khach01</code> (chỉ dùng khi tự dựng KHSX) — mật khẩu <code>kho123456789</code></td></tr>
+<tr><th>Màn hình</th><td>Xưởng: <b>Yêu cầu nhập thành phẩm</b> (<b>Thêm mới</b>: <b>Phân công KHSX đã duyệt</b>, các dòng <b>Lô thành phẩm</b> + <b>Số lượng hoàn thành</b>; nút <b>Lưu</b>, <b>Gửi</b>). QC: <b>QC thành phẩm</b> (<code>/finished-goods/qc</code>).</td></tr>
+<tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc24.py</code> – mỗi lần chạy tạo <b>một bộ</b> gồm 9 KHSX (xưởng đã nhận đủ nguyên liệu) và 4 lô thành phẩm mới. Chạy 3 lần được 3 bộ; sau khi dùng hết thì chạy lại (mã KHSX đổi).</td></tr></table></div>
+<h3>3 bộ KHSX sinh sẵn (lần chạy đầu: KHSX01–27)</h3><div class="card"><table><tr><th>Test</th><th>Sản lượng (chai)</th><th>Bộ 1</th><th>Bộ 2</th><th>Bộ 3</th></tr><tr><td>T01</td><td>240</td><td>KHSX01</td><td>KHSX10</td><td>KHSX19</td></tr><tr><td>T02</td><td>240</td><td>KHSX02</td><td>KHSX11</td><td>KHSX20</td></tr><tr><td>T03</td><td>240</td><td>KHSX03</td><td>KHSX12</td><td>KHSX21</td></tr><tr><td>T04</td><td>100</td><td>KHSX04</td><td>KHSX13</td><td>KHSX22</td></tr><tr><td>T05</td><td>240</td><td>KHSX05</td><td>KHSX14</td><td>KHSX23</td></tr><tr><td>T07</td><td>24</td><td>KHSX06</td><td>KHSX15</td><td>KHSX24</td></tr><tr><td>T08</td><td>240</td><td>KHSX07</td><td>KHSX16</td><td>KHSX25</td></tr><tr><td>T06a</td><td>24</td><td>KHSX08</td><td>KHSX17</td><td>KHSX26</td></tr><tr><td>T06b</td><td>24</td><td>KHSX09</td><td>KHSX18</td><td>KHSX27</td></tr></table>
+<p>Chú thích: <b>T06a</b> = KHSX <b>Chờ duyệt</b> của Xưởng mẫu; <b>T06b</b> = KHSX <b>Đã duyệt</b> của <b>Xưởng B</b>. Các KHSX còn lại đã duyệt, thuộc Xưởng mẫu, xưởng đã xác nhận nhận đủ nguyên liệu nên hiện trong ô <b>Phân công KHSX đã duyệt</b>.</p>
+<p><b>Lô thành phẩm</b>: SKU "Thành phẩm mẫu 500 ml" (DEMO-PET) có sẵn các lô <code>LO-TP-DEMO-PET-1-nn</code> chưa dùng (chọn bất kỳ lô còn trống, vd các lô mới nhất). Lô của SKU khác (T03): dùng lô UC20, ví dụ <code>LO-TP-TP-UC20-1-…-01</code> (chạy <code>nap_du_lieu_uc20.py</code>).</p></div>
+<div class="note"><b>Số liệu kiểm chung:</b> khi lưu nháp hoặc gửi QC, <b>tồn thành phẩm không tăng</b> (chỉ tăng sau khi QC xác nhận và nhân viên kho ghi sổ nhập). Số lượng chai/lon phải là <b>số nguyên</b>.</div>
+<h2 id="t01">UC24-T01 Lưu và gửi QC</h2>
+<div class="case"><div class="head">UC24-T01 Lưu và gửi QC</div><div class="body">
+
+<ol><li>Đăng nhập <code>xuong01</code> → <b>Yêu cầu nhập thành phẩm → Thêm mới</b>.</li><li><b>Phân công KHSX đã duyệt</b>: chọn KHSX của bảng. Dòng 1: chọn <b>Lô thành phẩm</b>, <b>Số lượng hoàn thành = 240</b>.</li><li><b>Lưu</b> (trạng thái <b>Nháp</b>) → mở chi tiết → <b>Gửi</b> → <b>Chờ QC</b>.</li><li>Đăng nhập <code>qc01</code> → <b>QC thành phẩm</b>: thấy yêu cầu mới ở danh sách nguồn.</li></ol>
+<table><tr><th>Bộ</th><th>KHSX</th><th>Số lượng</th><th>Kết quả</th></tr><tr><td>1</td><td>KHSX01</td><td>240</td><td>Chờ QC; QC thấy việc; tồn không đổi</td></tr><tr><td>2</td><td>KHSX10</td><td>240</td><td>như trên</td></tr><tr><td>3</td><td>KHSX19</td><td>240</td><td>như trên</td></tr></table>
+<div class="expect">Yêu cầu liên kết đúng KHSX, sang CHO_QC; QC thấy việc; chưa tăng tồn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC24-T02 Bắt buộc có lô</h2>
+<div class="case"><div class="head">UC24-T02 Bắt buộc có lô</div><div class="body">
+
+<p>Thêm mới, chọn KHSX, nhập số lượng nhưng <b>để trống ô Lô thành phẩm</b> → <b>Lưu</b>.</p>
+<table><tr><th>Bộ</th><th>KHSX</th><th>Số lượng</th><th>Cách thử</th></tr><tr><td>1</td><td>KHSX02</td><td>240</td><td>Bỏ trống lô</td></tr><tr><td>2</td><td>KHSX11</td><td>240</td><td>Xóa dòng lô, để 0 dòng</td></tr><tr><td>3</td><td>KHSX20</td><td>240</td><td>Có lô nhưng bỏ trống số lượng</td></tr></table>
+<ul><li>Form báo thiếu ở <b>đúng dòng</b>; không có yêu cầu mới trong danh sách; QC không thấy gì; tồn không đổi.</li></ul>
+<div class="expect">Báo thiếu lô; không gửi QC, không tạo nhập kho.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC24-T03 Sai SKU của lô</h2>
+<div class="case"><div class="head">UC24-T03 Sai SKU của lô</div><div class="body">
+
+<p>KHSX thuộc SKU "Thành phẩm mẫu 500 ml". Mở danh sách <b>Lô thành phẩm</b> và thử chọn lô của SKU khác.</p>
+<table><tr><th>Bộ</th><th>KHSX</th><th>Lô thử</th><th>Kết quả</th></tr><tr><td>1</td><td>KHSX03</td><td><code>LO-TP-TP-UC20-1-…-01</code> (lon 330 ml)</td><td>Danh sách chỉ liệt kê lô đúng SKU; ép lô khác → "Lô không thuộc SKU của kế hoạch"</td></tr><tr><td>2</td><td>KHSX12</td><td><code>LO-TP-TP-UC20-2-…-01</code> (chai PET 500 ml bộ 2)</td><td>như trên</td></tr><tr><td>3</td><td>KHSX21</td><td><code>LO-TP-TP-UC20-3-…-01</code></td><td>như trên</td></tr></table>
+<ul><li>Chọn lô đúng SKU (DEMO-PET) thì lưu được.</li></ul>
+<div class="expect">Bộ chọn giới hạn theo SKU; lô không khớp không gửi được.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC24-T04 Lượng sai hoặc vượt mức của phân công</h2>
+<div class="case"><div class="head">UC24-T04 Lượng sai hoặc vượt mức của phân công</div><div class="body">
+
+<p>KHSX có sản lượng <b>100</b>; khai số lượng hoàn thành theo bảng.</p>
+<table><tr><th>Bộ</th><th>KHSX</th><th>Khai</th><th>Kết quả</th></tr><tr><td>1</td><td>KHSX04</td><td>0</td><td>"Số thập phân không hợp lệ…" (bị chặn)</td></tr><tr><td>1</td><td>KHSX04</td><td>-1</td><td>Báo dữ liệu không hợp lệ</td></tr><tr><td>2</td><td>KHSX13</td><td>101</td><td>"Lượng hoàn thành vượt sản lượng được duyệt"</td></tr><tr><td>2</td><td>KHSX13</td><td>100,5</td><td>"Sản lượng chai/lon phải nguyên"</td></tr><tr><td>3</td><td>KHSX22</td><td>abc</td><td>Báo dữ liệu không hợp lệ</td></tr><tr><td>3</td><td>KHSX22</td><td>100</td><td>Hợp lệ → lưu được</td></tr></table>
+<ul><li>Không chuyển trạng thái, không tăng tồn khi bị chặn.</li></ul>
+<div class="expect">Chặn lượng không hợp lệ; chỉ khai đúng ≤ 100 mới lưu.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC24-T05 Nhiều đợt kê khai cùng phân công</h2>
+<div class="case"><div class="head">UC24-T05 Nhiều đợt kê khai cùng phân công</div><div class="body">
+
+<p>KHSX sản lượng 240: <b>đợt 1 = 100</b> (Lưu, Gửi), <b>đợt 2 = 140</b> (Lưu, Gửi), rồi thử đợt 3 = 1 chai.</p>
+<table><tr><th>Bộ</th><th>KHSX</th><th>Các đợt</th></tr><tr><td>1</td><td>KHSX05</td><td>100 + 140</td></tr><tr><td>2</td><td>KHSX14</td><td>100 + 140</td></tr><tr><td>3</td><td>KHSX23</td><td>100 + 140</td></tr></table>
+<ul><li>Mỗi đợt có <b>mã yêu cầu riêng</b>; đợt 3 (1 chai) → "Lượng hoàn thành vượt sản lượng được duyệt".</li><li>Chưa tăng tồn khi gửi QC.</li></ul>
+<div class="expect">Giữ dấu vết từng đợt; chặn vượt phần còn lại.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t06">UC24-T06 Kế hoạch chưa duyệt hoặc ngoài xưởng</h2>
+<div class="case"><div class="head">UC24-T06 Kế hoạch chưa duyệt hoặc ngoài xưởng</div><div class="body">
+
+<ol><li><code>xuong01</code> → Thêm mới → mở ô <b>Phân công KHSX đã duyệt</b>.</li><li>Tìm mã của bảng: <b>không có</b>.</li><li>Mở đường dẫn chi tiết KHSX đó (hoặc thử qua API): bị từ chối.</li></ol>
+<table><tr><th>Bộ</th><th>KHSX không được thấy</th></tr><tr><td>1</td><td>KHSX08 (chờ duyệt) và KHSX09 (Xưởng B)</td></tr><tr><td>2</td><td>KHSX17 và KHSX18</td></tr><tr><td>3</td><td>KHSX26 và KHSX27</td></tr></table>
+<ul><li>Ép tạo yêu cầu cho KHSX chờ duyệt → "Trạng thái chứng từ không cho phép"; cho KHSX Xưởng B → "Không được cấp phạm vi xưởng" (403); chi tiết KHSX Xưởng B → 403.</li></ul>
+<div class="expect">Không chọn được hai nguồn; không lộ nội dung ngoài phạm vi.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t07">UC24-T07 Cập nhật sau khi chuyển QC</h2>
+<div class="case"><div class="head">UC24-T07 Cập nhật sau khi chuyển QC</div><div class="body">
+
+<ol><li>Lập yêu cầu (24 chai) và mở chi tiết ở <b>hai tab</b> (cùng phiên bản).</li><li>Tab 1: <b>Gửi</b> → Chờ QC. Tab 2 (chưa tải lại): <b>Gửi</b>.</li></ol>
+<table><tr><th>Bộ</th><th>KHSX</th></tr><tr><td>1</td><td>KHSX06</td></tr><tr><td>2</td><td>KHSX15</td></tr><tr><td>3</td><td>KHSX24</td></tr></table>
+<ul><li>Tab 2: "Dữ liệu đã thay đổi. Hãy tải lại"; tải lại rồi gửi: "Trạng thái chứng từ không cho phép".</li><li>QC chỉ thấy <b>một</b> nguồn; sau khi gửi, xưởng không sửa/xóa được; QC không sửa phiếu của xưởng (403).</li></ul>
+<div class="expect">Không tạo yêu cầu QC trùng; hành động sau gửi theo đúng trạng thái và quyền.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t08">UC24-T08 Hoàn tất KHSX theo nhập kho thực tế</h2>
+<div class="case"><div class="head">UC24-T08 Hoàn tất KHSX theo nhập kho thực tế</div><div class="body">
+
+<p>Một KHSX 240 chai: có thể khai <b>một yêu cầu hai dòng lô (120 + 120)</b>, rồi cho QC xác nhận và nhân viên kho ghi sổ nhập (UC16).</p>
+<table><tr><th>Bộ</th><th>KHSX</th><th>Khai</th></tr><tr><td>1</td><td>KHSX07</td><td>120 + 120</td></tr><tr><td>2</td><td>KHSX16</td><td>120 + 120</td></tr><tr><td>3</td><td>KHSX25</td><td>120 + 120</td></tr></table>
+<ul><li>KHSX giữ trạng thái <b>Đang thực hiện</b> khi mới gửi QC hoặc mới nhập một phần (ví dụ 100/240).</li><li>Chỉ phần <b>Đạt (FINISHED) đã ghi sổ</b> được tính; phần không đạt/cách ly không cộng vào tiến độ.</li><li>Khi đủ 240 đã ghi sổ: KHSX tự chuyển <b>Hoàn thành</b>.</li><li>Thêm 1 chai khi đã khai đủ 240 → bị chặn vượt sản lượng.</li></ul>
+<div class="expect">KHSX hoàn thành đúng khi nhập đủ lượng hợp lệ.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="loi">Lỗi đã ghi nhận khi test UC24</h2><div class="card"><ul>
+<li><b>UC24-L01</b> (nhỏ): số âm hoặc chữ ở ô Số lượng báo "Invalid request" bằng tiếng Anh (các lỗi khác đã là tiếng Việt).</li>
+<li><b>UC24-L02</b> (ghi chú): SKU TP001/TP002 trong đề không có trong DB demo; dùng DEMO-PET và SKU UC20 thay thế.</li></ul></div>
+</main></body></html>

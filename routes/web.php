@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use Kho\DinhTuyen;
+use Kho\HoSoKhachWebController;
 use Kho\HopDongBieuMau;
 use Kho\LoiHttp;
 use Kho\NguyenLieuController;
@@ -17,10 +18,13 @@ return static function (DinhTuyen $router, string $basePath, XacThuc $auth): voi
     $traCuu = new TraCuuKhoController($auth);
     $tongQuan = new TongQuanKhoController($auth);
     $nguyenLieu = new NguyenLieuController($auth);
+    $hoSoKhach = new HoSoKhachWebController($auth);
     $contract = new HopDongBieuMau();
     $workflows = new QuyTrinhController($auth, $contract);
 
     $router->them('GET', '/', $workflows->trangChu(...));
+    $router->them('GET', '/profile', $hoSoKhach->hienThi(...));
+    $router->them('POST', '/profile', $hoSoKhach->hienThi(...));
     $router->them('GET', '/dashboard', $tongQuan->hienThi(...));
     $router->them('GET', '/materials/catalog', $nguyenLieu->hienThi(...));
     $router->them('GET', '/materials/catalog/them', $nguyenLieu->hienThi(...));

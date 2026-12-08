@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC06 – Tra cứu dữ liệu kho</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Hướng dẫn test UC06 – Tra cứu dữ liệu kho</h1>
+  <p>Vai trò: Quản lý kho, Nhân viên kho · 7 test case (UC06-T01 … UC06-T07) · mỗi case có 3 bộ dữ liệu sinh sẵn</p>
+</header>
+<main>
+
+<nav class="toc">
+  <strong>Mục lục</strong>
+  <ul>
+    <li><a href="#chung">0. Thông tin chung &amp; chuẩn bị dữ liệu</a></li>
+    <li><a href="#t01">T01 Tìm theo mã lô</a></li>
+    <li><a href="#t02">T02 Tìm theo SKU hoặc tên</a></li>
+    <li><a href="#t03">T03 Đối chiếu tồn và giữ tồn</a></li>
+    <li><a href="#t04">T04 Tồn không khả dụng</a></li>
+    <li><a href="#t05">T05 Tra sổ biến động</a></li>
+    <li><a href="#t06">T06 Không tìm thấy</a></li>
+    <li><a href="#t07">T07 Đổi trang khi đổi bộ lọc</a></li>
+    <li><a href="#quyen">Kiểm tra phân quyền</a></li>
+    <li><a href="#loi">Lỗi đã ghi nhận</a></li>
+  </ul>
+</nav>
+
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị dữ liệu</h2>
+<div class="card">
+  <table>
+    <tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code> (hoặc cổng bạn đang chạy)</td></tr>
+    <tr><th>Tài khoản</th><td><code>quanlykho01</code> (Quản lý kho), <code>truongthinh</code> / <code>nguyentrong</code> / <code>giathinh</code> (Nhân viên kho) — mật khẩu chung <code>kho123456789</code></td></tr>
+    <tr><th>Trang chính</th><td>Menu <b>Tồn kho → Tồn kho và lô hàng</b> (<code>/inventory</code>). Hai thẻ: <b>Tồn theo lô/vị trí</b> và <b>Sổ biến động</b>.</td></tr>
+    <tr><th>Sinh dữ liệu</th><td>Chạy ở thư mục gốc dự án: <code>python database/nap_du_lieu_uc06.py</code> (chạy sau <code>nap_du_lieu_demo.py</code>). Script tự tạo 3 bộ dữ liệu bên dưới qua đúng quy trình (tạo nguyên liệu → lô → kiểm kê → duyệt).</td></tr>
+  </table>
+  <div class="note"><b>Lưu ý</b>
+    <ul>
+      <li>Lô giữ tồn ở bộ nào cũng có hạn giữ <b>120 phút</b> kể từ lúc sinh dữ liệu. Quá hạn, cột "Đang giữ" về 0 — hãy chạy lại script để có bộ mới (mã lô sẽ khác, xem dòng in ra cuối script).</li>
+      <li>Mã lô trong bảng dưới là mã của lần sinh dữ liệu mặc định; nếu chạy lại, thay bằng mã script in ra.</li>
+    </ul>
+  </div>
+</div>
+
+<h3>Bảng 3 bộ dữ liệu</h3>
+<div class="card">
+<table>
+  <tr><th>Lô</th><th>Bộ 1</th><th>Bộ 2</th><th>Bộ 3</th><th>Tình trạng</th></tr>
+  <tr><td>Nguyên liệu A</td><td>NVL-U06-1A-D1B4 "Đường cát B1"</td><td>NVL-U06-2A-D1B4 "Đường cát B2"</td><td>NVL-U06-3A-D1B4 "Đường cát B3"</td><td></td></tr>
+  <tr><td>Nguyên liệu B</td><td>NVL-U06-1B-D1B4 "Đường phèn B1"</td><td>NVL-U06-2B-D1B4 "Đường phèn B2"</td><td>NVL-U06-3B-D1B4 "Đường phèn B3"</td><td></td></tr>
+  <tr><td>Lô A1</td><td><code>LO-DUONG-CAT-B1-10-01</code></td><td><code>LO-DUONG-CAT-B2-12-01</code></td><td><code>LO-DUONG-CAT-B3-14-01</code></td><td>Đạt, thực có 20 kg, giữ 0, khả dụng 20</td></tr>
+  <tr><td>Lô A2</td><td><code>LO-DUONG-CAT-B1-10-02</code></td><td><code>LO-DUONG-CAT-B2-12-02</code></td><td><code>LO-DUONG-CAT-B3-14-02</code></td><td>Cách ly, 30 kg, khả dụng 0</td></tr>
+  <tr><td>Lô R</td><td><code>LO-DUONG-CAT-B1-10-03</code></td><td><code>LO-DUONG-CAT-B2-12-03</code></td><td><code>LO-DUONG-CAT-B3-14-03</code></td><td>Đạt, thực có 50, giữ 10, khả dụng 40</td></tr>
+  <tr><td>Lô B1 (sổ)</td><td><code>LO-DUONG-PHEN-B1-11-01</code></td><td><code>LO-DUONG-PHEN-B2-13-01</code></td><td><code>LO-DUONG-PHEN-B3-15-01</code></td><td>Sổ: +40 rồi −15, tồn cuối 25</td></tr>
+  <tr><td>Lô F (khóa)</td><td><code>LO-DUONG-PHEN-B1-11-02</code></td><td><code>LO-DUONG-PHEN-B2-13-02</code></td><td><code>LO-DUONG-PHEN-B3-15-02</code></td><td>15 kg, vị trí đang khóa kiểm kê (phiên mở)</td></tr>
+  <tr><td>Dữ liệu phân trang</td><td colspan="3">Nguyên liệu <code>NVL-U06-PAGE-D1B4</code> gồm 24 lô, mỗi lô 1 kg → tổng danh sách &gt; 20 dòng</td><td></td></tr>
+</table>
+</div>
+
+<h2 id="t01">UC06-T01 Tìm theo mã lô</h2>
+<div class="case"><div class="head">T01 – Tìm theo mã lô</div><div class="body">
+<h3>Các bước</h3>
+<ol>
+  <li>Đăng nhập <code>truongthinh</code> / <code>kho123456789</code>.</li>
+  <li>Menu <b>Tồn kho → Tồn kho và lô hàng</b>, đứng ở thẻ <b>Tồn theo lô/vị trí</b>.</li>
+  <li>Ô tìm kiếm trên thanh đầu trang (phạm vi <b>Tồn kho và lô hàng</b>): nhập mã lô rồi bấm <b>Tìm</b>.</li>
+</ol>
+<table>
+  <tr><th>Bộ</th><th>Nhập</th><th>Kết quả đúng</th></tr>
+  <tr><td>1</td><td><code>LO-DUONG-CAT-B1-10-01</code></td><td>1 dòng: Đường cát B1 · Kho nguyên liệu mẫu · Kho nguyên liệu mẫu / A · Kilôgam · thực có 20 · HSD +365 ngày</td></tr>
+  <tr><td>2</td><td><code>lo-duong-cat-b2-12-01</code> (chữ thường)</td><td>Vẫn ra 1 dòng của lô <code>LO-DUONG-CAT-B2-12-01</code> (không phân biệt hoa/thường)</td></tr>
+  <tr><td>3</td><td><code>LO-DUONG-CAT-B3-14</code> (một phần mã)</td><td>3 dòng: 14-01, 14-02, 14-03</td></tr>
+</table>
+<h3>Kiểm tra xung đột giữa các ô (làm thêm với bộ 1)</h3>
+<ul>
+  <li>Mã lô B1 + Kho = <b>Kho nguyên liệu mẫu</b> + Chất lượng = <b>Đạt</b> → 1 dòng.</li>
+  <li>Mã lô B1 + Kho = <b>Kho thành phẩm mẫu</b> (xung đột) → 0 dòng, hiện "Không có dữ liệu".</li>
+  <li>Mã lô B1-10-01 + Chất lượng = <b>Cách ly</b> (xung đột) → 0 dòng.</li>
+  <li>Nhập mã có khoảng trắng đầu/cuối <code> LO-DUONG-CAT-B1-10-01 </code> → web vẫn ra 1 dòng (đã tự cắt khoảng trắng).</li>
+  <li>Nhập <code>10-01</code> → có thể ra thêm lô của mặt hàng khác có chung đoạn "10-01" (tìm theo chuỗi con, hành vi đúng).</li>
+</ul>
+<div class="expect">Hiển thị đủ lô, mặt hàng, kho, vị trí, đơn vị, thực có; kết quả đúng với mọi tổ hợp bộ lọc.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+<h2 id="t02">UC06-T02 Tìm theo SKU hoặc tên</h2>
+<div class="case"><div class="head">T02 – Tìm theo SKU hoặc tên</div><div class="body">
+<ol>
+  <li>Đăng nhập <code>quanlykho01</code>, vào <b>Tồn kho và lô hàng</b>.</li>
+  <li>Nhập từ khóa ở ô tìm kiếm, bấm <b>Tìm</b>, đếm số dòng và đọc cột "Mã hàng (SKU)".</li>
+</ol>
+<table>
+  <tr><th>Bộ</th><th>Từ khóa</th><th>Kết quả đúng</th></tr>
+  <tr><td>1</td><td><code>NVL-U06-1A-D1B4</code> (mã SKU)</td><td>3 dòng (3 lô A1, A2, R), chỉ SKU 1A</td></tr>
+  <tr><td>2</td><td><code>Đường cát B2</code> (tên đầy đủ)</td><td>3 dòng, chỉ SKU 2A</td></tr>
+  <tr><td>3</td><td><code>Đường</code> (một phần tên)</td><td>Ra cả "Đường cát" và "Đường phèn" của cả 3 bộ (hai mặt hàng tên gần giống): 15 dòng ở dữ liệu mặc định</td></tr>
+</table>
+<ul>
+  <li>Thử không dấu <code>duong</code>, chữ hoa <code>ĐƯỜNG</code> → cùng kết quả như "Đường" (không phân biệt hoa/thường/dấu).</li>
+  <li>Thử <code>cát</code> → chỉ các SKU "Đường cát" (9 dòng); <code>phèn</code> → chỉ SKU "Đường phèn".</li>
+  <li>Đăng nhập nhân viên kho khác kho: kết quả không được chứa mặt hàng ở kho ngoài phạm vi (bộ lọc "Kho" chỉ liệt kê kho được phân quyền).</li>
+  <li><code>Đường  cát</code> (hai dấu cách ở giữa) → không có kết quả (chuỗi phải khớp nguyên văn).</li>
+</ul>
+<div class="expect">Kết quả khớp điều kiện, không lẫn mặt hàng ngoài scope hoặc khác từ khóa.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+<h2 id="t03">UC06-T03 Đối chiếu tồn và giữ tồn</h2>
+<div class="case"><div class="head">T03 – Thực có / Đang giữ / Khả dụng</div><div class="body">
+<ol>
+  <li>Đăng nhập <code>quanlykho01</code>, vào <b>Tồn kho và lô hàng</b>, tìm đúng mã lô.</li>
+  <li>Đọc ba cột <b>Tồn thực tế</b>, <b>Đang giữ</b>, <b>Khả dụng</b>.</li>
+</ol>
+<table>
+  <tr><th>Bộ</th><th>Lô</th><th>Thực có</th><th>Giữ</th><th>Khả dụng</th></tr>
+  <tr><td>1</td><td>LO-DUONG-CAT-B1-10-01</td><td>20</td><td>0</td><td>20</td></tr>
+  <tr><td>2</td><td>LO-DUONG-CAT-B2-12-03</td><td>50</td><td>10</td><td>40</td></tr>
+  <tr><td>3</td><td>LO-DUONG-CAT-B3-14-03</td><td>50</td><td>10</td><td>40</td></tr>
+</table>
+<ul>
+  <li>Công thức luôn đúng: <b>Khả dụng = Thực có − Đang giữ</b> (đã quét toàn bộ 67 dòng, không có dòng lệch).</li>
+  <li>Số liệu giữ tồn của lô R đến từ phiếu xuất nguyên liệu đã xác nhận (giữ 10 kg).</li>
+</ul>
+<div class="expect">Đúng số như bảng; không có số âm; khả dụng không vượt thực có.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+<h2 id="t04">UC06-T04 Tồn không khả dụng</h2>
+<div class="case"><div class="head">T04 – Lô cách ly và vị trí khóa kiểm kê</div><div class="body">
+<ol>
+  <li>Đăng nhập <code>quanlykho01</code>, vào <b>Tồn kho và lô hàng</b>.</li>
+  <li>Tìm mã lô (xem bảng), đọc cột <b>Chất lượng</b>, <b>Lý do không khả dụng</b>, <b>Khả dụng</b>.</li>
+</ol>
+<table>
+  <tr><th>Bộ</th><th>Lô</th><th>Thực có</th><th>Khả dụng</th><th>Lý do hiển thị</th></tr>
+  <tr><td>1</td><td>LO-DUONG-CAT-B1-10-02</td><td>30</td><td>0</td><td>Hàng đang cách ly</td></tr>
+  <tr><td>2</td><td>LO-DUONG-PHEN-B2-13-02</td><td>15</td><td>0</td><td>Vị trí đang khóa kiểm kê</td></tr>
+  <tr><td>3</td><td>LO-DUONG-CAT-B3-14-02</td><td>30</td><td>0</td><td>Hàng đang cách ly</td></tr>
+</table>
+<ul>
+  <li>Bộ lọc <b>Chất lượng = Cách ly</b>: ra các lô cách ly (6 dòng ở dữ liệu mặc định, gồm cả 3 lô A2). <b>Không đạt</b>: 3 dòng. <b>Hết hạn</b>: 0 dòng.</li>
+  <li>Dòng "khóa kiểm kê": vị trí chỉ hết khóa khi phiên kiểm kê đó bị hủy hoặc hoàn tất.</li>
+</ul>
+<div class="expect">Tồn thực vẫn hiện; khả dụng bằng 0 và có lý do rõ ràng.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+<h2 id="t05">UC06-T05 Tra sổ biến động</h2>
+<div class="case"><div class="head">T05 – Sổ biến động</div><div class="body">
+<ol>
+  <li>Đăng nhập <code>quanlykho01</code>, vào <b>Tồn kho và lô hàng</b> → thẻ <b>Sổ biến động</b>.</li>
+  <li>Điền <b>Mã lô</b> (hoặc dùng ô tìm), chọn <b>Kho</b>, <b>Từ ngày</b>, <b>Đến ngày</b> → <b>Lọc</b>.</li>
+</ol>
+<table>
+  <tr><th>Bộ</th><th>Mã lô</th><th>Kết quả đúng (mới nhất ở trên)</th></tr>
+  <tr><td>1</td><td>LO-DUONG-PHEN-B1-11-01</td><td>Dòng 1: −15, trước 40, sau 25 (điều chỉnh kiểm kê). Dòng 2: +40, trước 0, sau 40.</td></tr>
+  <tr><td>2</td><td>LO-DUONG-PHEN-B2-13-01</td><td>Giống bộ 1</td></tr>
+  <tr><td>3</td><td>LO-DUONG-PHEN-B3-15-01</td><td>Giống bộ 1</td></tr>
+</table>
+<ul>
+  <li>Kiểm tra: tổng biến động (+40 − 15 = 25) = tồn cuối ở thẻ "Tồn theo lô/vị trí".</li>
+  <li>Từ ngày = Đến ngày = hôm nay → vẫn ra 2 dòng (tính cả hai đầu).</li>
+  <li><b>Từ ngày &gt; Đến ngày</b> (xung đột) → hiện thông báo "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc", không có dòng nào.</li>
+  <li>Chỉ <b>Từ ngày</b> trong tương lai, hoặc chỉ <b>Đến ngày</b> trong quá khứ → 0 dòng.</li>
+  <li>Chọn kho khác (Kho thành phẩm mẫu) → 0 dòng.</li>
+  <li>Cột "Phiếu nhập/Phiếu xuất/Điều chỉnh": với lô này chứng từ nằm ở cột <b>Điều chỉnh</b>; các cột khác hiện "—".</li>
+</ul>
+<div class="note">Lô B1 được tạo bằng kiểm kê (+40) rồi điều chỉnh (−15) nên chứng từ là phiếu điều chỉnh, không phải phiếu nhập/xuất. Muốn test phiếu nhập/xuất, xem lô <code>LO-TP-DEMO-PET-1-01</code> trong dữ liệu demo.</div>
+<div class="expect">Dấu, số trước/sau và đơn vị đúng; lọc ngày/kho đúng; khoảng ngày sai bị chặn bằng thông báo.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+<h2 id="t06">UC06-T06 Không tìm thấy</h2>
+<div class="case"><div class="head">T06 – Không có kết quả</div><div class="body">
+<ol>
+  <li>Đăng nhập <code>truongthinh</code>, vào <b>Tồn kho và lô hàng</b>. Đang có sẵn lọc cũ: tìm <code>LO-DUONG-CAT-B1-10-01</code> (1 dòng).</li>
+  <li>Nhập từ khóa mới theo bảng, bấm <b>Tìm</b>.</li>
+</ol>
+<table>
+  <tr><th>Bộ</th><th>Từ khóa</th><th>Kết quả đúng</th></tr>
+  <tr><td>1</td><td><code>LO-KHONG-CO-T99</code></td><td>Bảng rỗng, dòng "Không có dữ liệu."; không còn dòng của lọc cũ</td></tr>
+  <tr><td>2</td><td><code>%</code> hoặc <code>_</code></td><td>Rỗng (ký tự đặc biệt được coi là chữ thường, không khớp mọi dòng)</td></tr>
+  <tr><td>3</td><td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code> hoặc <code>' OR 1=1 --</code></td><td>Rỗng, không hiện hộp thoại, trang không lỗi</td></tr>
+</table>
+<ul>
+  <li>Ô từ khóa giới hạn <b>100 ký tự</b> (không gõ quá được). Nếu gọi API với 101 ký tự → lỗi kiểm tra dữ liệu.</li>
+  <li>Bấm <b>Bỏ bộ lọc</b> → trở lại danh sách đầy đủ.</li>
+</ul>
+<div class="expect">Hiện trạng thái không có kết quả, không lẫn kết quả cũ; không lỗi 500.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+<h2 id="t07">UC06-T07 Đổi trang khi đổi bộ lọc</h2>
+<div class="case"><div class="head">T07 – Phân trang và bộ lọc</div><div class="body">
+<ol>
+  <li>Đăng nhập <code>quanlykho01</code>, vào <b>Tồn kho và lô hàng</b> (không lọc): dưới bảng hiện <b>Trang 1 / 4 · 67 kết quả</b> (số có thể khác nếu bạn đã tạo thêm dữ liệu; mỗi trang 20 dòng).</li>
+  <li>Bấm <b>Trang sau</b> → <b>Trang 2 / 4</b>, 20 dòng khác trang 1 (không trùng).</li>
+  <li>Ở trang 2, chọn bộ lọc hoặc từ khóa theo bảng rồi <b>Lọc/Tìm</b>.</li>
+</ol>
+<table>
+  <tr><th>Bộ</th><th>Thao tác ở trang 2</th><th>Kết quả đúng</th></tr>
+  <tr><td>1</td><td>Tìm <code>LO-DUONG-CAT-B1-10-01</code></td><td>Về <b>Trang 1 / 1 · 1 kết quả</b> (bộ lọc mới luôn quay về trang 1)</td></tr>
+  <tr><td>2</td><td>Kho = Kho nguyên liệu mẫu</td><td>Trang 1, tổng đếm theo kho đã chọn</td></tr>
+  <tr><td>3</td><td>Tìm <code>NVL-U06-PAGE</code></td><td>24 dòng → <b>Trang 1 / 2</b>; sang trang 2 còn 4 dòng; tổng đúng 24</td></tr>
+</table>
+<ul>
+  <li>Bấm <b>Trang trước/Trang sau</b> khi đang có lọc: bộ lọc được giữ nguyên ở đường dẫn.</li>
+</ul>
+<div class="bug"><b>Lỗi nhỏ đã ghi nhận</b> (xem mục cuối): sửa tay đường dẫn thành <code>?page=999</code> hiện "Không có dữ liệu" và "Trang 999 / 4"; <code>?page=abc</code> hiện lỗi tiếng Anh "Invalid request".</div>
+<div class="expect">Đổi bộ lọc không giữ số trang cũ; tổng đếm khớp.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+<h2 id="quyen">Kiểm tra phân quyền</h2>
+<div class="card">
+<table>
+  <tr><th>Tài khoản</th><th>Kết quả đúng</th></tr>
+  <tr><td><code>quanlykho01</code>, <code>truongthinh</code>, <code>nguyentrong</code>, <code>giathinh</code></td><td>Vào được <b>Tồn kho và lô hàng</b></td></tr>
+  <tr><td><code>qc01</code>, <code>khach01</code>, <code>xuong01</code>, <code>muahang01</code>, <code>kehoach01</code>, <code>giamdoc01</code>, <code>kiemke01</code></td><td>Không có quyền (403 khi gọi API); menu không có mục này</td></tr>
+</table>
+</div>
+
+<h2 id="loi">Lỗi đã ghi nhận khi test UC06</h2>
+<div class="card">
+<ul>
+  <li><b>UC06-L01</b> (nhỏ): <code>?page=abc</code> và ngày sai định dạng hiện thông báo tiếng Anh "Invalid request".</li>
+  <li><b>UC06-L02</b> (nhỏ): <code>?page=999</code> vượt tổng số trang hiện "Không có dữ liệu" + "Trang 999 / 4".</li>
+  <li><b>UC06-L03</b> (nhỏ): API <code>/inventory?q=%20mã%20</code> không cắt khoảng trắng (0 kết quả) trong khi giao diện web có cắt.</li>
+  <li><b>UC06-L04</b> (dữ liệu): tạo nguyên liệu có điều kiện bảo quản thì không thể nhập vào vị trí chưa có quy tắc bảo quản (lỗi <code>STORAGE_CONDITION_MISMATCH</code> lúc duyệt điều chỉnh) — nên báo sớm khi tạo/nhập.</li>
+</ul>
+Chi tiết trong <a href="NHAT_KY_LOI.md">NHAT_KY_LOI.md</a>.
+</div>
+
+</main>
+</body>
+</html>

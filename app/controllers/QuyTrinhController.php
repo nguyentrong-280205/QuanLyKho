@@ -149,10 +149,8 @@ final class QuyTrinhController
                 $request->query['audience'] ??= 'WORKSHOP';
             }
             if ($selection === null) {
-                return GiaoDienController::hienThi('workflows/danh_sach', $context + [
-                    'selection' => null, 'query' => [], 'filterFields' => [], 'rows' => null, 'meta' => null,
-                    'detail' => null, 'isPrimary' => false, 'message' => null, 'contextId' => null,
-                ]);
+                // Không có quyền xem danh sách chính của trang: từ chối thay vì dựng trang trống.
+                throw new LoiHttp(403, 'FORBIDDEN', 'Bạn không có quyền truy cập trang này.');
             }
         }
         if (!isset($allowed[$selection])) {

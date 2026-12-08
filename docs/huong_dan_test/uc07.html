@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC07 – Lập biên bản kiểm kê</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC07 – Lập biên bản kiểm kê</h1><p>Vai trò: Quản lý kho (tạo, chốt), Hội đồng kiểm kê (kiemke01, kiemke02) · 7 test case · 3 bộ dữ liệu</p></header>
+<main>
+<h2 id="chung">0. Chuẩn bị</h2><div class="card"><table>
+<tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr>
+<tr><th>Tài khoản</th><td><code>quanlykho01</code>, <code>kiemke01</code>, <code>kiemke02</code> / <code>kho123456789</code></td></tr>
+<tr><th>Trang chính</th><td>Menu <b>Kiểm kê kho</b> (<code>/inventory-counts</code>)</td></tr>
+<tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc07.py</code> – tạo 3 bộ vị trí mới A/B/C ở Kho nguyên liệu mẫu, không mở sẵn phiên kiểm kê nào. Mã vị trí có hậu tố ngẫu nhiên (vd <code>U07-1-A-CBDE</code>); tên hiển thị là "U07 bộ n vị trí A/B/C".</td></tr></table>
+<table><tr><th>Bộ</th><th>Vị trí A (có hàng)</th><th>Vị trí B</th><th>Vị trí C</th></tr>
+<tr><td>1</td><td>100 kg + 24 kg (Muối tinh U07 bộ 1)</td><td>trống</td><td>trống</td></tr>
+<tr><td>2</td><td>60 kg + 12 kg</td><td>trống</td><td>trống</td></tr>
+<tr><td>3</td><td>250 kg + 10 kg</td><td>trống</td><td>trống</td></tr></table>
+<div class="note">Mỗi bộ chỉ dùng được một lần theo luồng: sau T05 hoặc T06 tồn không đổi nên có thể làm lại, nhưng phải hủy hoặc hoàn tất biên bản đang mở trước.</div></div>
+<h2 id="t01">UC07-T01 Tạo biên bản và chốt số liệu</h2>
+<div class="case"><div class="head">UC07-T01 Tạo biên bản và chốt số liệu</div><div class="body">
+
+<ol>
+ <li>Đăng nhập <code>quanlykho01</code> / <code>kho123456789</code>. Menu <b>Kiểm kê kho</b> → nút <b>Thêm mới</b>.</li>
+ <li>Điền form (xem bảng), <b>để trống</b> ô "Dự kiến chốt số liệu" → <b>Lưu</b>. Biên bản mới có trạng thái <b>Nháp</b>.</li>
+ <li>Mở chi tiết biên bản → bấm <b>Chốt snapshot và khóa phạm vi</b> → xác nhận.</li>
+</ol>
+<table><tr><th>Bộ</th><th>Kho kiểm kê</th><th>Phạm vi vị trí</th><th>Hội đồng</th><th>Số liệu snapshot phải có</th></tr>
+<tr><td>1</td><td>Kho nguyên liệu mẫu</td><td>U07 bộ 1 vị trí A</td><td>kiemke01, kiemke02</td><td>Lô …-1-…-01: 100 kg; Lô …-02: 24 kg</td></tr>
+<tr><td>2</td><td>Kho nguyên liệu mẫu</td><td>U07 bộ 2 vị trí A</td><td>kiemke01, kiemke02</td><td>60 kg và 12 kg</td></tr>
+<tr><td>3</td><td>Kho nguyên liệu mẫu</td><td>U07 bộ 3 vị trí A</td><td>kiemke01, kiemke02</td><td>250 kg và 10 kg</td></tr></table>
+<ul><li>Sau khi chốt: trạng thái <b>Đang đếm</b>; có "Thời điểm chốt số liệu" và "Khóa phạm vi đến" = chốt + <b>60 phút</b>.</li>
+<li>So sánh số snapshot với <b>Tồn kho và lô hàng</b> (tìm <code>NVL-U07-1</code>…): phải khớp từng lô.</li>
+<li>Bấm chốt lần 2 (nút đã ẩn; hoặc API) → bị từ chối "INVALID_STATE".</li></ul>
+<div class="expect">Nháp → Đang đếm; khóa 60 phút; snapshot khớp màn Tra cứu tồn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC07-T02 Kiểm tra vị trí đang bị khóa</h2>
+<div class="case"><div class="head">UC07-T02 Kiểm tra vị trí đang bị khóa</div><div class="body">
+
+<p>Làm sau T01 (bộ 1 đang <b>Đang đếm</b> tại vị trí A).</p>
+<table><tr><th>Bộ</th><th>Thao tác</th><th>Kết quả đúng</th></tr>
+<tr><td>1</td><td>Thêm biên bản, vị trí <b>U07 bộ 1 vị trí A</b> (đang khóa) → Lưu</td><td>Báo lỗi "Vị trí đang thuộc phiên kiểm kê…", không tạo biên bản</td></tr>
+<tr><td>2</td><td>Thêm biên bản chọn đồng thời vị trí A (khóa) + vị trí C (chưa khóa)</td><td>Cũng bị chặn (chỉ cần một vị trí bị khóa)</td></tr>
+<tr><td>3</td><td>Thêm biên bản vị trí <b>U07 bộ 1 vị trí B</b> (chưa khóa)</td><td>Tạo bình thường, trạng thái Nháp</td></tr></table>
+<div class="note">Khóa chỉ bắt đầu khi bấm "Chốt snapshot". Hai biên bản <b>Nháp</b> cùng vị trí vẫn tạo được; khi chốt biên bản thứ hai sẽ bị chặn nếu biên bản đầu đã chốt.</div>
+<h3>Kiểm tra dữ liệu nhập (xung đột giữa các ô)</h3>
+<ul><li>Không chọn vị trí → báo thiếu; không chọn hội đồng → báo thiếu.</li>
+<li>Chọn trùng một vị trí hai lần / trùng một thành viên → "Vị trí hoặc thành viên bị lặp".</li>
+<li>Chọn vị trí của kho khác kho đang chọn → không tạo được (danh sách vị trí lọc theo kho).</li>
+<li>Hội đồng chỉ liệt kê tài khoản kiểm kê (kiemke01/02); nhân viên kho không được chọn (COUNTER_NOT_ELIGIBLE).</li>
+<li>Vai trò khác (nhân viên kho, kiemke01, giám đốc) không có nút Thêm mới, API trả 403.</li></ul>
+<div class="expect">Vị trí A không lập được; vị trí B lập được.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC07-T03 Người không thuộc Hội đồng kiểm kê</h2>
+<div class="case"><div class="head">UC07-T03 Người không thuộc Hội đồng kiểm kê</div><div class="body">
+
+<ol><li>Quản lý kho tạo biên bản bộ 2, vị trí A, <b>chỉ chọn kiemke01</b> trong hội đồng, rồi <b>Chốt snapshot</b>.</li>
+<li>Đăng xuất, đăng nhập <code>kiemke02</code>. Vào <b>Kiểm kê kho</b>, mở biên bản vừa tạo (vẫn xem được).</li>
+<li>Thử nhập số đếm và <b>Lưu</b>.</li></ol>
+<table><tr><th>Bộ</th><th>Biên bản</th><th>Hội đồng</th><th>Người thử</th><th>Kết quả</th></tr>
+<tr><td>1</td><td>vị trí A bộ 1</td><td>chỉ kiemke01</td><td>kiemke02</td><td>403 "Không được phân công đếm phiên này"</td></tr>
+<tr><td>2</td><td>vị trí A bộ 2</td><td>chỉ kiemke01</td><td>kiemke02</td><td>như trên; số lượt đếm vẫn 0</td></tr>
+<tr><td>3</td><td>vị trí A bộ 3</td><td>chỉ kiemke02</td><td>kiemke01</td><td>như trên</td></tr></table>
+<ul><li>Đăng nhập lại <code>kiemke01</code> (thành viên) → ghi đếm được (201).</li></ul>
+<div class="expect">Không phát sinh lượt đếm cho người ngoài hội đồng.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC07-T04 Kiểm tra trường hợp thiếu vị trí</h2>
+<div class="case"><div class="head">UC07-T04 Kiểm tra trường hợp thiếu vị trí</div><div class="body">
+
+<ol><li>Tạo biên bản <b>hai vị trí</b>: A (có hàng) và B (trống), hội đồng kiemke01 + kiemke02, rồi chốt snapshot.</li>
+<li>Đăng nhập <code>kiemke01</code>, mở biên bản, mục <b>Vòng đếm = 1</b>.</li>
+<li>Nhập số đếm cho <b>tất cả lô của A</b>; để trống ô "Xác nhận vị trí trống" → <b>Lưu</b> → phải báo lỗi.</li>
+<li>Chọn <b>B</b> trong "Xác nhận vị trí trống" → <b>Lưu</b> → thành công.</li></ol>
+<table><tr><th>Bộ</th><th>Vị trí A (số đếm)</th><th>Vị trí B</th></tr>
+<tr><td>1</td><td>100 và 24</td><td>U07 bộ 1 vị trí B</td></tr>
+<tr><td>2</td><td>60 và 12</td><td>U07 bộ 2 vị trí B</td></tr>
+<tr><td>3</td><td>250 và 10</td><td>U07 bộ 3 vị trí B</td></tr></table>
+<ul>
+<li>Lần đầu: <code>COUNT_INCOMPLETE</code> "Phải đếm hoặc xác nhận trống mọi vị trí", không lưu gì.</li>
+<li>Thử đánh dấu <b>cả A và B</b> là trống khi A có dòng đếm → <code>COUNT_SCOPE_INVALID</code>.</li>
+<li>Đánh dấu vị trí không thuộc biên bản → bị từ chối. Số lượng âm hoặc chữ → báo sai dữ liệu. Số 0 và số lẻ (vd 250.5) được chấp nhận.</li>
+<li>Bỏ sót một lô của A (chỉ đếm lô 1): vẫn lưu được, lô bị bỏ coi như 0 và sinh chênh lệch ở bước xác nhận (xem ghi chú lỗi UC07-L02).</li></ul>
+<div class="expect">Lần lưu đầu lỗi; sau khi xác nhận B trống thì lưu được và gửi lượt đếm được.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC07-T05 Số đếm khớp sổ sách, hoàn thành kiểm kê</h2>
+<div class="case"><div class="head">UC07-T05 Số đếm khớp sổ sách, hoàn thành kiểm kê</div><div class="body">
+
+<ol><li>Chuẩn bị biên bản đã chốt cho vị trí A (bộ 1: 100/24; bộ 2: 60/12; bộ 3: 250/10).</li>
+<li>Đăng nhập <code>kiemke01</code>, đếm <b>vòng 1</b> bằng đúng số sổ sách → Lưu → <b>Gửi lượt đếm</b>.</li>
+<li>Bấm <b>Xác nhận kiểm kê</b>.</li>
+<li>Đăng nhập <code>quanlykho01</code>: kiểm tra biên bản và tra cứu tồn.</li></ol>
+<ul><li>Trạng thái: <b>Hoàn thành</b> ngay (không cần đếm vòng 2).</li>
+<li>Các dòng đối chiếu có chênh lệch 0 "Không điều chỉnh"; <b>không</b> có đề nghị điều chỉnh.</li>
+<li>Tồn kho tại Tra cứu tồn <b>không đổi</b>; Sổ biến động không thêm dòng; khóa vị trí được mở (lập được biên bản mới).</li></ul>
+<div class="expect">Hoàn thành, không điều chỉnh, tồn không đổi.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t06">UC07-T06 Có chênh lệch, yêu cầu người khác đếm lại</h2>
+<div class="case"><div class="head">UC07-T06 Có chênh lệch, yêu cầu người khác đếm lại</div><div class="body">
+
+<ol><li>Biên bản vị trí A đã chốt, hội đồng có <b>cả kiemke01 và kiemke02</b>.</li>
+<li><code>kiemke01</code>: vòng 1, đếm lô 1 <b>thiếu 1</b> (bộ 1: 99; bộ 2: 59; bộ 3: 249), lô 2 đúng. Lưu, Gửi.</li>
+<li>kiemke01 bấm <b>Xác nhận</b> → bị chặn "Chênh lệch cần ít nhất một lần đếm lại bởi người khác".</li>
+<li>kiemke01 thử đếm <b>vòng 2</b> → bị chặn "Người đếm lại phải khác người đếm đầu tiên".</li>
+<li>Đăng nhập <code>kiemke02</code>: đếm vòng 2, Gửi, <b>Xác nhận</b>.</li></ol>
+<table><tr><th>Bộ</th><th>kiemke02 đếm vòng 2</th><th>Kết quả sau khi kiemke02 xác nhận</th></tr>
+<tr><td>1</td><td>vẫn thiếu: 99 và 24</td><td>Trạng thái <b>Đã xác nhận (chờ xử lý)</b>; dòng lô 1 "Chờ xác minh", chênh lệch −1</td></tr>
+<tr><td>2</td><td>vẫn thiếu: 59 và 12</td><td>Như trên</td></tr>
+<tr><td>3</td><td>đúng sổ: 250 và 10</td><td>Hoàn thành, không điều chỉnh (người đếm lại cho số khớp sổ nên chênh lệch của vòng 1 được bỏ)</td></tr></table>
+<ul><li>Sau khi xong, tạo vòng 3 → bị từ chối (biên bản không còn ở trạng thái đếm).</li></ul>
+<div class="note">Theo đúng yêu cầu "chuyển sang chờ xử lý", dùng bộ 1 hoặc 2 (người đếm lại vẫn thấy thiếu). Bộ 3 minh họa nhánh ngược lại.</div>
+<div class="expect">kiemke01 không xác nhận/đếm vòng 2 được; kiemke02 làm được; chờ xử lý khi chênh lệch còn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t07">UC07-T07 Kiểm tra ngày dự kiến chốt</h2>
+<div class="case"><div class="head">UC07-T07 Kiểm tra ngày dự kiến chốt</div><div class="body">
+
+<ol><li>Quản lý kho: <b>Thêm mới</b> biên bản (bộ n, vị trí C).</li>
+<li>Bấm vào ô <b>Dự kiến chốt số liệu</b> để mở lịch: các ngày trước hôm nay bị <b>mờ, không chọn được</b>.</li>
+<li>Chọn ngày <b>mai</b>, giờ 09:00 → Lưu.</li>
+<li>Mở biên bản, bấm <b>Chốt snapshot và khóa phạm vi</b>.</li></ol>
+<table><tr><th>Bộ</th><th>Dự kiến chốt</th><th>Kết quả</th></tr>
+<tr><td>1</td><td>Ngày mai 09:00</td><td>Lưu được; bấm Chốt → "Chưa đến thời điểm dự kiến chốt số liệu (09:00 …)", vẫn Nháp</td></tr>
+<tr><td>2</td><td>Hôm nay, giờ đã qua</td><td>Lưu được; Chốt được ngay</td></tr>
+<tr><td>3</td><td>Hôm qua (chỉ gọi được qua API vì lịch chặn)</td><td>422 "Dự kiến chốt số liệu phải từ ngày hôm nay trở đi"</td></tr></table>
+<div class="expect">Ngày quá khứ không chọn được; chốt sớm bị chặn kèm thông báo.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="quyen">Dọn dẹp sau khi test</h2><div class="card"><p>Biên bản Nháp hoặc Đang đếm sẽ khóa vị trí 60 phút. Muốn làm lại bộ dữ liệu, vào chi tiết biên bản → <b>Hủy kiểm kê, vô hiệu đề nghị và mở khóa</b> (nhập lý do). Chỉ hủy các biên bản do bạn tạo trong lúc test.</p></div>
+<h2 id="loi">Lỗi đã ghi nhận khi test UC07</h2><div class="card"><ul>
+<li><b>UC07-L01</b> (nhỏ): gửi "Dự kiến chốt" sai định dạng hoặc chuỗi rỗng qua API hiện lỗi tiếng Anh "Invalid request".</li>
+<li><b>UC07-L02</b> (cần xác nhận): đếm thiếu một lô của vị trí vẫn lưu và gửi được, lô bỏ sót tự coi là 0 nên chỉ lộ ra khi xác nhận; và cho phép đánh dấu "vị trí trống" cho vị trí có tồn (chỉ ra chênh lệch về sau), không có cảnh báo trước.</li></ul>
+Chi tiết trong <a href="NHAT_KY_LOI.md">NHAT_KY_LOI.md</a>.</div></main></body></html>

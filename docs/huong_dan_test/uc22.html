@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC22 – Lập yêu cầu xuất nguyên liệu</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC22 – Lập yêu cầu xuất nguyên liệu</h1><p>Vai trò: Xưởng lập yêu cầu; Quản lý kho phân công; Nhân viên kho nhận việc · 8 test case · 3 bộ dữ liệu</p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC22-T01 Lập yêu cầu từ kế hoạch đủ vật tư</a></li><li><a href="#t02">UC22-T02 Gửi yêu cầu hợp lệ</a></li><li><a href="#t03">UC22-T03 Kế hoạch thiếu và đơn mua chưa duyệt đủ</a></li><li><a href="#t04">UC22-T04 Đủ tổng nhưng sai vật tư</a></li><li><a href="#t05">UC22-T05 Nguồn không đúng trạng thái hoặc phạm vi</a></li><li><a href="#t06">UC22-T06 Thừa, thiếu hoặc sai dòng snapshot</a></li><li><a href="#t07">UC22-T07 Xóa phiếu nháp</a></li><li><a href="#t08">UC22-T08 Phân công theo kho và người nhận</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table>
+<tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr>
+<tr><th>Tài khoản</th><td><code>xuong01</code> (Xưởng, lập yêu cầu) · <code>quanlykho01</code> (phân công) · <code>muahang01</code> + <code>giamdoc01</code> (đơn mua, T03/T04) · <code>truongthinh</code>, <code>nguyentrong</code>, <code>giathinh</code> (nhân viên kho, T08) — mật khẩu <code>kho123456789</code></td></tr>
+<tr><th>Màn hình</th><td>Xưởng: menu <b>Yêu cầu xuất nguyên liệu</b> (<b>Thêm mới</b> → chọn <b>Kế hoạch sản xuất</b>, các dòng vật tư tự điền theo định mức). Quản lý kho: <b>Xuất nguyên liệu cho xưởng</b> (cột Nhân viên kho, nút <b>Phân công</b>).</td></tr>
+<tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc22.py</code>. Dữ liệu bị tiêu thụ khi test (mỗi KHSX chỉ lập được yêu cầu theo định mức một lần), chạy lại để có bộ mới (mã KHSX đổi).</td></tr></table></div>
+<h3>KHSX sinh sẵn (lần sinh hiện tại)</h3><div class="card"><table><tr><th>KHSX</th><th>Bộ 1</th><th>Bộ 2</th><th>Bộ 3</th><th>Định mức / mục đích</th></tr><tr><td>OK1</td><td>KHSX126</td><td>KHSX134</td><td>KHSX142</td><td>đủ tồn: đường 40 kg + hương 0,250 kg (T01, T02)</td></tr><tr><td>OK2</td><td>KHSX127</td><td>KHSX135</td><td>KHSX143</td><td>như trên (T07)</td></tr><tr><td>OK3</td><td>KHSX128</td><td>KHSX136</td><td>KHSX144</td><td>như trên (T08)</td></tr><tr><td>OK4</td><td>KHSX129</td><td>KHSX137</td><td>KHSX145</td><td>như trên (T06)</td></tr><tr><td>THIEU</td><td>KHSX130</td><td>KHSX138</td><td>KHSX146</td><td>thiếu đường 20 kg (T03)</td></tr><tr><td>SAI</td><td>KHSX131</td><td>KHSX139</td><td>KHSX147</td><td>thiếu đường 20 kg + hương 2 kg (T04)</td></tr><tr><td>B</td><td>KHSX132</td><td>KHSX140</td><td>KHSX148</td><td>đã duyệt nhưng thuộc Xưởng B (T05)</td></tr><tr><td>CHO</td><td>KHSX133</td><td>KHSX141</td><td>KHSX149</td><td>chờ duyệt, Xưởng mẫu (T05)</td></tr></table>
+<p>Nguyên liệu có tồn: "Đường U22 bộ n" 500 kg, "Hương U22 bộ n" 10 kg tại "U22 bộ n" (Kho nguyên liệu mẫu). KHSX của Xưởng mẫu → <code>xuong01</code> thấy.</p></div>
+<h2 id="t01">UC22-T01 Lập yêu cầu từ kế hoạch đủ vật tư</h2>
+<div class="case"><div class="head">UC22-T01 Lập yêu cầu từ kế hoạch đủ vật tư</div><div class="body">
+
+<ol><li>Đăng nhập <code>xuong01</code>. Menu <b>Yêu cầu xuất nguyên liệu</b> → <b>Thêm mới</b>.</li><li><b>Kế hoạch sản xuất</b>: chọn KHSX (bảng). Các dòng vật tư tự hiện.</li><li><b>Lưu nháp</b>. Ghi lại <b>Thực có / Đang giữ</b> ở màn Tồn kho trước và sau để chứng minh chưa giữ tồn.</li></ol>
+<table><tr><th>Bộ</th><th>KHSX</th><th>Dòng phải có</th></tr><tr><td>1</td><td>KHSX126</td><td>Đường U22 bộ 1: 40 kg · Hương U22 bộ 1: 0,250 kg</td></tr><tr><td>2</td><td>KHSX134</td><td>Đường U22 bộ 2: 40 · Hương U22 bộ 2: 0,250</td></tr><tr><td>3</td><td>KHSX142</td><td>Đường U22 bộ 3: 40 · Hương U22 bộ 3: 0,250</td></tr></table>
+<ul><li>Trạng thái <b>Nháp</b>, đúng 2 dòng, số lượng đúng (hương hiển thị 0,25), hiển thị nguồn là KHSX đã chọn.</li><li>Tồn thực có và đang giữ <b>không đổi</b>.</li><li>Lập yêu cầu thứ hai cùng KHSX → "Tổng yêu cầu vượt nhu cầu định mức".</li></ul>
+<div class="expect">Nháp đủ hai dòng, chính xác số lượng; không giữ tồn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC22-T02 Gửi yêu cầu hợp lệ</h2>
+<div class="case"><div class="head">UC22-T02 Gửi yêu cầu hợp lệ</div><div class="body">
+
+<p>Làm tiếp T01: mở chi tiết nháp → <b>Gửi</b>.</p>
+<table><tr><th>Bộ</th><th>KHSX</th></tr><tr><td>1</td><td>KHSX126</td></tr><tr><td>2</td><td>KHSX134</td></tr><tr><td>3</td><td>KHSX142</td></tr></table>
+<ul><li>Trạng thái <b>Đã gửi</b>; không còn nút sửa/xóa nháp.</li><li>Đăng nhập <code>quanlykho01</code>: yêu cầu xuất hiện trong <b>Xuất nguyên liệu cho xưởng</b> (hàng đợi điều phối), chưa có nhân viên được giao (badge vàng).</li><li>Tồn thực có và đang giữ vẫn không đổi.</li></ul>
+<div class="expect">DA_GUI, hiện trong hàng đợi điều phối, chưa trừ tồn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC22-T03 Kế hoạch thiếu và đơn mua chưa duyệt đủ</h2>
+<div class="case"><div class="head">UC22-T03 Kế hoạch thiếu và đơn mua chưa duyệt đủ</div><div class="body">
+
+<p>KHSX thiếu <b>đường 20 kg</b>. Mỗi lần thay đổi đơn mua, vào lại <b>Thêm mới</b> yêu cầu và xem ô <b>Kế hoạch sản xuất</b>.</p>
+<table><tr><th>Bộ</th><th>KHSX</th><th>PO sinh sẵn</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>KHSX130</td><td>PO DMNL56 20 kg <b>CHO_DUYET</b></td><td>Không có KHSX này trong danh sách chọn. Đăng nhập <code>giamdoc01</code> duyệt PO (Đơn mua) → KHSX xuất hiện, lập được nháp</td></tr><tr><td>2</td><td>KHSX138</td><td>PO DMNL58 19 kg DA_DUYET</td><td>Không có KHSX (còn thiếu 1 kg). <code>muahang01</code> lập thêm PO 1 kg, <code>giamdoc01</code> duyệt → KHSX xuất hiện. Thử PO thứ hai 1 kg nữa: bị chặn "Lượng mua vượt nhu cầu còn thiếu"</td></tr><tr><td>3</td><td>KHSX146</td><td>PO DMNL61 20 kg DA_DUYET</td><td>KHSX hiện ngay; lập nháp được</td></tr></table>
+<div class="expect">Hai lượt đầu không tạo/gửi được; lượt đủ lượng hiện nguồn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC22-T04 Đủ tổng nhưng sai vật tư</h2>
+<div class="case"><div class="head">UC22-T04 Đủ tổng nhưng sai vật tư</div><div class="body">
+
+<p>KHSX thiếu <b>đường 20 kg và hương 2 kg</b>; PO đường 20 kg đã duyệt. Đường dư không bù cho hương.</p>
+<table><tr><th>Bộ</th><th>KHSX</th><th>PO sinh sẵn</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>KHSX131</td><td>Chỉ có PO đường 20 kg (DA_DUYET)</td><td>Vẫn không hiện nguồn. Lập PO hương 2 kg + duyệt → hiện</td></tr><tr><td>2</td><td>KHSX139</td><td>PO đường 20 + PO hương 1 kg DA_DUYET (DMNL60)</td><td>Không hiện (thiếu 1 kg hương). Bổ sung PO hương 1 kg + duyệt → hiện</td></tr><tr><td>3</td><td>KHSX147</td><td>PO đường 20 + PO hương 2 kg CHO_DUYET (DMNL63)</td><td>Không hiện. Giám đốc duyệt PO hương → hiện</td></tr></table>
+<ul><li>Thử lập PO đường 22 kg (nhiều hơn nhu cầu 20) → bị chặn "Lượng mua vượt nhu cầu còn thiếu sau tồn/PO được duyệt": lượng dư không tồn tại để bù.</li></ul>
+<div class="expect">Nguồn vẫn khóa khi còn thiếu một vật tư.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC22-T05 Nguồn không đúng trạng thái hoặc phạm vi</h2>
+<div class="case"><div class="head">UC22-T05 Nguồn không đúng trạng thái hoặc phạm vi</div><div class="body">
+
+<ol><li>Đăng nhập <code>xuong01</code> (chỉ thuộc Xưởng mẫu) → <b>Thêm mới</b> yêu cầu → mở ô <b>Kế hoạch sản xuất</b>.</li><li>Tìm mã KHSX của bảng: không có trong danh sách.</li><li>Dán đường dẫn chi tiết KHSX đó (hoặc mở qua mục KHSX nếu có quyền) → bị từ chối, không hiển thị nội dung.</li></ol>
+<table><tr><th>Bộ</th><th>KHSX</th><th>Lý do không hợp lệ</th></tr><tr><td>1</td><td>KHSX132</td><td>Đã duyệt, Xưởng B</td></tr><tr><td>2</td><td>KHSX141</td><td>Chờ duyệt, Xưởng mẫu</td></tr><tr><td>3</td><td>KHSX148 và KHSX149</td><td>cả hai</td></tr></table>
+<div class="expect">Không có nguồn hợp lệ; không lộ chi tiết kế hoạch xưởng B (403).</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t06">UC22-T06 Thừa, thiếu hoặc sai dòng snapshot</h2>
+<div class="case"><div class="head">UC22-T06 Thừa, thiếu hoặc sai dòng snapshot</div><div class="body">
+
+<p>Form tự điền dòng theo KHSX; dữ liệu lệch chỉ có thể thử qua API/công cụ (hoặc sửa HTML). Dùng KHSX OK4:</p>
+<table><tr><th>Bộ</th><th>KHSX</th></tr><tr><td>1</td><td>KHSX129</td></tr><tr><td>2</td><td>KHSX137</td></tr><tr><td>3</td><td>KHSX145</td></tr></table>
+<table><tr><th>Dữ liệu gửi lệch</th><th>Kết quả đúng</th></tr>
+<tr><td>Thêm một dòng thừa</td><td>"Phiếu phải có đủ nguyên vật liệu và đúng số lượng trong kế hoạch đã duyệt"</td></tr>
+<tr><td>Bỏ một dòng (chỉ còn đường)</td><td>Như trên</td></tr>
+<tr><td>Không có dòng nào</td><td>Báo thiếu dữ liệu</td></tr>
+<tr><td>Đường 40,001 kg hoặc 39 kg</td><td>"Không được thêm hoặc đổi số lượng so với snapshot"</td></tr>
+<tr><td>Hương 0,2500001 (quá 6 số lẻ) hoặc số âm</td><td>Báo dữ liệu không hợp lệ</td></tr>
+<tr><td>Dòng định mức của KHSX khác</td><td>Bị từ chối</td></tr></table>
+<ul><li>Sau tất cả lần thử: không có yêu cầu mới, tồn và phân công không đổi; gửi đúng snapshot thì tạo được.</li></ul>
+<div class="expect">UI lấy đủ dòng từ snapshot; dữ liệu lệch không gửi được.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t07">UC22-T07 Xóa phiếu nháp</h2>
+<div class="case"><div class="head">UC22-T07 Xóa phiếu nháp</div><div class="body">
+
+<ol><li><code>xuong01</code> lập nháp từ KHSX OK2 (bảng) → ở danh sách bấm <b>Xóa</b> → hộp thoại xác nhận → bấm <b>Hủy</b>: nháp còn nguyên.</li><li>Bấm <b>Xóa</b> lần nữa → <b>Xác nhận</b>: nháp biến mất; mở lại báo không tìm thấy.</li><li>Lập lại nháp, bấm <b>Gửi</b> rồi tìm nút Xóa: không có (API trả "Trạng thái chứng từ không cho phép").</li></ol>
+<table><tr><th>Bộ</th><th>KHSX</th></tr><tr><td>1</td><td>KHSX127</td></tr><tr><td>2</td><td>KHSX135</td></tr><tr><td>3</td><td>KHSX143</td></tr></table>
+<div class="expect">Hủy giữ nháp; xác nhận xóa đúng nháp; phiếu Đã gửi không có thao tác xóa.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t08">UC22-T08 Phân công theo kho và người nhận</h2>
+<div class="case"><div class="head">UC22-T08 Phân công theo kho và người nhận</div><div class="body">
+
+<ol><li><code>xuong01</code> lập và gửi yêu cầu từ KHSX OK3 (bảng).</li><li><code>quanlykho01</code> → <b>Xuất nguyên liệu cho xưởng</b>: ở dòng yêu cầu bấm <b>Phân công</b> (hoặc bấm tên nhân viên), tick <b>Trường Thịnh</b> và <b>Nguyễn Trọng</b> → <b>Lưu</b> (badge chuyển xanh).</li><li>Đăng nhập lần lượt <code>truongthinh</code>, <code>nguyentrong</code> (thấy việc) và <code>giathinh</code> (không thấy).</li></ol>
+<table><tr><th>Bộ</th><th>KHSX</th><th>Phân công</th><th>Người ngoài</th></tr><tr><td>1</td><td>KHSX128</td><td>Trường Thịnh + Nguyễn Trọng</td><td>Gia Thịnh không thấy</td></tr><tr><td>2</td><td>KHSX136</td><td>Gia Thịnh + Nguyễn Trọng</td><td>Trường Thịnh không thấy</td></tr><tr><td>3</td><td>KHSX144</td><td>Trường Thịnh + Gia Thịnh</td><td>Nguyễn Trọng không thấy</td></tr></table>
+<ul><li>Danh sách nhân viên chỉ gồm người có quyền cấp NL ở <b>Kho nguyên liệu mẫu</b>; chọn kho không phải kho nguyên liệu (kho thành phẩm) → "Chỉ kho nguyên liệu".</li><li>Không tick ai → báo thiếu; tài khoản kiểm kê (kiemke01) không phải lựa chọn hợp lệ; <code>xuong01</code> tự phân công → 403.</li><li>Chưa phát sinh sổ kho (kiểm tra Sổ biến động không đổi).</li></ul>
+<div class="expect">Người được giao thấy đúng việc; người ngoài kho không là lựa chọn hợp lệ.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="loi">Lỗi đã ghi nhận khi test UC22</h2><div class="card"><ul>
+<li><b>UC22-L01</b> (ghi chú dữ liệu): đề bài T04 nêu "PO đã duyệt 22 kg đường" nhưng hệ thống chặn PO vượt nhu cầu thiếu (20 kg) nên không thể tồn tại; guide dùng PO 20 kg.</li>
+<li><b>UC22-L02</b> (nhỏ): quản lý kho gọi <code>GET /material-requests</code> bị 403 (phải dùng danh sách phân công/nguồn); thông báo "Không có quyền thực hiện chức năng" không nói rõ nên vào màn nào.</li>
+<li><b>UC22-L03</b> (nhỏ): số lượng quá 6 chữ số thập phân hoặc số âm báo "Invalid request" bằng tiếng Anh.</li></ul></div>
+</main></body></html>

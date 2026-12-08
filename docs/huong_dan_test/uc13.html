@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC13 – Điều phối nhập kho</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC13 – Điều phối nhập kho</h1><p>Vai trò: Quản lý kho · 5 test case · 3 bộ dữ liệu · mật khẩu mọi tài khoản <code>kho123456789</code></p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC13-T01 Phân bổ đúng nguồn QC</a></li><li><a href="#t02">UC13-T02 Nguồn chưa chốt QC</a></li><li><a href="#t03">UC13-T03 Vượt lượng QC còn lại</a></li><li><a href="#t04">UC13-T04 Thiếu sức chứa hoặc vị trí khóa</a></li><li><a href="#t05">UC13-T05 Mở lại phân bổ</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table><tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr><tr><th>Tài khoản</th><td><code>quanlykho01</code></td></tr><tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc13.py</code></td></tr></table></div><div class="note">Thứ tự trong một bộ: T03 → T04 → T01 → T05; T02 độc lập.</div>
+<h2 id="t01">UC13-T01 Phân bổ đúng nguồn QC</h2>
+<div class="case"><div class="head">UC13-T01 Phân bổ đúng nguồn QC</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Quản lý có receipts.allocate, đúng kho/scope; QC đã chốt còn 100 đạt</td></tr><tr><th>Mô tả</th><td>Mở phiếu nhập, phân bổ hai vị trí rồi bấm Xác nhận phân bổ</td></tr><tr><th>Dữ liệu test (docx)</th><td>VT-A 60, VT-B 40, cùng lô/đơn vị</td></tr><tr><th>Kết quả mong muốn</th><td>Phiếu Đã xác nhận đúng phân bổ. Tồn và ledger chưa tăng, sức chứa không bị giữ trước.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>QC <b>QCTP28</b> (đạt 100); VT-A <b>U13-1-A-BA5E</b> · VT-B <b>U13-1-B-BA5E</b></td></tr><tr><td>2</td><td>QC <b>QCTP30</b> (đạt 100); VT-A <b>U13-2-A-BA5E</b> · VT-B <b>U13-2-B-BA5E</b></td></tr><tr><td>3</td><td>QC <b>QCTP32</b> (đạt 100); VT-A <b>U13-3-A-BA5E</b> · VT-B <b>U13-3-B-BA5E</b></td></tr></table><h3>Các bước</h3><ol><li><code>quanlykho01</code> → <b>Nhập kho thành phẩm</b> → <b>Thêm</b>, chọn nguồn QC.</li><li>Dòng 1: VT-A 60; dòng 2: VT-B 40 (cùng lô, đơn vị chai).</li><li>Lưu / Xác nhận phân bổ → phiếu Đã xác nhận.</li><li>Kiểm Tra cứu kho: tồn chưa tăng.</li></ol><div class="expect">Phiếu Đã xác nhận đúng phân bổ. Tồn và ledger chưa tăng, sức chứa không bị giữ trước.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC13-T02 Nguồn chưa chốt QC</h2>
+<div class="case"><div class="head">UC13-T02 Nguồn chưa chốt QC</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Có yêu cầu nhập nhưng QC còn Nháp</td></tr><tr><th>Mô tả</th><td>Mở danh sách nguồn khi điều phối</td></tr><tr><th>Dữ liệu test (docx)</th><td>QC Nháp</td></tr><tr><th>Kết quả mong muốn</th><td>Nguồn chưa đủ điều kiện không được phân bổ thành nhập đạt.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>QC <b>QCTP29</b> đang Nháp</td></tr><tr><td>2</td><td>QC <b>QCTP31</b> đang Nháp</td></tr><tr><td>3</td><td>QC <b>QCTP33</b> đang Nháp</td></tr></table><h3>Các bước</h3><ol><li><code>quanlykho01</code> → <b>Nhập kho thành phẩm</b> → <b>Thêm</b>.</li><li>Tìm nguồn QC Nháp trong danh sách nguồn.</li><li>Không chọn được hoặc không lập được phiếu.</li></ol><div class="expect">Nguồn chưa đủ điều kiện không được phân bổ thành nhập đạt.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC13-T03 Vượt lượng QC còn lại</h2>
+<div class="case"><div class="head">UC13-T03 Vượt lượng QC còn lại</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>QC còn được phép nhập 100</td></tr><tr><th>Mô tả</th><td>Nhập tổng phân bổ 101</td></tr><tr><th>Dữ liệu test (docx)</th><td>VT-A 60, VT-B 41</td></tr><tr><th>Kết quả mong muốn</th><td>Không xác nhận được. Không tăng tồn hoặc chiếm quota sai.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>QC <b>QCTP28</b>; VT-A <b>U13-1-A-BA5E</b> · VT-B <b>U13-1-B-BA5E</b>. <b>Làm trước T01</b> (cùng QC)</td></tr><tr><td>2</td><td>QC <b>QCTP30</b>; VT-A <b>U13-2-A-BA5E</b> · VT-B <b>U13-2-B-BA5E</b>. <b>Làm trước T01</b> (cùng QC)</td></tr><tr><td>3</td><td>QC <b>QCTP32</b>; VT-A <b>U13-3-A-BA5E</b> · VT-B <b>U13-3-B-BA5E</b>. <b>Làm trước T01</b> (cùng QC)</td></tr></table><h3>Các bước</h3><ol><li>Thêm phiếu, chọn QC.</li><li>VT-A 60, VT-B 41 → Lưu/Xác nhận.</li><li>Bị chặn vượt lượng QC; kiểm quota vẫn 100.</li></ol><div class="expect">Không xác nhận được. Không tăng tồn hoặc chiếm quota sai.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC13-T04 Thiếu sức chứa hoặc vị trí khóa</h2>
+<div class="case"><div class="head">UC13-T04 Thiếu sức chứa hoặc vị trí khóa</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Lượng nhập vượt chỗ còn hoặc vị trí bị khóa</td></tr><tr><th>Mô tả</th><td>Thử phân bổ rồi xác nhận</td></tr><tr><th>Dữ liệu test (docx)</th><td>Docx: cần 51 kg, còn 50 kg. Dữ liệu này: vị trí sức chứa 1, nhập 30</td></tr><tr><th>Kết quả mong muốn</th><td>Bị chặn. Không tăng tồn và không tạo giữ chỗ.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>QC <b>QCTP28</b>; vị trí nhỏ <b>U13-1-NHO-BA5E</b> (sức chứa 1). <b>Làm sau T03, trước T01</b></td></tr><tr><td>2</td><td>QC <b>QCTP30</b>; vị trí nhỏ <b>U13-2-NHO-BA5E</b> (sức chứa 1). <b>Làm sau T03, trước T01</b></td></tr><tr><td>3</td><td>QC <b>QCTP32</b>; vị trí nhỏ <b>U13-3-NHO-BA5E</b> (sức chứa 1). <b>Làm sau T03, trước T01</b></td></tr></table><h3>Các bước</h3><ol><li>Thêm phiếu, chọn vị trí nhỏ, số lượng 30.</li><li>Lưu → báo vượt sức chứa (<code>LOCATION_CAPACITY_EXCEEDED</code>).</li><li>Kiểm: không có phiếu mới/không giữ chỗ.</li></ol><div class="expect">Bị chặn. Không tăng tồn và không tạo giữ chỗ.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC13-T05 Mở lại phân bổ</h2>
+<div class="case"><div class="head">UC13-T05 Mở lại phân bổ</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Phiếu đã xác nhận nhưng chưa ghi sổ, quản lý đủ quyền</td></tr><tr><th>Mô tả</th><td>Bấm Mở lại phân bổ, sửa vị trí hợp lệ rồi xác nhận lại</td></tr><tr><th>Dữ liệu test (docx)</th><td>VT-A đổi sang VT-B</td></tr><tr><th>Kết quả mong muốn</th><td>Chứng từ phản ánh phân bổ mới. Tồn và ledger giữ nguyên.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Phiếu vừa lập ở T01 (chưa ghi sổ)</td></tr><tr><td>2</td><td>Phiếu vừa lập ở T01 (chưa ghi sổ)</td></tr><tr><td>3</td><td>Phiếu vừa lập ở T01 (chưa ghi sổ)</td></tr></table><h3>Các bước</h3><ol><li>Mở phiếu ở T01 → <b>Mở lại phân bổ</b>.</li><li>Đổi dòng VT-A sang VT-B (hoặc ngược lại) → xác nhận lại.</li><li>Chi tiết phiếu hiện phân bổ mới; tồn không đổi.</li></ol><div class="expect">Chứng từ phản ánh phân bổ mới. Tồn và ledger giữ nguyên.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+</main></body></html>

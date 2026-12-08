@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC25 – Quản lý thành phẩm (danh mục, quy cách, giá)</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC25 – Quản lý thành phẩm (danh mục, quy cách, giá)</h1><p>Vai trò: Quản lý kho · 8 test case · 3 bộ dữ liệu</p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC25-T01 Tạo SKU chai hoặc lon</a></li><li><a href="#t02">UC25-T02 Dữ liệu bắt buộc và mã duy nhất</a></li><li><a href="#t03">UC25-T03 Quy cách lốc, thùng, pallet</a></li><li><a href="#t04">UC25-T04 Phiên bản quy cách có lịch sử</a></li><li><a href="#t05">UC25-T05 Hạn mặc định và hạn thực tế của lô</a></li><li><a href="#t06">UC25-T06 Giá theo đơn vị và snapshot</a></li><li><a href="#t07">UC25-T07 Khóa SKU có lịch sử</a></li><li><a href="#t08">UC25-T08 Tách quyền xem và sửa</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table>
+<tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr>
+<tr><th>Tài khoản</th><td><code>quanlykho01</code> / <code>kho123456789</code> (duy nhất có quyền xem và sửa danh mục thành phẩm). Phần đơn hàng ở T06, T07 dùng thêm <code>khach01</code> (đặt đơn) và <code>giamdoc01</code> (xác nhận đơn).</td></tr>
+<tr><th>Màn hình</th><td>Menu <b>Thành phẩm → Danh mục thành phẩm</b> (<code>/finished-goods/catalog</code>). Mỗi dòng có <b>Chi tiết</b>, <b>Sửa</b>, <b>Khóa/Mở khóa</b>.</td></tr>
+<tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc20.py</code> (dữ liệu chung UC20 và UC25): 3 SKU <code>TP-UC20-n-…</code> kèm quy cách (lốc 6, thùng 24, pallet 60 thùng = 1.440), giá 100.000 VND/thùng và <b>một đơn hàng đã xác nhận</b> (2 thùng, DH74/DH75/DH76 ở lần sinh đầu). T01–T03 tự tạo SKU mới nên không cần dữ liệu.</td></tr></table></div>
+<div class="note"><b>Quy tắc khi nhập form SKU</b><ul>
+<li><b>Loại bao bì</b> quyết định <b>Đơn vị cơ sở</b>: Lon → Lon; Chai PET/Chai thủy tinh → Chai (ô đơn vị cơ sở tự điền, không nhập tay).</li>
+<li>Mỗi dòng <b>Quy cách đóng gói</b>: <b>Số chai/lon cơ sở</b> = số lon (chai) trong đúng một đơn vị đó. <b>Số thùng trên một pallet</b> chỉ nhập khi đơn vị là Pallet; khi đó Số chai/lon = số thùng × số lon/thùng.</li>
+<li>Quy cách đã lưu là <b>bất biến</b>: chỉ thêm <b>phiên bản mới</b>, không sửa phiên bản cũ. <b>Hiệu lực từ</b> phải là hôm nay hoặc sớm hơn để chọn được ngay.</li>
+<li>Ô ngày hiển thị <b>dd/mm/yyyy</b>.</li></ul></div>
+<h2 id="t01">UC25-T01 Tạo SKU chai hoặc lon</h2>
+<div class="case"><div class="head">UC25-T01 Tạo SKU chai hoặc lon</div><div class="body">
+<table><tr><th>Bộ</th><th>Mã</th><th>Tên</th><th>Loại bao bì</th><th>Dung tích (ml)</th><th>Hạn (ngày)</th><th>Đơn vị cơ sở tự hiện</th></tr><tr><td>1</td><td>TP-T25-A1</td><td>Nước ngọt lon 330 ml (bộ 1)</td><td>Lon</td><td>330</td><td>365</td><td>Lon</td></tr><tr><td>2</td><td>TP-T25-A2</td><td>Nước suối chai PET 500 ml (bộ 2)</td><td>Chai PET</td><td>500</td><td>180</td><td>Chai</td></tr><tr><td>3</td><td>TP-T25-A3</td><td>Nước ép chai thủy tinh 330 ml (bộ 3)</td><td>Chai thủy tinh</td><td>330</td><td>730</td><td>Chai</td></tr></table>
+<ol><li><code>quanlykho01</code> → <b>Danh mục thành phẩm → Thêm mới</b>.</li><li>Nhập <b>Mã</b>, <b>Tên</b>; chọn <b>Loại bao bì</b> → ô <b>Đơn vị cơ sở</b> tự điền (đúng bảng).</li><li><b>Dung tích</b>, <b>Hạn sử dụng (ngày)</b>.</li><li><b>Quy cách đóng gói</b> (thêm 4 dòng): Lon/Chai · 1 · v1 · hôm nay; Lốc · 6; Thùng · 24; Pallet · 60 thùng/pallet · 1.440.</li><li><b>Giá bán</b>: Thùng · 100000. <b>Lưu</b>, mở <b>Chi tiết</b>.</li></ol>
+<ul><li>SKU hiện đủ tiếng Việt: tên, loại bao bì, đơn vị, dung tích (330 ml), hạn (365 ngày), trạng thái Đang dùng.</li><li>Đổi Loại bao bì thì Đơn vị cơ sở đổi theo; hệ thống từ chối cặp sai (PET + Lon).</li></ul>
+<div class="expect">SKU hiển thị đủ thông tin, đúng loại bao bì và đơn vị.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC25-T02 Dữ liệu bắt buộc và mã duy nhất</h2>
+<div class="case"><div class="head">UC25-T02 Dữ liệu bắt buộc và mã duy nhất</div><div class="body">
+<table><tr><th>Bộ</th><th>Thử</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>Lưu lại <code>TP-T25-A1</code> lần 2</td><td>"Mã hoặc phiên bản đã tồn tại" (trùng mã)</td></tr><tr><td>1</td><td>Bỏ trống Tên</td><td>Báo thiếu Tên</td></tr><tr><td>2</td><td>Dung tích 0</td><td>"Số thập phân không hợp lệ" – không tạo</td></tr><tr><td>2</td><td>Dung tích -330</td><td>Báo dữ liệu không hợp lệ</td></tr><tr><td>3</td><td>Mã có dấu cách (<code>TP T25</code>)</td><td>"Mã chỉ gồm chữ/số, dấu gạch, chấm hoặc gạch dưới"</td></tr><tr><td>3</td><td>Hạn 0 hoặc -5 ngày</td><td>Báo dữ liệu không hợp lệ</td></tr></table>
+<ul><li>Mỗi lần lỗi: không tạo SKU (danh sách không có dòng mới), form chỉ rõ trường lỗi.</li><li>Giá âm hoặc chữ; không có dòng quy cách; Pallet không nhập "Số thùng trên một pallet" ("Cần cấu hình số thùng trên một pallet") → đều bị từ chối.</li></ul>
+<div class="expect">Chỉ ra trường lỗi; không tạo SKU trùng hoặc dung tích sai.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC25-T03 Quy cách lốc, thùng, pallet</h2>
+<div class="case"><div class="head">UC25-T03 Quy cách lốc, thùng, pallet</div><div class="body">
+<table><tr><th>Bộ</th><th>Nhập</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>Lốc 6; Thùng 24; Pallet 60 thùng → 1.440</td><td>1 thùng = 24 lon; 1 pallet = 60 × 24 = 1.440</td></tr><tr><td>2</td><td>Lốc 6; Thùng 24; Pallet 80 thùng → 1.920</td><td>Pallet 1.920 (80 × 24)</td></tr><tr><td>3</td><td>Pallet 60 thùng nhưng ghi 1.000 lon</td><td>"Hệ số pallet không khớp số thùng và hệ số thùng đã cấu hình"</td></tr></table>
+<ol><li>Dùng form tạo SKU (T01) hoặc <b>Sửa</b> SKU thêm phiên bản mới.</li><li>Kiểm tra bằng đơn hàng: <code>khach01</code> đặt 2 thùng → quy đổi 48 lon; 1 pallet (bộ 1) = 1.440 lon.</li></ol>
+<ul><li>Mỗi SKU dùng hệ số riêng; không lấy hệ số SKU khác (thử đặt cùng số pallet cho hai SKU có số thùng khác nhau: tổng lon khác nhau).</li></ul>
+<div class="expect">Quy đổi đúng 6/24 và 1.440/1.920; không dùng hệ số SKU khác.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC25-T04 Phiên bản quy cách có lịch sử</h2>
+<div class="case"><div class="head">UC25-T04 Phiên bản quy cách có lịch sử</div><div class="body">
+<table><tr><th>Bộ</th><th>SKU</th><th>Thao tác</th><th>Kết quả đúng</th></tr><tr><td>1</td><td><code>TP-UC20-1-…</code></td><td>v1 thùng 24 → thêm v2 thùng 30</td><td>Đơn cũ (2 thùng v1) vẫn 48 lon; đơn mới chọn v2: 2 thùng = 60 lon</td></tr><tr><td>2</td><td><code>TP-UC20-2-…</code></td><td>thêm v2 thùng 30 hiệu lực hôm nay</td><td>như trên</td></tr><tr><td>3</td><td><code>TP-UC20-3-…</code></td><td>thêm v2 thùng 30 hiệu lực <b>30 ngày sau</b></td><td>Hôm nay v2 chưa chọn được; chỉ v1</td></tr></table>
+<ol><li><b>Danh mục thành phẩm → Sửa</b> SKU. Dòng v1 ở chế độ chỉ đọc; <b>Thêm dòng</b>: Thùng · 30 · Phiên bản 2 · Hiệu lực từ.</li><li><b>Lưu</b>. Mở lại: có đủ v1 và v2.</li><li>Thử sửa số lượng của v1 hoặc lưu lại v2 với số khác → "Quy cách đã lưu là bất biến; hãy thêm phiên bản mới".</li><li><code>khach01</code> tạo đơn, chọn từng phiên bản và xem quy đổi.</li></ol>
+<ul><li>Phiên bản 0 hoặc bỏ trống bị từ chối. Nhảy cóc số phiên bản (v1 → v5) hiện vẫn lưu được.</li></ul>
+<div class="expect">Giữ v1 và số lượng chứng từ cũ; chứng từ mới dùng phiên bản được chọn còn hiệu lực.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC25-T05 Hạn mặc định và hạn thực tế của lô</h2>
+<div class="case"><div class="head">UC25-T05 Hạn mặc định và hạn thực tế của lô</div><div class="body">
+<table><tr><th>Bộ</th><th>SKU</th><th>Lô</th><th>HSD đúng</th></tr><tr><td>1</td><td><code>TP-UC20-1-…</code> (180 ngày)</td><td>NSX hôm nay, bỏ HSD</td><td>HSD = NSX + 180 ngày</td></tr><tr><td>1</td><td>như trên</td><td>NSX hôm nay, HSD = +300</td><td>HSD = +300 ngày</td></tr><tr><td>2</td><td><code>TP-UC20-2-…</code> (365)</td><td>như bộ 1</td><td>+365; +300</td></tr><tr><td>3</td><td><code>TP-UC20-3-…</code> (730)</td><td>như bộ 1</td><td>+730; +300</td></tr></table>
+<ol><li>Tạo hai lô theo UC20-T01 và UC20-T02 (xem hướng dẫn UC20).</li><li>Sau đó <b>Sửa</b> SKU, đổi <b>Hạn sử dụng (ngày)</b> mặc định sang giá trị khác và <b>Lưu</b>.</li><li>Mở lại hai lô cũ: HSD <b>không đổi</b>.</li></ol>
+<div class="expect">Hai lô giữ HSD đã sinh/lưu; đổi mặc định không đổi lô cũ.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t06">UC25-T06 Giá theo đơn vị và snapshot</h2>
+<div class="case"><div class="head">UC25-T06 Giá theo đơn vị và snapshot</div><div class="body">
+<table><tr><th>Bộ</th><th>SKU</th><th>Đổi giá</th></tr><tr><td>1</td><td><code>TP-UC20-1-…</code></td><td>100.000 → 110.000 /thùng</td></tr><tr><td>2</td><td><code>TP-UC20-2-…</code></td><td>100.000 → 110.000</td></tr><tr><td>3</td><td><code>TP-UC20-3-…</code></td><td>100.000 → 99.999,999999 (giá lẻ)</td></tr></table>
+<ol><li>Mở đơn hàng đã xác nhận của SKU (lần sinh đầu: DH74/DH75/DH76): giá 100.000, thành tiền 200.000.</li><li><b>Sửa</b> SKU, đổi <b>Giá bán</b> Thùng sang giá mới → <b>Lưu</b>.</li><li><code>khach01</code> đặt đơn mới 2 thùng và <b>chưa gửi</b> (Nháp): thành tiền <b>tạm tính</b> 220.000 (theo giá mới).</li><li>Gửi và để <code>giamdoc01</code> xác nhận: đơn chốt giá hiệu lực lúc đó.</li></ol>
+<ul><li>Đơn đã xác nhận trước đó <b>vẫn 100.000/200.000</b> (snapshot không đổi).</li><li>Giá 0 vẫn được lưu; giá âm, chữ, quá 6 số lẻ bị từ chối.</li></ul>
+<div class="expect">Đơn xác nhận giữ snapshot; đơn nháp hiển thị tạm tính theo giá hiệu lực.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t07">UC25-T07 Khóa SKU có lịch sử</h2>
+<div class="case"><div class="head">UC25-T07 Khóa SKU có lịch sử</div><div class="body">
+<table><tr><th>Bộ</th><th>SKU có chứng từ đã xác nhận</th></tr><tr><td>1</td><td><code>TP-UC20-1-…</code></td></tr><tr><td>2</td><td><code>TP-UC20-2-…</code></td></tr><tr><td>3</td><td><code>TP-UC20-3-…</code></td></tr></table>
+<ol><li><b>Khóa</b> SKU (xác nhận).</li><li>Đăng nhập <code>khach01</code>: SKU <b>không còn</b> trong danh sách chọn khi đặt đơn mới; đơn cũ vẫn mở được.</li><li><code>quanlykho01</code>: tạo lô mới cho SKU khóa → "Danh mục đã khóa"; <b>Sửa</b> SKU khóa → bị chặn.</li><li><b>Mở khóa</b> để trả dữ liệu về như cũ. Không có nút Xóa (xóa trực tiếp trả 405).</li></ol>
+<div class="expect">Chứng từ cũ truy vết được; SKU khóa không còn là lựa chọn giao dịch mới.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t08">UC25-T08 Tách quyền xem và sửa</h2>
+<div class="case"><div class="head">UC25-T08 Tách quyền xem và sửa</div><div class="body">
+<table><tr><th>Bộ</th><th>Tài khoản</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>quanlykho01</td><td>Xem + thêm + sửa + khóa</td></tr><tr><td>2</td><td>truongthinh, nguyentrong, giathinh, qc01, kehoach01, giamdoc01</td><td>Không có menu Danh mục thành phẩm; mở trực tiếp <code>/finished-goods/catalog</code> → bị từ chối (403)</td></tr><tr><td>3</td><td>khach01, muahang01, xuong01, kiemke01</td><td>như bộ 2</td></tr></table>
+<div class="note">Hiện chỉ <b>quanlykho01</b> có quyền đọc và ghi danh mục; chưa có tài khoản "chỉ đọc" (có <code>products.read</code> mà không có <code>products.write</code>), nên nhánh "chỉ xem, không có Thêm/Sửa" chưa kiểm được bằng tài khoản demo (xem lỗi UC25-L01).</div>
+<div class="expect">Tài khoản ngoài quyền bị chặn cả xem và tạo.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="loi">Lỗi đã ghi nhận khi test UC25</h2><div class="card"><ul>
+<li><b>UC25-L01</b> (ghi chú): không có tài khoản demo chỉ-đọc cho danh mục thành phẩm nên T08 chỉ kiểm được nhánh bị chặn.</li>
+<li><b>UC25-L02</b> (nhỏ): Hạn sử dụng (ngày) không có giới hạn trên (100.000 ngày được lưu); giá bán 0 được lưu.</li>
+<li><b>UC25-L03</b> (nhỏ): có thể tạo SKU không có quy cách đơn vị cơ sở (chỉ lốc/thùng); số phiên bản có thể nhảy cóc (v1 → v5).</li>
+<li><b>UC25-L04</b> (nhỏ): mã SKU chữ thường được chấp nhận nguyên văn (không chuẩn hóa chữ hoa).</li></ul></div>
+</main></body></html>

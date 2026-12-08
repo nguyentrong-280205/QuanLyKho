@@ -59,6 +59,8 @@ $createOrderService = function ($context = GiaTri::Thieu) use (&$fail, &$require
                 'unitName' => TuongThich::lay($l, 'unit_name'),
                 'packagingVersionId' => TuongThich::chuyen('String', [TuongThich::lay($l, 'packaging_id')]),
                 'quantity' => TuongThich::lay($l, 'qty_input'),
+                'quantityBase' => TuongThich::lay($l, 'qty_base'),
+                'baseUnitName' => TuongThich::lay($l, 'base_unit_name'),
                 ...TuongThich::thuocTinh((TuongThich::dung((!TuongThich::bang(TuongThich::lay($l, 'unit_price'), null))) ? (object) [
                     'unitPrice' => TuongThich::lay($l, 'unit_price'),
                     'amount' => TuongThich::lay($l, 'amount'),
@@ -232,6 +234,70 @@ $createOrderService = function ($context = GiaTri::Thieu) use (&$fail, &$require
             return ($result)($c_6, $after);
         }, 201]);
     };
+    // Sửa đơn Nháp: thay ngày giao, thông tin giao hàng và toàn bộ dòng hàng (cùng quy tắc kiểm tra như create).
+    $update = function ($req_u = GiaTri::Thieu) use (&$context, &$profileDeliveryDetails, &$customer, &$validateDueDate, &$fail, &$repo, &$requireRow, &$expectState, &$expectVersion, &$d, &$businessDate, &$now, &$result) {
+        return TuongThich::goi($context, 'write', [$req_u, 'orders.update', function ($c_u = GiaTri::Thieu) use (&$profileDeliveryDetails, &$customer, &$req_u, &$validateDueDate, &$fail, &$repo, &$requireRow, &$expectState, &$expectVersion, &$d, &$businessDate, &$now, &$result) {
+            $principal = TuongThich::lay($req_u, 'principal');
+            $defaults = ($profileDeliveryDetails)(($customer)($c_u, $principal));
+            $before = ($requireRow)(TuongThich::goi($repo, 'one', [$c_u, 'DonHang', (object) [
+                'id' => TuongThich::lay(TuongThich::lay($req_u, 'params'), 'id'),
+                'customer_id' => TuongThich::lay($principal, 'customerId'),
+            ], (object) ['lock' => true]]));
+            $b = TuongThich::lay($req_u, 'body');
+            ($expectVersion)($before, TuongThich::lay($b, 'expectedVersion'));
+            ($expectState)($before, TuongThich::mang(['NHAP']));
+            $deliveryAddress = (TuongThich::dung($v = TuongThich::goi(TuongThich::lay($b, 'deliveryAddress'), 'trim', [], true)) ? $v : TuongThich::lay($defaults, 'deliveryAddress'));
+            $recipient = (TuongThich::dung($v = TuongThich::goi(TuongThich::lay($b, 'recipient'), 'trim', [], true)) ? $v : TuongThich::lay($defaults, 'recipient'));
+            $recipientPhone = (TuongThich::dung($v = TuongThich::goi(TuongThich::lay($b, 'recipientPhone'), 'trim', [], true)) ? $v : TuongThich::lay($defaults, 'recipientPhone'));
+            ($validateDueDate)(TuongThich::lay($b, 'dueDate'));
+            if (!TuongThich::dung($deliveryAddress) || !TuongThich::dung($recipient) || !TuongThich::dung($recipientPhone)) {
+                ($fail)(422, 'ORDER_DELIVERY_DETAILS_REQUIRED', 'Hãy bổ sung tên người nhận, địa chỉ hoặc số điện thoại giao hàng còn thiếu.');
+            }
+            // Kiểm tra mọi dòng mới trước khi xóa dòng cũ.
+            $newLines = [];
+            foreach (TuongThich::lap(TuongThich::goi(TuongThich::lay($b, 'lines'), 'entries', [])) as $entry) {
+                $index = TuongThich::lay($entry, 0);
+                $line = TuongThich::lay($entry, 1);
+                $product = ($requireRow)(TuongThich::goi($repo, 'one', [$c_u, 'ThanhPham', (object) ['id' => TuongThich::lay($line, 'productId')], (object) ['lock' => true]]));
+                ($expectState)($product, TuongThich::mang(['ACTIVE']));
+                $pack = ($requireRow)(TuongThich::goi($repo, 'one', [$c_u, 'QuyCachDongGoi', (object) [
+                    'id' => TuongThich::lay($line, 'packagingVersionId'),
+                    'product_id' => TuongThich::lay($line, 'productId'),
+                    'unit_id' => TuongThich::lay($line, 'unitId'),
+                ]]));
+                $unit = ($requireRow)(TuongThich::goi($repo, 'one', [$c_u, 'DonViTinh', (object) ['id' => TuongThich::lay($line, 'unitId')]]));
+                TuongThich::goi(CacMoDun::lay('shared/product-packaging'), 'validatePackaging', [$product, TuongThich::lay($unit, 'code'), TuongThich::goi($d, 'positive', [TuongThich::lay($pack, 'units_per_pack'), 9])]);
+                if (TuongThich::dung(TuongThich::toan('>', TuongThich::lay($pack, 'effective_from'), ($businessDate)()))) {
+                    ($fail)(422, 'PACKAGING_NOT_EFFECTIVE', 'Quy cách chưa hiệu lực.');
+                }
+                $newLines[] = (object) [
+                    'order_id' => TuongThich::lay($before, 'id'),
+                    'line_no' => TuongThich::toan('+', $index, 1),
+                    'product_id' => TuongThich::lay($product, 'id'),
+                    'unit_id' => TuongThich::lay($line, 'unitId'),
+                    'packaging_id' => TuongThich::lay($pack, 'id'),
+                    'qty_input' => TuongThich::lay($line, 'quantity'),
+                    'factor_snapshot' => TuongThich::lay($pack, 'units_per_pack'),
+                    'qty_base' => TuongThich::goi($d, 'convert', [TuongThich::lay($line, 'quantity'), TuongThich::lay($pack, 'units_per_pack'), true]),
+                ];
+            }
+            TuongThich::goi($c_u, 'execute', ['DELETE FROM ChiTietDonHang WHERE order_id=?', TuongThich::mang([TuongThich::lay($before, 'id')])]);
+            foreach ($newLines as $row) {
+                TuongThich::goi($repo, 'insert', [$c_u, 'ChiTietDonHang', $row]);
+            }
+            TuongThich::goi($repo, 'update', [$c_u, 'DonHang', (object) ['id' => TuongThich::lay($before, 'id')], (object) [
+                'due_date' => TuongThich::lay($b, 'dueDate'),
+                'delivery_address' => $deliveryAddress,
+                'recipient' => $recipient,
+                'recipient_phone' => $recipientPhone,
+                'version' => TuongThich::toan('+', TuongThich::lay($before, 'version'), 1),
+                'updated_at' => ($now)(),
+            ]]);
+            $after = ($requireRow)(TuongThich::goi($repo, 'one', [$c_u, 'DonHang', (object) ['id' => TuongThich::lay($before, 'id')]]));
+            TuongThich::goi($repo, 'audit', [$c_u, $principal, 'orders.update', 'DonHang', TuongThich::lay($before, 'id'), $before, $after, TuongThich::lay($req_u, 'correlationId')]);
+            return ($result)($c_u, $after);
+        }]);
+    };
     $submit = function ($req_5 = GiaTri::Thieu) use (&$context, &$customer, &$requireRow, &$repo, &$expectVersion, &$expectState, &$validateDueDate, &$fail, &$d, &$policy, &$now, &$result) {
         return TuongThich::goi($context, 'write', [$req_5, 'orders.submit', function ($c_7 = GiaTri::Thieu) use (&$customer, &$req_5, &$requireRow, &$repo, &$expectVersion, &$expectState, &$validateDueDate, &$fail, &$d, &$policy, &$now, &$result) {
             ($customer)($c_7, TuongThich::lay($req_5, 'principal'));
@@ -345,6 +411,7 @@ $createOrderService = function ($context = GiaTri::Thieu) use (&$fail, &$require
         'read' => $read,
         'deliveryDefaults' => $deliveryDefaults,
         'create' => $create,
+        'update' => $update,
         'submit' => $submit,
         'confirm' => $confirm,
         'reject' => $reject,

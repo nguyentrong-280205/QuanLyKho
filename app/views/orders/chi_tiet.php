@@ -8,13 +8,14 @@ $totalAmount = $draft ? ($detail->estimatedTotalAmount ?? null) : ($detail->tota
     <?php if ($draft): ?><p class="text-xs text-slate-500">Tạm tính theo giá đang hiệu lực. Đơn giá và thành tiền được chốt khi bạn bấm Xác nhận đơn.</p><?php endif ?>
     <div class="overflow-x-auto">
         <table class="wms-table responsive-records" aria-label="Mặt hàng đặt">
-            <thead><tr><?php foreach (['Thành phẩm', 'Số lượng', 'Đơn vị', 'Đơn giá VND', 'Thành tiền VND'] as $column): ?><th scope="col"><?= $e($column) ?></th><?php endforeach ?></tr></thead>
+            <thead><tr><?php foreach (['Thành phẩm', 'Số lượng', 'Đơn vị', 'Lượng quy đổi', 'Đơn giá VND', 'Thành tiền VND'] as $column): ?><th scope="col"><?= $e($column) ?></th><?php endforeach ?></tr></thead>
             <tbody>
                 <?php foreach ($detail->lines as $item): ?>
                 <tr class="responsive-record">
                     <td class="responsive-key" data-label="Thành phẩm"><?= $e($item->productName) ?></td>
                     <td data-label="Số lượng"><?= $e($money($item->quantity)) ?></td>
                     <td data-label="Đơn vị"><?= $e($item->unitName) ?></td>
+                    <td data-label="Lượng quy đổi"><?= $e(isset($item->quantityBase) ? $money($item->quantityBase) . ' ' . ($item->baseUnitName ?? '') : '—') ?></td>
                     <td data-label="Đơn giá VND"><?= $e($money($draft ? ($item->estimatedUnitPrice ?? 'Chưa cấu hình giá') : ($item->unitPrice ?? '—'))) ?></td>
                     <td data-label="Thành tiền VND"><?= $e($money($draft ? ($item->estimatedAmount ?? '—') : ($item->amount ?? '—'))) ?></td>
                 </tr>
@@ -41,5 +42,6 @@ if ($detail->status === 'CHO_XAC_NHAN' && in_array('orders.confirm', $principal-
 ?>
 <div class="wms-dialog-footer">
     <a class="wms-button" href="<?= $return ?>"><?= $xemTruoc ? 'Hủy' : 'Đóng' ?></a>
+    <?php if ($detail->status === 'NHAP' && in_array('orders.create', $principal->permissions, true)): ?><a class="wms-button" id="sua-trong-chi-tiet-<?= $e($detail->id) ?>" href="<?= $open('orders.update', ['id' => $detail->id]) ?>">Sửa</a><?php endif ?>
     <?php if ($buocTiep !== null): ?><a class="wms-button wms-button--primary" id="buoc-xac-nhan-<?= $e($detail->id) ?>" href="<?= $open($buocTiep[0], ['id' => $detail->id, 'buoc' => 'xacnhan']) ?>"><?= $e($buocTiep[1]) ?></a><?php endif ?>
 </div>

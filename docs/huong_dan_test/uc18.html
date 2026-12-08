@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC18 – Xử lý hàng lỗi hoặc hàng trả</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC18 – Xử lý hàng lỗi hoặc hàng trả</h1><p>5 test case đơn giản nhất · 3 bộ dữ liệu · mật khẩu mọi tài khoản <code>kho123456789</code></p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC18-T01 Lập phương án xử lý hàng trả</a></li><li><a href="#t05">UC18-T05 Thực hiện khi chưa duyệt</a></li><li><a href="#t02">UC18-T02 Duyệt độc lập</a></li><li><a href="#t04">UC18-T04 Từ chối hoặc thiếu lý do</a></li><li><a href="#t07">UC18-T07 Tiêu hủy</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table><tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr><tr><th>Tài khoản</th><td><code>quanlykho01</code> (lập, gửi duyệt, thực hiện) · <code>giamdoc01</code> (duyệt/từ chối)</td></tr><tr><th>Màn hình</th><td><b>Xử lý hàng lỗi/hàng trả</b></td></tr><tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc18.py</code> – 3 bộ</td></tr></table></div><div class="note">Thứ tự: T01 → T05 → T02 → T04 → T07.</div>
+<h2 id="t01">UC18-T01 Lập phương án xử lý hàng trả</h2>
+<div class="case"><div class="head">UC18-T01 Lập phương án xử lý hàng trả</div><div class="body">
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>QC QCTRA13 (không đạt 12 chai FAILED)</td><td>Tạo phương án Tiêu hủy 4 chai kèm lý do → gửi duyệt → CHO_DUYET (tối đa thêm 4 chai theo quota).</td></tr><tr><td>2</td><td>QC QCTRA15 (không đạt 12 chai FAILED)</td><td>Tạo phương án Tiêu hủy 4 chai kèm lý do → gửi duyệt → CHO_DUYET (tối đa thêm 4 chai theo quota).</td></tr><tr><td>3</td><td>QC QCTRA17 (không đạt 12 chai FAILED)</td><td>Tạo phương án Tiêu hủy 4 chai kèm lý do → gửi duyệt → CHO_DUYET (tối đa thêm 4 chai theo quota).</td></tr></table><ol><li><code>quanlykho01</code> → <b>Xử lý hàng lỗi/hàng trả</b> → <b>Thêm</b> → chọn nguồn QC, phương pháp, số lượng 4, lý do → <b>Gửi duyệt</b>.</li></ol><div class="expect">Phương án Chờ duyệt.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC18-T05 Thực hiện khi chưa duyệt</h2>
+<div class="case"><div class="head">UC18-T05 Thực hiện khi chưa duyệt</div><div class="body">
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>Phương án XLHL01 (CHO_DUYET)</td><td>Bấm thực hiện → bị chặn; tồn FAILED không đổi.</td></tr><tr><td>2</td><td>Phương án XLHL05 (CHO_DUYET)</td><td>Bấm thực hiện → bị chặn; tồn FAILED không đổi.</td></tr><tr><td>3</td><td>Phương án XLHL09 (CHO_DUYET)</td><td>Bấm thực hiện → bị chặn; tồn FAILED không đổi.</td></tr></table><ol><li>Mở phương án → <b>Thực hiện</b>.</li></ol><div class="expect">Không thực hiện được.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC18-T02 Duyệt độc lập</h2>
+<div class="case"><div class="head">UC18-T02 Duyệt độc lập</div><div class="body">
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>Phương án XLHL01 (CHO_DUYET)</td><td><code>giamdoc01</code> duyệt → DA_DUYET.</td></tr><tr><td>2</td><td>Phương án XLHL05 (CHO_DUYET)</td><td><code>giamdoc01</code> duyệt → DA_DUYET.</td></tr><tr><td>3</td><td>Phương án XLHL09 (CHO_DUYET)</td><td><code>giamdoc01</code> duyệt → DA_DUYET.</td></tr></table><ol><li><code>giamdoc01</code> → mở phương án → <b>Phê duyệt</b>.</li></ol><div class="expect">Trạng thái Đã duyệt.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC18-T04 Từ chối hoặc thiếu lý do</h2>
+<div class="case"><div class="head">UC18-T04 Từ chối hoặc thiếu lý do</div><div class="body">
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>Phương án XLHL02 (CHO_DUYET)</td><td>Từ chối không lý do → <code>REASON_REQUIRED</code>; có lý do → TU_CHOI.</td></tr><tr><td>2</td><td>Phương án XLHL06 (CHO_DUYET)</td><td>Từ chối không lý do → <code>REASON_REQUIRED</code>; có lý do → TU_CHOI.</td></tr><tr><td>3</td><td>Phương án XLHL10 (CHO_DUYET)</td><td>Từ chối không lý do → <code>REASON_REQUIRED</code>; có lý do → TU_CHOI.</td></tr></table><ol><li><code>giamdoc01</code> → <b>Từ chối</b> để trống lý do → lỗi.</li><li>Nhập lý do → từ chối thành công.</li></ol><div class="expect">Bắt buộc lý do.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t07">UC18-T07 Tiêu hủy</h2>
+<div class="case"><div class="head">UC18-T07 Tiêu hủy</div><div class="body">
+<table><tr><th>Bộ</th><th>Dữ liệu</th><th>Kết quả đúng</th></tr><tr><td>1</td><td>Phương án XLHL03 (DA_DUYET) – nguồn QC QCTRA14</td><td>Thực hiện → tồn FAILED giảm 4, phương án DA_THUC_HIEN.</td></tr><tr><td>2</td><td>Phương án XLHL07 (DA_DUYET) – nguồn QC QCTRA16</td><td>Thực hiện → tồn FAILED giảm 4, phương án DA_THUC_HIEN.</td></tr><tr><td>3</td><td>Phương án XLHL11 (DA_DUYET) – nguồn QC QCTRA18</td><td>Thực hiện → tồn FAILED giảm 4, phương án DA_THUC_HIEN.</td></tr></table><ol><li><code>quanlykho01</code> → mở phương án → <b>Thực hiện</b>.</li></ol><div class="expect">Tồn FAILED giảm đúng 4.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="loi">Ghi chú</h2><div class="card">Đã bỏ T03 (không dựng được bằng vai trò), T06, T08.</div>
+</main></body></html>

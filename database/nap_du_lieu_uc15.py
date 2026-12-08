@@ -5,7 +5,7 @@ Chạy SAU nap_du_lieu_demo.py:
 
 Vì FEFO tính theo từng mặt hàng (SKU) trong kho, mỗi bộ có SKU riêng nên các bộ/case không giẫm lên nhau:
   - SKU "A" của bộ n (TP-UC15-n-A): lô A (HSD sớm, 40), lô B (HSD muộn, 60), lô hết hạn (30), lô cách ly QUARANTINE (30)
-        -> T01, T06, T07, T02, T03 (làm theo thứ tự này: T01 giữ tồn -> T06 gia hạn -> T07 giải phóng -> T02 -> T03)
+        -> T01, T04, T05, T02, T03 (thứ tự: T01 giữ tồn -> T04 gia hạn -> T05 giải phóng -> T02 -> T03)
   - SKU "B" của bộ n (TP-UC15-n-B): lô A 40 + lô B 60, hai đơn cùng cần 70 -> T05
   - T04: đơn nháp (chưa xác nhận), yêu cầu cấp NL nháp, và kho "DEMO-KB" ngoài phạm vi quản lý kho
   - T08: KHSX đã duyệt + yêu cầu cấp NL đã gửi cần 30 kg (chưa lập phiếu xuất)
@@ -198,8 +198,8 @@ lotc = lambda l: l['code']
 for s in sets:
     a, b = s['A'], s['B']
     print(f"\n=== BỘ {s['n']} ===")
-    print(f"T01/T06/T07/T02/T03 (SKU A, TP-UC15-{s['n']}-A-*): lô A {lotc(a['lotA'])} (40, HSD +20 ngày) | lô B {lotc(a['lotB'])} (60, HSD +40) | hết hạn {lotc(a['lotX'])} (30) | cách ly {lotc(a['lotQ'])} (30)")
-    print(f"   T01 đơn {s['o_t01']['code']} (lấy 70: 40 lô A + 30 lô B) -> sau đó T06 gia hạn, T07 giải phóng; T02 đơn {s['o_t02']['code']}; T03 đơn {s['o_t03']['code']}")
+    print(f"T01/T04/T05/T02/T03 (SKU A, TP-UC15-{s['n']}-A-*): lô A {lotc(a['lotA'])} (40, HSD +20 ngày) | lô B {lotc(a['lotB'])} (60, HSD +40) | hết hạn {lotc(a['lotX'])} (30) | cách ly {lotc(a['lotQ'])} (30)")
+    print(f"   T01 đơn {s['o_t01']['code']} (lấy 70: 40 lô A + 30 lô B) -> sau đó T04 gia hạn, T05 giải phóng; T02 đơn {s['o_t02']['code']}; T03 đơn {s['o_t03']['code']}")
     print(f"T05 (SKU B): lô {lotc(b['lotA'])} (40) + {lotc(b['lotB'])} (60); hai đơn cùng cần 70: {s['o_t05a']['code']} và {s['o_t05b']['code']}")
     print(f"T04: đơn nháp {s['o_t04']['code']}; yêu cầu cấp NL nháp {s['mr_t04']['code']}; kho ngoài phạm vi DEMO-KB")
     print(f"T08: yêu cầu cấp NL đã gửi {s['mr_t08']['code']} (30 kg, KHSX {s['plan_t08']['code']})")

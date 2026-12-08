@@ -23,12 +23,22 @@ function setOptions(select, placeholder, entries) {
     select.replaceChildren(new Option(placeholder, ''), ...entries.map(([value, label]) => new Option(label, value)));
 }
 
+function packLabel(pack) {
+    return pack.unitName + ' × ' + String(pack.unitsPerPack).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') + ' ' + pack.baseName + ' — v' + pack.revision;
+}
+
+// Quy cách tự áp theo đơn vị: phiên bản mới nhất đã có hiệu lực, người dùng không phải chọn.
 function fillPacks(row) {
     const packs = catalog[row.querySelector('[data-order-product]').value] ?? [];
     const unit = row.querySelector('[data-order-unit]').value;
-    setOptions(row.querySelector('[data-order-pack]'), 'Chọn phiên bản quy cách', packs
-        .filter(pack => String(pack.unitId) === unit)
-        .map(pack => [pack.id, pack.unitName + ' × ' + String(pack.unitsPerPack).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') + ' ' + pack.baseName + ' — v' + pack.revision]));
+    const today = new Date().toISOString().slice(0, 10);
+    let chosen = null;
+    for (const pack of packs.filter(item => String(item.unitId) === unit)) {
+        if (pack.effectiveFrom && pack.effectiveFrom > today && chosen) continue;
+        if (!chosen || Number(pack.revision) >= Number(chosen.revision)) chosen = pack;
+    }
+    row.querySelector('[data-order-pack]').value = chosen ? chosen.id : '';
+    row.querySelector('[data-order-pack-label]').textContent = chosen ? packLabel(chosen) : 'Tự áp theo đơn vị đặt';
 }
 
 function scaled(value, digits) {
@@ -46,7 +56,7 @@ function updateConversion(row) {
     const total = qty && factor ? qty * factor : 0n;
     row.querySelector('[data-order-conversion]').textContent = total > 0n && total % base === 0n
         ? 'Số lượng quy đổi: ' + (total / base).toLocaleString('vi-VN') + ' ' + pack.baseName
-        : 'Chọn quy cách và nhập số lượng quy đổi ra chai/lon nguyên.';
+        : 'Chọn đơn vị và nhập số lượng quy đổi ra chai/lon nguyên.';
 }
 
 function syncRemove() {

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC12 – Xuất kho thành phẩm giao hàng</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC12 – Xuất kho thành phẩm giao hàng</h1><p>Vai trò: Nhân viên kho · 5 test case · 3 bộ dữ liệu · mật khẩu mọi tài khoản <code>kho123456789</code></p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC12-T01 Ghi sổ xuất đã giữ tồn</a></li><li><a href="#t02">UC12-T02 Phiếu chưa xác nhận phân bổ</a></li><li><a href="#t03">UC12-T03 Thao tác lặp</a></li><li><a href="#t04">UC12-T04 Xác nhận giao một phần</a></li><li><a href="#t05">UC12-T05 Giao vượt lượng đã xuất</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table><tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr><tr><th>Tài khoản</th><td><code>truongthinh</code></td></tr><tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc12.py</code></td></tr></table></div><div class="note">Thứ tự: T02 độc lập; T01 → T03 trên cùng phiếu; T04 → T05 trên cùng phiếu.</div>
+<h2 id="t01">UC12-T01 Ghi sổ xuất đã giữ tồn</h2>
+<div class="case"><div class="head">UC12-T01 Ghi sổ xuất đã giữ tồn</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Phiếu SALE đã xác nhận phân bổ, giữ tồn còn hiệu lực, nhân viên đúng kho</td></tr><tr><th>Mô tả</th><td>Mở Xuất kho thành phẩm, đối chiếu lô/vị trí rồi bấm Ghi sổ xuất kho</td></tr><tr><th>Dữ liệu test (docx)</th><td>Tồn 100 lon, phiếu giữ 40 lon</td></tr><tr><th>Kết quả mong muốn</th><td>Phiếu Hoàn thành, tồn còn 60 lon, giữ của phiếu được tiêu thụ và có ledger −40.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Phiếu <b>PX71</b> (đơn DH174, giữ 6 chai) – DA_XAC_NHAN</td></tr><tr><td>2</td><td>Phiếu <b>PX74</b> (đơn DH177, giữ 6 chai) – DA_XAC_NHAN</td></tr><tr><td>3</td><td>Phiếu <b>PX77</b> (đơn DH180, giữ 6 chai) – DA_XAC_NHAN</td></tr></table><h3>Các bước</h3><ol><li><code>truongthinh</code> → <b>Xuất kho thành phẩm</b>, mở phiếu.</li><li>Đối chiếu lô và vị trí.</li><li>Bấm <b>Ghi sổ xuất kho</b>; phiếu Hoàn thành.</li><li>Mở <b>Tra cứu kho</b>: tồn lô giảm 6, giữ tồn về 0; sổ kho có dòng −6.</li></ol><div class="expect">Phiếu Hoàn thành, tồn còn 60 lon, giữ của phiếu được tiêu thụ và có ledger −40.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC12-T02 Phiếu chưa xác nhận phân bổ</h2>
+<div class="case"><div class="head">UC12-T02 Phiếu chưa xác nhận phân bổ</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Phiếu xuất đang Nháp hoặc Đã phân bổ</td></tr><tr><th>Mô tả</th><td>Tìm thao tác ghi sổ bằng tài khoản nhân viên</td></tr><tr><th>Dữ liệu test (docx)</th><td>Phiếu SALE chưa có hold hiệu lực</td></tr><tr><th>Kết quả mong muốn</th><td>Chưa ghi sổ được. Tồn và ledger không đổi.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Phiếu <b>PX72</b> (đơn DH175) – chưa xác nhận phân bổ</td></tr><tr><td>2</td><td>Phiếu <b>PX75</b> (đơn DH178) – chưa xác nhận phân bổ</td></tr><tr><td>3</td><td>Phiếu <b>PX78</b> (đơn DH181) – chưa xác nhận phân bổ</td></tr></table><h3>Các bước</h3><ol><li><code>truongthinh</code> mở phiếu.</li><li>Tìm nút <b>Ghi sổ xuất kho</b> (không có hoặc bị chặn).</li><li>Kiểm tồn không đổi.</li></ol><div class="expect">Chưa ghi sổ được. Tồn và ledger không đổi.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC12-T03 Thao tác lặp</h2>
+<div class="case"><div class="head">UC12-T03 Thao tác lặp</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Phiếu đủ điều kiện, hai tab cùng phiên bản</td></tr><tr><th>Mô tả</th><td>Ghi sổ tại tab thứ nhất rồi thử lại ở tab thứ hai</td></tr><tr><th>Dữ liệu test (docx)</th><td>Cùng mã phiếu và cùng dòng lô</td></tr><tr><th>Kết quả mong muốn</th><td>Chỉ một StockPosting và một lần giảm tồn.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Dùng lại phiếu <b>PX71</b> của T01 (mở sẵn ở tab 2 trước khi ghi sổ)</td></tr><tr><td>2</td><td>Dùng lại phiếu <b>PX74</b> của T01 (mở sẵn ở tab 2 trước khi ghi sổ)</td></tr><tr><td>3</td><td>Dùng lại phiếu <b>PX77</b> của T01 (mở sẵn ở tab 2 trước khi ghi sổ)</td></tr></table><h3>Các bước</h3><ol><li>Trước T01, mở phiếu ở hai tab.</li><li>Tab 1: ghi sổ.</li><li>Tab 2: bấm ghi sổ → bị chặn (phiên bản cũ/đã ghi sổ).</li><li>Tồn chỉ giảm 6 một lần.</li></ol><div class="expect">Chỉ một StockPosting và một lần giảm tồn.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC12-T04 Xác nhận giao một phần</h2>
+<div class="case"><div class="head">UC12-T04 Xác nhận giao một phần</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Phiếu đã ghi sổ, có đợt giao hàng</td></tr><tr><th>Mô tả</th><td>Mở Giao hàng thành công, xác nhận lượng thực giao</td></tr><tr><th>Dữ liệu test (docx)</th><td>Giao 4/6 chai (docx: 30/40 lon)</td></tr><tr><th>Kết quả mong muốn</th><td>Ghi nhận phần đã giao, còn phần chưa giao. Xác nhận giao không trừ kho lần hai.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Phiếu <b>PX73</b> (đơn DH176) đã ghi sổ 6 chai, đợt giao chờ xác nhận</td></tr><tr><td>2</td><td>Phiếu <b>PX76</b> (đơn DH179) đã ghi sổ 6 chai, đợt giao chờ xác nhận</td></tr><tr><td>3</td><td>Phiếu <b>PX79</b> (đơn DH182) đã ghi sổ 6 chai, đợt giao chờ xác nhận</td></tr></table><h3>Các bước</h3><ol><li><code>truongthinh</code> → <b>Giao hàng thành công</b>, mở đợt giao của phiếu.</li><li>Nhập lượng thực giao 4 → xác nhận.</li><li>Kiểm: đã giao 4, còn 2; tồn kho không đổi so với sau ghi sổ.</li></ol><div class="expect">Ghi nhận phần đã giao, còn phần chưa giao. Xác nhận giao không trừ kho lần hai.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC12-T05 Giao vượt lượng đã xuất</h2>
+<div class="case"><div class="head">UC12-T05 Giao vượt lượng đã xuất</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Đã ghi sổ và xác nhận giao một phần</td></tr><tr><th>Mô tả</th><td>Thử xác nhận thêm lượng lớn hơn phần còn lại</td></tr><tr><th>Dữ liệu test (docx)</th><td>Giao thêm 3 chai khi chỉ còn 2 (docx: 11 lon)</td></tr><tr><th>Kết quả mong muốn</th><td>Bị chặn vì vượt quota giao. Số đã giao vẫn không đổi.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Phiếu <b>PX73</b> sau T04</td></tr><tr><td>2</td><td>Phiếu <b>PX76</b> sau T04</td></tr><tr><td>3</td><td>Phiếu <b>PX79</b> sau T04</td></tr></table><h3>Các bước</h3><ol><li>Mở lại đợt giao của phiếu sau T04.</li><li>Xác nhận giao thêm 3.</li><li>Hệ thống từ chối; số đã giao vẫn 4.</li></ol><div class="expect">Bị chặn vì vượt quota giao. Số đã giao vẫn không đổi.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+</main></body></html>

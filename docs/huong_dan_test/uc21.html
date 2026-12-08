@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC21 – Nhập kho nguyên liệu</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC21 – Nhập kho nguyên liệu</h1><p>Vai trò: Quản lý kho lập phiếu, Nhân viên kho được giao ghi sổ · 8 test case · 3 bộ dữ liệu</p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC21-T01 Ghi sổ nguyên liệu đạt QC</a></li><li><a href="#t02">UC21-T02 Nhập nhiều đợt từ cùng dòng QC</a></li><li><a href="#t03">UC21-T03 Vượt lượng đạt còn lại</a></li><li><a href="#t04">UC21-T04 Hàng không đạt QC</a></li><li><a href="#t05">UC21-T05 Vị trí không đúng nhóm vật tư</a></li><li><a href="#t06">UC21-T06 Sức chứa hoặc khóa thay đổi trước ghi sổ</a></li><li><a href="#t07">UC21-T07 Sai quyền / sai người nhận phiếu</a></li><li><a href="#t08">UC21-T08 Ghi sổ lặp hoặc tab cũ</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table>
+<tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr>
+<tr><th>Tài khoản</th><td><code>quanlykho01</code> (lập phiếu, chọn nhân viên) · <code>nguyentrong</code> (nhân viên kho được giao, ghi sổ) · <code>truongthinh</code>, <code>giathinh</code> (nhân viên kho khác, KHÔNG được giao) · <code>qc01</code>, <code>muahang01</code>, <code>xuong01</code> (không có quyền) — mật khẩu <code>kho123456789</code></td></tr>
+<tr><th>Màn hình</th><td>Menu <b>Nguyên liệu → Nhập kho nguyên liệu</b> (<code>/materials/receipts</code>). Form: <b>Kho tiếp nhận</b>, <b>Nhân viên thực hiện nhập kho</b>, các dòng <b>Phân bổ hàng nhập</b> (Kết quả QC đã xác nhận, Vị trí nhập, Đơn vị nhập, Số lượng).</td></tr>
+<tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc21.py</code>. Mỗi kịch bản × mỗi bộ có một <b>Biên bản QC nguyên liệu đã xác nhận</b> riêng (xem bảng). <b>Dữ liệu bị tiêu thụ khi test</b>: chạy lại script để có bộ QC mới (mã QC sẽ đổi, dùng mã script in ra).</td></tr></table></div>
+<h3>Biên bản QC sinh sẵn (lần sinh hiện tại)</h3><div class="card"><table>
+<tr><th>Kịch bản</th><th>Bộ 1</th><th>Bộ 2</th><th>Bộ 3</th><th>Số liệu QC</th></tr>
+<tr><td>T01</td><td>QCNL20</td><td>QCNL21</td><td>QCNL22</td><td>giao 55, đạt 55</td></tr>
+<tr><td>T02 + T03</td><td>QCNL23</td><td>QCNL24</td><td>QCNL25</td><td>giao 100, đạt 100</td></tr>
+<tr><td>T04</td><td>QCNL26</td><td>QCNL27</td><td>QCNL28</td><td>giao 100, đạt 80, loại 20</td></tr>
+<tr><td>T06</td><td>QCNL29</td><td>QCNL30</td><td>QCNL31</td><td>giao 50, đạt 50</td></tr>
+<tr><td>T08</td><td>QCNL32</td><td>QCNL33</td><td>QCNL34</td><td>giao 50, đạt 50</td></tr></table>
+<p>Vị trí ở <b>Kho nguyên liệu mẫu</b>: "U21 bộ n VT lớn" (sức chứa 1.000 kg), "U21 bộ n VT nhỏ" (40 kg), "U21 bộ n VT khóa" (dùng để khóa kiểm kê ở T06). Nguyên liệu: "Bột mì U21 Txx bộ n". Đơn vị luôn là <b>Kilôgam</b>.</p></div>
+<div class="note"><b>Cách làm chung một phiếu nhập:</b><ol>
+<li><code>quanlykho01</code> → <b>Nhập kho nguyên liệu → Thêm mới</b>.</li>
+<li><b>Nhân viên thực hiện nhập kho</b>: tick <b>Nguyễn Trọng</b> (bắt buộc ít nhất một người). Dòng <b>Phân bổ hàng nhập</b>: chọn <b>Kết quả QC đã xác nhận</b> (mã QC) → lô tự điền; chọn <b>Vị trí nhập</b>, <b>Đơn vị</b> = Kilôgam, nhập <b>Số lượng</b> → <b>Lưu</b>. Phiếu ở trạng thái <b>Đã xác nhận</b> (nếu hiện "Đã phân bổ" thì bấm <b>Gửi nhân viên nhập kho</b>).</li>
+<li>Đăng xuất, đăng nhập <code>nguyentrong</code> → mở phiếu được giao → <b>Ghi sổ</b>. Phiếu thành <b>Hoàn thành</b>.</li></ol>
+Kiểm tra tồn ở <b>Tồn kho và lô hàng</b> (tìm mã lô) và <b>Sổ biến động</b>.</div>
+<h2 id="t01">UC21-T01 Ghi sổ nguyên liệu đạt QC</h2>
+<div class="case"><div class="head">UC21-T01 Ghi sổ nguyên liệu đạt QC</div><div class="body">
+
+<p>Làm theo "Cách làm chung" với QC của kịch bản T01, nhập <b>50 kg</b> vào <b>VT lớn</b> cùng bộ.</p>
+<table><tr><th>Bộ</th><th>QC</th><th>Vị trí</th><th>Số lượng</th><th>Kết quả đúng</th></tr>
+<tr><td>1</td><td>QCNL20</td><td>U21 bộ 1 VT lớn</td><td>50</td><td>Tồn lô 0 → 50 kg; Sổ biến động 1 dòng +50 (trước 0, sau 50), người thực hiện Nguyễn Trọng</td></tr>
+<tr><td>2</td><td>QCNL21</td><td>U21 bộ 2 VT lớn</td><td>50</td><td>như trên</td></tr>
+<tr><td>3</td><td>QCNL22</td><td>U21 bộ 3 VT lớn</td><td>50</td><td>như trên</td></tr></table>
+<ul><li>Phiếu chưa ghi sổ thì tồn <b>chưa</b> tăng (kiểm tra trước khi ghi sổ).</li>
+<li>Sau khi ghi sổ, lập thêm phiếu 6 kg từ cùng QC (còn 5 kg đạt) → bị chặn "vượt phần lượng QC".</li>
+<li>Đăng nhập <code>truongthinh</code> hoặc <code>giathinh</code>: <b>không thấy</b> phiếu này trong danh sách (mở trực tiếp báo không tìm thấy).</li></ul>
+<div class="expect">Tồn tăng đúng 50 kg tại lô/vị trí; sổ ghi một lần với người thực hiện.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC21-T02 Nhập nhiều đợt từ cùng dòng QC</h2>
+<div class="case"><div class="head">UC21-T02 Nhập nhiều đợt từ cùng dòng QC</div><div class="body">
+
+<p>Lập <b>hai phiếu</b> từ cùng một QC (giao 100, đạt 100): đợt 1 = 60 kg, ghi sổ; đợt 2 = 40 kg, ghi sổ.</p>
+<table><tr><th>Bộ</th><th>QC</th><th>Vị trí</th><th>Đợt 1</th><th>Đợt 2</th><th>Kết quả</th></tr>
+<tr><td>1</td><td>QCNL23</td><td>U21 bộ 1 VT lớn</td><td>60</td><td>40</td><td>Tồn 60 → 100; sổ: +60 (0→60), +40 (60→100)</td></tr>
+<tr><td>2</td><td>QCNL24</td><td>U21 bộ 2 VT lớn</td><td>60</td><td>40</td><td>như trên</td></tr>
+<tr><td>3</td><td>QCNL25</td><td>U21 bộ 3 VT lớn</td><td>60</td><td>40</td><td>như trên</td></tr></table>
+<ul><li>Khi lập đợt 2, ô chọn QC phải còn <b>40 kg khả dụng</b>.</li><li>Sau đợt 2, QC không còn được chọn (hết lượng); lập thêm 1 kg → bị chặn.</li></ul>
+<div class="expect">Đợt 2 ghi đúng 40 kg; tổng nhập từ nguồn = 100 kg.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC21-T03 Vượt lượng đạt còn lại</h2>
+<div class="case"><div class="head">UC21-T03 Vượt lượng đạt còn lại</div><div class="body">
+
+<p>Dùng QC của T02 <b>sau khi đợt 1 (60 kg) đã ghi sổ</b>, lập phiếu đợt 2 với số lượng vượt.</p>
+<table><tr><th>Bộ</th><th>QC</th><th>Số lượng thử</th><th>Kết quả đúng</th></tr>
+<tr><td>1</td><td>QCNL23</td><td>41 kg</td><td>Báo "Lượng nhập/đang phân bổ vượt phần lượng QC tương ứng"; không tạo phiếu; tồn vẫn 60; sổ vẫn 1 dòng</td></tr>
+<tr><td>2</td><td>QCNL24</td><td>40,5 kg</td><td>Như trên</td></tr>
+<tr><td>3</td><td>QCNL25</td><td>1.000.000.000 kg</td><td>Như trên</td></tr></table>
+<h3>Kiểm tra dữ liệu nhập khác (bất kỳ bộ)</h3>
+<ul><li>Số lượng <code>0</code> → "Số thập phân không hợp lệ"; số âm hoặc chữ → báo dữ liệu không hợp lệ.</li><li>Quá 6 chữ số thập phân (vd 1,1234567) → bị từ chối.</li>
+<li>Đơn vị nhập khác Kilôgam (vd Lon) → "Nguyên liệu dùng đơn vị cơ sở đã cấu hình".</li><li>Không tick nhân viên → "Chọn ít nhất một nhân viên thực hiện nhập kho nguyên liệu".</li></ul>
+<div class="expect">Báo lượng vượt nguồn khả dụng; không tăng tồn, không sinh dòng sổ.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC21-T04 Hàng không đạt QC</h2>
+<div class="case"><div class="head">UC21-T04 Hàng không đạt QC</div><div class="body">
+
+<p>QC giao 100, <b>đạt 80, loại 20</b>. Mở form nhập kho và thử nhập phần không đạt.</p>
+<table><tr><th>Bộ</th><th>QC</th><th>Thử</th><th>Kết quả đúng</th></tr>
+<tr><td>1</td><td>QCNL26</td><td>81 kg</td><td>Bị chặn vượt phần đạt</td></tr>
+<tr><td>2</td><td>QCNL27</td><td>100 kg (cả phần loại)</td><td>Bị chặn</td></tr>
+<tr><td>3</td><td>QCNL28</td><td>80 kg</td><td>Lập và ghi sổ được; tồn +80; thêm 1 kg nữa bị chặn</td></tr></table>
+<ul><li>Chỉ <b>80 kg đạt</b> được nhập; 20 kg không đạt không tạo tồn ở kho nguyên liệu (xử lý theo luồng trả hàng/cách ly, xem UC liên quan).</li></ul>
+<div class="expect">Kho nguyên liệu chỉ nhận phần đủ điều kiện.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC21-T05 Vị trí không đúng nhóm vật tư</h2>
+<div class="case"><div class="head">UC21-T05 Vị trí không đúng nhóm vật tư</div><div class="body">
+
+<ol><li>Ở dòng phân bổ, mở danh sách <b>Vị trí nhập</b>: chỉ liệt kê vị trí của <b>Kho nguyên liệu mẫu</b> (vị trí kho thành phẩm/hàng lỗi không có).</li>
+<li>Qua API/URL thử vị trí kho khác hoặc không tồn tại → "Không tìm thấy dữ liệu trong phạm vi truy cập".</li></ol>
+<table><tr><th>Bộ</th><th>Thử</th><th>Kết quả</th></tr>
+<tr><td>1</td><td>Vị trí của Kho thành phẩm (id 2)</td><td>Không chọn được / bị từ chối</td></tr>
+<tr><td>2</td><td>Vị trí không tồn tại (id 99999)</td><td>Bị từ chối</td></tr>
+<tr><td>3</td><td>Lô không thuộc kết quả QC</td><td>"Lô không trùng kết quả QC"</td></tr></table>
+<div class="note">Quy tắc "điều kiện bảo quản" (vị trí Lạnh/Khô) chỉ so khớp khi nguyên liệu có khai điều kiện bảo quản. Dữ liệu sinh sẵn không khai điều kiện, nên phần này không kiểm được bằng dữ liệu này (xem lỗi UC21-L02).</div>
+<div class="expect">Danh sách chỉ hiện vị trí hợp lệ; vị trí sai bị từ chối.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t06">UC21-T06 Sức chứa hoặc khóa thay đổi trước ghi sổ</h2>
+<div class="case"><div class="head">UC21-T06 Sức chứa hoặc khóa thay đổi trước ghi sổ</div><div class="body">
+
+<p><b>Lượt A – vượt sức chứa:</b> QC kịch bản T06 (đạt 50 kg), vị trí <b>VT nhỏ</b> (40 kg).</p>
+<table><tr><th>Bộ</th><th>QC</th><th>Vị trí</th><th>Thử</th><th>Kết quả</th></tr>
+<tr><td>1</td><td>QCNL29</td><td>U21 bộ 1 VT nhỏ</td><td>50 kg</td><td>Báo "sức chứa vị trí không đủ" (LOCATION_CAPACITY_EXCEEDED); không có phiếu</td></tr>
+<tr><td>2</td><td>QCNL30</td><td>U21 bộ 2 VT nhỏ</td><td>50 kg</td><td>như trên</td></tr>
+<tr><td>3</td><td>QCNL31</td><td>U21 bộ 3 VT nhỏ</td><td>50 kg</td><td>như trên; sau đó nhập 40 kg thì lập và ghi sổ được (tồn 40)</td></tr></table>
+<p><b>Lượt B – vị trí đang khóa kiểm kê:</b></p>
+<ol><li><code>quanlykho01</code> lập biên bản kiểm kê (xem hướng dẫn UC07) cho vị trí <b>U21 bộ n VT khóa</b>, hội đồng kiemke01 + kiemke02, bấm <b>Chốt snapshot và khóa phạm vi</b>.</li>
+<li>Lập phiếu nhập 5 kg vào vị trí đó (QC của kịch bản T06 cùng bộ).</li></ol>
+<ul><li>Kết quả: "Vị trí đang thuộc phiên kiểm kê…" (STOCKTAKE_LOCKED); phiếu không tạo, tồn giữ nguyên.</li><li>Sau đó hủy biên bản kiểm kê (<b>Hủy kiểm kê…</b>, nhập lý do) để mở khóa; lập lại phiếu thì được.</li></ul>
+<div class="expect">Mỗi lượt báo đúng trở ngại; chứng từ và tồn giữ nguyên.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t07">UC21-T07 Sai quyền / sai người nhận phiếu</h2>
+<div class="case"><div class="head">UC21-T07 Sai quyền / sai người nhận phiếu</div><div class="body">
+
+<ol><li><code>quanlykho01</code> lập phiếu T01 nhưng chỉ tick <b>Nguyễn Trọng</b>.</li>
+<li>Đăng nhập lần lượt: <code>nguyentrong</code> (thấy phiếu, ghi sổ được); <code>truongthinh</code>, <code>giathinh</code> (không thấy phiếu); <code>qc01</code>, <code>muahang01</code>, <code>xuong01</code>, <code>giamdoc01</code> (không có quyền lập phiếu, 403).</li></ol>
+<table><tr><th>Bộ</th><th>Người được giao</th><th>Người thử trái quyền</th><th>Kết quả</th></tr>
+<tr><td>1</td><td>Nguyễn Trọng</td><td>Trường Thịnh</td><td>Phiếu không có trong danh sách; mở trực tiếp báo không tìm thấy</td></tr>
+<tr><td>2</td><td>Gia Thịnh</td><td>Nguyễn Trọng</td><td>Như trên (đảo vai)</td></tr>
+<tr><td>3</td><td>Trường Thịnh + Gia Thịnh</td><td>Nguyễn Trọng</td><td>Hai người được giao đều thấy; Nguyễn Trọng không thấy</td></tr></table>
+<ul><li>Chọn nhân viên không đủ tư cách (tài khoản không có quyền nhập kho NL) → "Nhân viên được chọn phải đang hoạt động, có quyền nhập kho nguyên liệu".</li></ul>
+<div class="note">Test case này bám đúng yêu cầu mới: chỉ nhân viên được chọn nhận phiếu. Dùng thêm một QC của kịch bản T01/T08 chưa dùng.</div>
+<div class="expect">Chỉ tài khoản được giao nhận được phiếu.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t08">UC21-T08 Ghi sổ lặp hoặc tab cũ</h2>
+<div class="case"><div class="head">UC21-T08 Ghi sổ lặp hoặc tab cũ</div><div class="body">
+
+<ol><li>Lập phiếu 50 kg (hoặc 10 kg) từ QC kịch bản T08; đăng nhập <code>nguyentrong</code> ở <b>hai tab</b>, mở cùng phiếu ở cả hai.</li>
+<li>Tab 1: <b>Ghi sổ</b> → thành công. Tab 2 (chưa tải lại): <b>Ghi sổ</b>.</li></ol>
+<table><tr><th>Bộ</th><th>QC</th><th>Kết quả tab 2</th></tr>
+<tr><td>1</td><td>QCNL32</td><td>"Dữ liệu đã thay đổi. Hãy tải lại" (STALE_VERSION)</td></tr>
+<tr><td>2</td><td>QCNL33</td><td>như trên; tải lại rồi ghi sổ → "Trạng thái chứng từ không cho phép thao tác này"</td></tr>
+<tr><td>3</td><td>QCNL34</td><td>như trên</td></tr></table>
+<ul><li>Tồn chỉ tăng một lần; Sổ biến động có đúng 1 dòng cho phiếu.</li></ul>
+<div class="expect">Kết quả duy nhất; không tăng tồn lần hai.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="loi">Lỗi đã ghi nhận khi test UC21</h2><div class="card"><ul>
+<li><b>UC21-L01</b> (nhỏ): chọn trùng một nhân viên hai lần vẫn lập được phiếu (hệ thống tự gộp).</li>
+<li><b>UC21-L02</b> (cần xác nhận): vị trí có quy tắc bảo quản vẫn nhận nguyên liệu không khai điều kiện bảo quản; kiểm tra điều kiện chỉ tác dụng khi nguyên liệu có điều kiện.</li>
+<li><b>UC21-L03</b> (nhỏ): số lượng âm/chữ báo lỗi chung bằng tiếng Anh "Invalid request".</li>
+<li><b>UC21-L04</b> (ghi chú): kết quả test cũ trong <code>results.json</code> cho rằng phiếu nhập NL không phân công nhân viên; hệ thống nay bắt buộc chọn nhân viên.</li></ul></div>
+</main></body></html>

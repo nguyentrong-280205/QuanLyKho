@@ -7,12 +7,16 @@ foreach ($products as $product) {
         'unitName' => $unitNames[(string) $pack->unitId] ?? $pack->unitCode ?? $pack->unitId,
         'baseName' => mb_strtolower($unitNames[(string) $product->baseUnitId] ?? 'đơn vị cơ sở', 'UTF-8'),
         'revision' => $pack->revision, 'unitsPerPack' => $pack->unitsPerPack,
+        'effectiveFrom' => substr((string) ($pack->effectiveFrom ?? ''), 0, 10),
     ], $product->packaging);
 }
 ?>
+<?php if ($editing): ?><input type="hidden" name="body[expectedVersion]" value="<?= $e($values['expectedVersion'] ?? $detail->version) ?>">
+<p class="text-sm text-slate-600">Chỉnh sửa nội dung đơn nháp rồi bấm Lưu thay đổi. Đơn vẫn ở trạng thái Nháp cho tới khi bạn bấm Đặt hàng.</p><?php else: ?>
 <p class="text-sm text-slate-600"><?= $completeProfile
-    ? 'Thông tin giao hàng đã được điền từ hồ sơ. Bạn có thể sửa cho đơn này.'
-    : 'Hãy bổ sung các mục giao hàng còn thiếu. Thông tin đã lưu được tự điền.' ?></p>
+    ? 'Thông tin giao hàng đã được điền từ hồ sơ. Bạn có thể sửa cho đơn này, hoặc cập nhật hồ sơ để dùng cho các đơn sau.'
+    : 'Hãy bổ sung các mục giao hàng còn thiếu. Thông tin đã lưu được tự điền.' ?></p><?php endif ?>
+<p class="text-sm"><a class="underline text-blue-700" href="<?= $url('profile') ?>">Cập nhật hồ sơ của tôi</a></p>
 <p class="text-sm text-slate-600">Ngày giao sớm nhất là <?= $e(implode('/', array_reverse(explode('-', $earliest)))) ?> (sau 7 ngày).</p>
 <label class="orders-field">Ngày giao dự kiến *
     <input type="date" class="wms-input" name="body[dueDate]" min="<?= $e($earliest) ?>" value="<?= $e($values['dueDate'] ?? '') ?>" required>

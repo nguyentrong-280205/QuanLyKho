@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn test UC14 – Kiểm tra hàng trả về</title>
+<style>
+  :root { --blue:#2563eb; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f8fafc; }
+  header.top { background:var(--blue); color:#fff; padding:1.5rem 2rem; }
+  header.top h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  header.top p { margin:0; opacity:.92; }
+  main { max-width:62rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  h2 { font-size:1.25rem; margin:2.2rem 0 .75rem; padding-bottom:.35rem; border-bottom:2px solid var(--blue); }
+  h3 { font-size:1rem; margin:1.1rem 0 .35rem; color:var(--blue); }
+  nav.toc { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:.9rem 1.2rem; }
+  nav.toc ul { margin:.3rem 0 0; padding-left:1.2rem; columns:2; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:.6rem; padding:1rem 1.25rem; margin:.8rem 0; }
+  .case { background:#fff; border:1px solid var(--line); border-radius:.75rem; margin:1.4rem 0; overflow:hidden; }
+  .case > .head { background:var(--blue); color:#fff; padding:.7rem 1.25rem; font-weight:700; font-size:1.05rem; }
+  .case > .body { padding:.4rem 1.25rem 1.1rem; }
+  table { border-collapse:collapse; width:100%; margin:.4rem 0; font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:.4rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:#334155; white-space:nowrap; }
+  ol, ul { margin:.3rem 0 .3rem; padding-left:1.4rem; }
+  li { margin:.2rem 0; }
+  code, kbd { background:var(--soft); border:1px solid var(--line); border-radius:.25rem; padding:0 .3rem; font-family:Consolas,monospace; font-size:.9em; }
+  .expect { background:#f0fdf4; border-left:4px solid var(--ok); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .note { background:#fffbeb; border-left:4px solid var(--warn); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .bug { background:#fef2f2; border-left:4px solid var(--bad); padding:.5rem .9rem; margin:.6rem 0; border-radius:.3rem; }
+  .result { margin-top:.8rem; padding-top:.6rem; border-top:1px dashed var(--line); color:var(--muted); }
+  .result label { margin-right:1.2rem; }
+  @media print { header.top { background:#fff; color:#000; border-bottom:2px solid #000; } .case > .head { background:#eee; color:#000; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Hướng dẫn test UC14 – Kiểm tra hàng trả về</h1><p>Vai trò: Khách hàng · Nhân viên kho · QC · 5 test case · 3 bộ dữ liệu · mật khẩu mọi tài khoản <code>kho123456789</code></p></header>
+<main>
+<nav class="toc"><strong>Mục lục</strong><ul><li><a href="#chung">0. Thông tin chung &amp; chuẩn bị</a></li><li><a href="#t01">UC14-T01 Yêu cầu trả đúng lượng đã giao</a></li><li><a href="#t02">UC14-T02 Trả vượt lượng giao</a></li><li><a href="#t03">UC14-T03 Tiếp nhận vật lý vào cách ly</a></li><li><a href="#t04">UC14-T04 QC hàng trả</a></li><li><a href="#t05">UC14-T05 Tổng QC không khớp</a></li><li><a href="#loi">Lỗi đã ghi nhận</a></li></ul></nav>
+<h2 id="chung">0. Thông tin chung &amp; chuẩn bị</h2>
+<div class="card"><table><tr><th>Địa chỉ</th><td><code>http://127.0.0.1:8090</code></td></tr><tr><th>Tài khoản</th><td><code>khach01</code> (T01, T02) · <code>truongthinh</code> (T03) · <code>qc01</code> (T04, T05)</td></tr><tr><th>Sinh dữ liệu</th><td><code>python database/nap_du_lieu_uc14.py</code></td></tr></table></div><div class="note">Thứ tự: T02 → T01; T03 độc lập; T05 → T04.</div>
+<h2 id="t01">UC14-T01 Yêu cầu trả đúng lượng đã giao</h2>
+<div class="case"><div class="head">UC14-T01 Yêu cầu trả đúng lượng đã giao</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Khách sở hữu đơn và có lượng giao thành công</td></tr><tr><th>Mô tả</th><td>Mở Yêu cầu trả hàng, chọn dòng giao và nhập lý do</td></tr><tr><th>Dữ liệu test (docx)</th><td>Đã giao 6, yêu cầu trả 4</td></tr><tr><th>Kết quả mong muốn</th><td>Tạo yêu cầu đúng đơn/dòng giao/lô. Tồn chưa thay đổi tại bước yêu cầu.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Đơn <b>DH189</b> đã giao 6 chai. <b>Làm sau T02</b></td></tr><tr><td>2</td><td>Đơn <b>DH192</b> đã giao 6 chai. <b>Làm sau T02</b></td></tr><tr><td>3</td><td>Đơn <b>DH195</b> đã giao 6 chai. <b>Làm sau T02</b></td></tr></table><h3>Các bước</h3><ol><li><code>khach01</code> → <b>Yêu cầu trả hàng</b> → chọn đơn, dòng giao.</li><li>Số lượng 4, lý do "Hàng lỗi bao bì" → Gửi.</li><li>Kiểm yêu cầu tạo đúng; tồn chưa đổi.</li></ol><div class="expect">Tạo yêu cầu đúng đơn/dòng giao/lô. Tồn chưa thay đổi tại bước yêu cầu.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t02">UC14-T02 Trả vượt lượng giao</h2>
+<div class="case"><div class="head">UC14-T02 Trả vượt lượng giao</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Đơn đã giao 6, chưa có yêu cầu trả khác</td></tr><tr><th>Mô tả</th><td>Thử tạo yêu cầu trả 7</td></tr><tr><th>Dữ liệu test (docx)</th><td>7 từ cùng dòng giao</td></tr><tr><th>Kết quả mong muốn</th><td>Bị chặn vì vượt lượng giao thành công.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Đơn <b>DH189</b> đã giao 6 chai. <b>Làm trước T01</b></td></tr><tr><td>2</td><td>Đơn <b>DH192</b> đã giao 6 chai. <b>Làm trước T01</b></td></tr><tr><td>3</td><td>Đơn <b>DH195</b> đã giao 6 chai. <b>Làm trước T01</b></td></tr></table><h3>Các bước</h3><ol><li><code>khach01</code> → <b>Yêu cầu trả hàng</b>, chọn đơn.</li><li>Nhập 7 → Gửi.</li><li>Bị chặn.</li></ol><div class="expect">Bị chặn vì vượt lượng giao thành công.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t03">UC14-T03 Tiếp nhận vật lý vào cách ly</h2>
+<div class="case"><div class="head">UC14-T03 Tiếp nhận vật lý vào cách ly</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Nhân viên đúng kho, yêu cầu trả hợp lệ</td></tr><tr><th>Mô tả</th><td>Mở Tiếp nhận hàng trả vào cách ly, chọn kho/vị trí và ghi nhận</td></tr><tr><th>Dữ liệu test (docx)</th><td>4 tại vị trí kiểm soát</td></tr><tr><th>Kết quả mong muốn</th><td>Ghi nhận vật lý vào QUARANTINE. Tồn đạt/khả dụng không tăng.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Đơn <b>DH190</b> · yêu cầu <b>YCT19</b> (4 chai)</td></tr><tr><td>2</td><td>Đơn <b>DH193</b> · yêu cầu <b>YCT21</b> (4 chai)</td></tr><tr><td>3</td><td>Đơn <b>DH196</b> · yêu cầu <b>YCT23</b> (4 chai)</td></tr></table><h3>Các bước</h3><ol><li><code>truongthinh</code> → <b>Tiếp nhận hàng trả vào cách ly</b>, chọn yêu cầu.</li><li>Chọn kho cách ly và vị trí kiểm soát, số lượng 4 → ghi nhận.</li><li>Kiểm tồn QUARANTINE +4, tồn đạt không đổi.</li></ol><div class="expect">Ghi nhận vật lý vào QUARANTINE. Tồn đạt/khả dụng không tăng.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t04">UC14-T04 QC hàng trả</h2>
+<div class="case"><div class="head">UC14-T04 QC hàng trả</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Đợt tiếp nhận đã ghi, QC có phạm vi kho</td></tr><tr><th>Mô tả</th><td>Mở QC hàng trả, lập và xác nhận biên bản</td></tr><tr><th>Dữ liệu test (docx)</th><td>Kiểm 4, đạt 3, lỗi 1, có lý do</td></tr><tr><th>Kết quả mong muốn</th><td>Kết quả QC lưu đúng nguồn và lô. Chỉ phần đạt trở thành nguồn nhập lại.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Tiếp nhận <b>TNTH19</b> (đơn DH191, yêu cầu YCT20). <b>Làm sau T05</b></td></tr><tr><td>2</td><td>Tiếp nhận <b>TNTH20</b> (đơn DH194, yêu cầu YCT22). <b>Làm sau T05</b></td></tr><tr><td>3</td><td>Tiếp nhận <b>TNTH21</b> (đơn DH197, yêu cầu YCT24). <b>Làm sau T05</b></td></tr></table><h3>Các bước</h3><ol><li><code>qc01</code> → <b>QC hàng trả</b>, chọn nguồn.</li><li>Kiểm 4, đạt 3, lỗi 1, lý do "Hỏng nắp" → Lưu → <b>Xác nhận</b>.</li><li>Chỉ 3 đạt xuất hiện làm nguồn nhập lại (UC17).</li></ol><div class="expect">Kết quả QC lưu đúng nguồn và lô. Chỉ phần đạt trở thành nguồn nhập lại.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+<h2 id="t05">UC14-T05 Tổng QC không khớp</h2>
+<div class="case"><div class="head">UC14-T05 Tổng QC không khớp</div><div class="body">
+<div class="card"><table><tr><th>Tiền điều kiện</th><td>Nguồn có 4 còn chờ kiểm</td></tr><tr><th>Mô tả</th><td>Nhập tổng đạt và lỗi khác lượng kiểm</td></tr><tr><th>Dữ liệu test (docx)</th><td>Kiểm 4, đạt 2, lỗi 1</td></tr><tr><th>Kết quả mong muốn</th><td>Bị chặn. Quota còn kiểm không giảm.</td></tr></table></div><table><tr><th>Bộ</th><th>Dữ liệu đã nạp / cần dùng</th></tr><tr><td>1</td><td>Tiếp nhận <b>TNTH19</b> (cùng nguồn T04). <b>Làm trước T04</b></td></tr><tr><td>2</td><td>Tiếp nhận <b>TNTH20</b> (cùng nguồn T04). <b>Làm trước T04</b></td></tr><tr><td>3</td><td>Tiếp nhận <b>TNTH21</b> (cùng nguồn T04). <b>Làm trước T04</b></td></tr></table><h3>Các bước</h3><ol><li><code>qc01</code> → <b>QC hàng trả</b>, chọn nguồn.</li><li>Kiểm 4, đạt 2, lỗi 1 → Lưu.</li><li>Bị chặn; nguồn vẫn còn 4 chờ kiểm.</li></ol><div class="expect">Bị chặn. Quota còn kiểm không giảm.</div>
+<div class="result"><b>Kết quả:</b> <label><input type="checkbox"> Đạt</label><label><input type="checkbox"> Không đạt</label> Ghi chú: ……</div>
+</div></div>
+
+</main></body></html>

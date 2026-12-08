@@ -22,6 +22,7 @@ $createBusiness = function ($pool = GiaTri::Thieu, $config = GiaTri::Thieu, $con
         ...TuongThich::thuocTinh(TuongThich::goi(CacMoDun::lay('modules/reports/controller'), 'createReportController', [TuongThich::goi(CacMoDun::lay('modules/reports/service'), 'createReportService', [$context])])),
         ...TuongThich::thuocTinh(TuongThich::goi(CacMoDun::lay('modules/dispositions/controller'), 'createDispositionController', [TuongThich::goi(CacMoDun::lay('modules/dispositions/service'), 'createDispositionService', [$context])])),
         ...TuongThich::thuocTinh(TuongThich::goi(CacMoDun::lay('modules/returns/unknown-controller'), 'createUnknownReturnController', [TuongThich::goi(CacMoDun::lay('modules/returns/unknown-service'), 'createUnknownReturnService', [$context])])),
+        ...TuongThich::thuocTinh(HoSoKhachHangController::handlers()),
         ...TuongThich::thuocTinh(TuongThich::goi(CacMoDun::lay('modules/customers/source-controller'), 'createSourceLookupController', [TuongThich::goi(CacMoDun::lay('modules/customers/source-service'), 'createSourceLookupService', [$context])])),
     ];
     return (object) [
